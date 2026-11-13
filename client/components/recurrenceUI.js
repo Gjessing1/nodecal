@@ -308,6 +308,8 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
   }
 
   function renderEndConditions() {
+    // Re-run on every end-mode change and date pick, not only from renderSub().
+    endWrap.innerHTML = '';
     const label = document.createElement('div');
     label.className = 'rec-label';
     label.textContent = 'Ends';
