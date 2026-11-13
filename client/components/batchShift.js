@@ -2,6 +2,10 @@
 // once. It lives apart from modalEditor.js because it is a self-contained tool
 // with its own network call — the event modal only lends it a place to sit.
 
+// Shared by the tip line and each row's result.
+const STATUS_CLASSES = 'text-sm text-text-muted';
+const APPLY_CLASSES = 'px-control py-xs text-sm';
+
 const UNITS = [
   ['1', 'day(s)'],
   ['7', 'week(s)'],
@@ -31,7 +35,7 @@ export function mountBatchShift(container, { getCategories, getAnchorDate, onShi
     toggle.appendChild(buildToggleButton(body));
 
     const hint = document.createElement('div');
-    hint.className = 'batch-shift-status';
+    hint.className = STATUS_CLASSES;
     hint.textContent = 'Tip: use a negative number to shift events backwards.';
     body.appendChild(hint);
 
@@ -60,7 +64,7 @@ function buildToggleButton(body) {
 
 function buildRow(cat, { getAnchorDate, onShifted }) {
   const row = document.createElement('div');
-  row.className = 'batch-shift-row';
+  row.className = 'flex flex-col gap-xs py-xs';
 
   const catLabel = document.createElement('span');
   catLabel.className = 'task-cat-chip';
@@ -71,11 +75,11 @@ function buildRow(cat, { getAnchorDate, onShifted }) {
   nInput.min = '-365';
   nInput.max = '365';
   nInput.title = 'Negative shifts backwards, positive shifts forwards';
-  nInput.className = 'rec-interval-input';
+  nInput.className = 'w-interval-field px-field-y py-xs text-center';
   nInput.value = '7';
 
   const unitSel = document.createElement('select');
-  unitSel.className = 'rec-freq-sel';
+  unitSel.className = 'w-auto px-field-y py-xs';
   for (const [value, label] of UNITS) {
     const o = document.createElement('option');
     o.value = value;
@@ -85,16 +89,16 @@ function buildRow(cat, { getAnchorDate, onShifted }) {
 
   const futureBtn = document.createElement('button');
   futureBtn.type = 'button';
-  futureBtn.className = 'btn btn-primary batch-shift-apply';
+  futureBtn.className = `btn btn-primary ${APPLY_CLASSES}`;
   futureBtn.textContent = 'Shift this and future events';
 
   const allBtn = document.createElement('button');
   allBtn.type = 'button';
-  allBtn.className = 'btn btn-ghost batch-shift-apply';
+  allBtn.className = `btn btn-ghost ${APPLY_CLASSES}`;
   allBtn.textContent = 'Shift all';
 
   const status = document.createElement('span');
-  status.className = 'batch-shift-status';
+  status.className = STATUS_CLASSES;
 
   async function doShift(withAnchor) {
     const n = parseInt(nInput.value) || 7;
@@ -138,7 +142,7 @@ function buildRow(cat, { getAnchorDate, onShifted }) {
   allBtn.addEventListener('click', () => doShift(false));
 
   const controls = document.createElement('div');
-  controls.className = 'batch-shift-controls';
+  controls.className = 'flex flex-nowrap items-center gap-xs';
   controls.append(nInput, unitSel, futureBtn, allBtn, status);
   row.append(catLabel, controls);
   return row;

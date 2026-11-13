@@ -11,6 +11,24 @@ import {
 } from './rruleParser.js';
 import { getOccurrences, buildMiniCal } from './recurrencePreview.js';
 
+// The preset row always sits inside a .modal-field, whose `width: 100%` on
+// inputs and selects wins over utilities, so these only set what it leaves alone.
+const INLINE_EXTRA_CLASSES = 'flex items-center gap-xs text-sm whitespace-nowrap';
+// Custom extras drop to their own line under the preset select at full width.
+const CUSTOM_EXTRA_CLASSES = 'mt-xs flex basis-full gap-sm';
+const NUMBER_PADDING_CLASSES = 'px-field-y py-xs text-center';
+const SECTION_CLASSES = 'flex flex-col gap-xs border-t border-border pt-xs';
+const RADIO_ROW_CLASSES = 'flex cursor-pointer items-center gap-sm py-2xs text-md';
+const RADIO_CLASSES = 'w-auto shrink-0';
+const LABEL_CLASSES = 'text-sm font-medium text-text-muted';
+const CHIP_CLASSES = 'rounded-lg border px-control py-xs text-sm transition-colors duration-100';
+
+/** @param {boolean} active */
+function chipClasses(active) {
+  if (active) return `${CHIP_CLASSES} border-accent bg-accent text-on-accent`;
+  return `${CHIP_CLASSES} border-border text-text-muted`;
+}
+
 /**
  * Build the full recurrence editor UI.
  * @param {Date} startDate - event/task start date (used to derive presets)
@@ -23,7 +41,7 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
   const root = /** @type {HTMLDivElement & { onStartDateChange?: (d: Date) => void }} */ (
     document.createElement('div')
   );
-  root.className = 'rec-editor';
+  root.className = 'flex flex-col gap-sm';
 
   // ── State ───────────────────────────────────────────────────────────────────
   let cfg = parseRrule(currentRrule);
@@ -126,13 +144,12 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
 
   // ── Sections ────────────────────────────────────────────────────────────────
   const presetWrap = document.createElement('div');
-  presetWrap.className = 'rec-preset-row';
+  presetWrap.className = 'flex flex-wrap items-center gap-xs';
   const presetSel = document.createElement('select');
-  presetSel.className = 'rec-preset-sel';
+  presetSel.className = 'min-w-rec-preset flex-1';
 
   // Inline extras: interval shown next to the preset select for weekly/custom
   const inlineExtra = document.createElement('span');
-  inlineExtra.className = 'rec-inline-extra';
 
   const presetOptions = [
     ['none', 'None'],
@@ -153,13 +170,15 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
 
   function refreshInlineExtra() {
     inlineExtra.innerHTML = '';
+    // Set on every refresh so going from Custom back to Weekly drops the custom layout.
+    inlineExtra.className = preset === 'custom' ? CUSTOM_EXTRA_CLASSES : INLINE_EXTRA_CLASSES;
     if (preset === 'weekly') {
       inlineExtra.appendChild(document.createTextNode(' every '));
       const iInput = document.createElement('input');
       iInput.type = 'number';
       iInput.min = '1';
       iInput.max = '99';
-      iInput.className = 'rec-interval-input rec-interval-inline';
+      iInput.className = NUMBER_PADDING_CLASSES;
       iInput.value = String(weeklyInterval);
       iInput.addEventListener('input', () => {
         weeklyInterval = Math.max(1, parseInt(iInput.value) || 1);
@@ -168,19 +187,18 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
       inlineExtra.appendChild(iInput);
       inlineExtra.appendChild(document.createTextNode(' wk'));
     } else if (preset === 'custom') {
-      // Custom extras go on a new line at full width, matching the preset select width
-      inlineExtra.className = 'rec-custom-sub';
       const iInput = document.createElement('input');
       iInput.type = 'number';
       iInput.min = '1';
       iInput.max = '99';
-      iInput.className = 'rec-interval-input';
+      iInput.className = `flex-1 ${NUMBER_PADDING_CLASSES}`;
       iInput.value = String(customInterval);
       iInput.addEventListener('input', () => {
         customInterval = Math.max(1, parseInt(iInput.value) || 1);
         notify();
       });
       const fSel = document.createElement('select');
+      fSel.className = 'flex-[3]';
       for (const [v, l] of [
         ['day', 'day'],
         ['week', 'week'],
@@ -221,11 +239,11 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
 
   const subWrap = document.createElement('div');
   const endWrap = document.createElement('div');
-  endWrap.className = 'rec-section';
+  endWrap.className = SECTION_CLASSES;
   const previewWrap = document.createElement('div');
-  previewWrap.className = 'rec-preview';
+  previewWrap.className = 'flex flex-col gap-xs';
   const advWrap = document.createElement('div');
-  advWrap.className = 'rec-section';
+  advWrap.className = SECTION_CLASSES;
   root.append(subWrap, endWrap, previewWrap, advWrap);
 
   refreshInlineExtra();
@@ -242,8 +260,8 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
       advWrap.className = '';
       return;
     }
-    endWrap.className = 'rec-section';
-    advWrap.className = 'rec-section';
+    endWrap.className = SECTION_CLASSES;
+    advWrap.className = SECTION_CLASSES;
     if (preset === 'weekly') renderWeekly();
     else if (preset === 'monthly') renderMonthly();
     else if (preset === 'custom') renderCustom();
@@ -253,7 +271,7 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
 
   function renderWeekly() {
     const chipsRow = document.createElement('div');
-    chipsRow.className = 'rec-chips-row';
+    chipsRow.className = 'flex flex-wrap gap-field-y';
     const dayOrder =
       state.config.weekStart !== 'sunday'
         ? ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']
@@ -262,7 +280,7 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
     for (const code of dayOrder) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'rec-chip' + (weeklyDays.includes(code) ? ' active' : '');
+      btn.className = chipClasses(weeklyDays.includes(code));
       btn.textContent = shortLabel[code];
       btn.addEventListener('click', () => {
         if (weeklyDays.includes(code)) {
@@ -270,7 +288,7 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
         } else {
           weeklyDays = [...weeklyDays, code];
         }
-        btn.classList.toggle('active', weeklyDays.includes(code));
+        btn.className = chipClasses(weeklyDays.includes(code));
         notify();
       });
       chipsRow.appendChild(btn);
@@ -287,9 +305,10 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
       ['nth', ` ${posLabel} ${DAY_LONG[dow]} of every month`],
     ]) {
       const row = document.createElement('label');
-      row.className = 'rec-radio-row';
+      row.className = RADIO_ROW_CLASSES;
       const r = document.createElement('input');
       r.type = 'radio';
+      r.className = RADIO_CLASSES;
       r.name = 'monthly-mode';
       r.value = val;
       r.checked = monthlyMode === val;
@@ -311,7 +330,7 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
     // Re-run on every end-mode change and date pick, not only from renderSub().
     endWrap.innerHTML = '';
     const label = document.createElement('div');
-    label.className = 'rec-label';
+    label.className = LABEL_CLASSES;
     label.textContent = 'Ends';
     endWrap.appendChild(label);
     for (const [v, l] of [
@@ -320,9 +339,10 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
       ['count', 'After'],
     ]) {
       const rowEl = document.createElement('label');
-      rowEl.className = 'rec-radio-row';
+      rowEl.className = RADIO_ROW_CLASSES;
       const r = document.createElement('input');
       r.type = 'radio';
+      r.className = RADIO_CLASSES;
       r.name = 'end-mode';
       r.value = v;
       r.checked = endMode === v;
@@ -335,7 +355,7 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
       if (v === 'date' && endMode === 'date') {
         const dBtn = document.createElement('button');
         dBtn.type = 'button';
-        dBtn.className = 'date-picker-btn rec-end-date-btn';
+        dBtn.className = 'date-picker-btn ml-xs';
         dBtn.textContent = endDate
           ? endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
           : 'Pick date';
@@ -353,7 +373,7 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
         cInput.type = 'number';
         cInput.min = '1';
         cInput.max = '999';
-        cInput.className = 'rec-interval-input';
+        cInput.className = `w-interval-field ${NUMBER_PADDING_CLASSES}`;
         cInput.value = String(endCount);
         cInput.addEventListener('input', () => {
           endCount = Math.max(1, parseInt(cInput.value) || 1);
@@ -368,9 +388,9 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
   function renderAdvanced() {
     const toggle = document.createElement('button');
     toggle.type = 'button';
-    toggle.className = 'rec-advanced-toggle';
+    toggle.className = 'py-2xs text-left text-sm text-text-muted';
     const body = document.createElement('div');
-    body.className = 'rec-advanced-body hidden';
+    body.className = 'flex flex-col gap-xs pt-xs hidden';
     let open = rawMode;
     toggle.textContent = (open ? '▼' : '▶') + ' Advanced';
     toggle.addEventListener('click', () => {
@@ -379,16 +399,16 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
       body.classList.toggle('hidden', !open);
     });
     const rawLabel = document.createElement('div');
-    rawLabel.className = 'rec-label';
+    rawLabel.className = LABEL_CLASSES;
     rawLabel.textContent = 'Custom RRULE';
     const rawInput = document.createElement('input');
     rawInput.type = 'text';
-    rawInput.className = 'rec-raw-input';
+    rawInput.className = 'w-full font-mono text-sm';
     rawInput.placeholder = 'e.g. FREQ=WEEKLY;BYDAY=MO,WE';
     rawInput.value = rawMode ? currentRrule || '' : buildRrule() || '';
     if (rawMode && isComplex) {
       const notice = document.createElement('div');
-      notice.className = 'rec-complex-notice';
+      notice.className = 'text-sm text-danger';
       notice.textContent = 'Complex recurrence rule — edit with care';
       body.appendChild(notice);
     }
@@ -411,15 +431,15 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
     const rruleStr = buildRrule();
     if (!rruleStr) return;
     const summary = document.createElement('div');
-    summary.className = 'rec-summary';
+    summary.className =
+      'rounded-sm border-l-3 border-accent bg-accent-light px-sm py-xs text-sm text-accent';
     summary.textContent = humanReadable(cfg) || rruleStr;
     previewWrap.appendChild(summary);
 
     const toggle = document.createElement('button');
     toggle.type = 'button';
-    toggle.className = 'add-field-btn rec-preview-toggle hidden';
+    toggle.className = 'add-field-btn hidden';
     const calWrap = document.createElement('div');
-    calWrap.className = 'rec-preview-cal-wrap';
 
     function syncToggle() {
       toggle.textContent = previewCalOpen ? '− Upcoming dates' : '+ Upcoming dates';

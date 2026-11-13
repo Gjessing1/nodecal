@@ -16,6 +16,17 @@ import {
 } from './modalHelpers.js';
 import { trapFocus } from './focusTrap.js';
 
+const MODE_BTN_CLASSES = 'flex-1 border-r border-border p-sm text-sm last:border-r-0';
+
+/**
+ * Fixed / After done segment of the repeat toggle.
+ * @param {boolean} active
+ */
+function modeBtnClasses(active) {
+  if (active) return `${MODE_BTN_CLASSES} bg-accent text-on-accent`;
+  return `${MODE_BTN_CLASSES} text-text-muted`;
+}
+
 /** @type {(() => void)|null} */
 let releaseTrap = null;
 let backdropWired = false;
@@ -109,17 +120,18 @@ export function openTaskModal(task, { onSave, onDelete }) {
       <div class="modal-row modal-row-start">
         <div class="modal-field">
           <label>Repeat</label>
-          <div class="rec-mode-toggle">
-            <button type="button" class="rec-mode-btn${!isRecAfterCompletion ? ' active' : ''}" data-mode="fixed">Fixed</button>
-            <button type="button" class="rec-mode-btn${isRecAfterCompletion ? ' active' : ''}" data-mode="after">After done</button>
+          <div class="mb-sm flex overflow-hidden rounded-sm border border-border">
+            <button type="button" class="${modeBtnClasses(!isRecAfterCompletion)}" data-mode="fixed">Fixed</button>
+            <button type="button" class="${modeBtnClasses(isRecAfterCompletion)}" data-mode="after">After done</button>
           </div>
           <div id="tm-rec-preset-target" style="${isRecAfterCompletion ? 'display:none' : ''}"></div>
           <div id="tm-rec-after" style="${isRecAfterCompletion ? '' : 'display:none'}">
-            <div class="rec-after-row">
+            <div class="mt-xs flex flex-nowrap items-center gap-sm text-md">
               Every
-              <input type="number" id="tm-after-n" class="rec-interval-input" min="1" max="999"
+              <!-- The width is important: .modal-field input stretches inputs to 100%. -->
+              <input type="number" id="tm-after-n" class="w-after-field! p-sm text-center text-md" min="1" max="999"
                      value="${esc(task.recurringInterval?.replace(/[dw]$/, '') || '1')}">
-              <select id="tm-after-unit" class="rec-freq-sel">
+              <select id="tm-after-unit" class="min-w-after-unit p-sm text-md">
                 <option value="d"${/d$/.test(task.recurringInterval || '') ? ' selected' : ''}>day(s)</option>
                 <option value="w"${/w$/.test(task.recurringInterval || '') ? ' selected' : ''}>week(s)</option>
               </select>
@@ -226,13 +238,15 @@ export function openTaskModal(task, { onSave, onDelete }) {
     fixedContainer.appendChild(recSubRoot);
   }
 
-  /** @type {NodeListOf<HTMLElement>} */ (sheet.querySelectorAll('.rec-mode-btn')).forEach(
+  /** @type {NodeListOf<HTMLElement>} */ (sheet.querySelectorAll('button[data-mode]')).forEach(
     (btn) => {
       btn.addEventListener('click', () => {
         recMode = btn.dataset.mode;
-        /** @type {NodeListOf<HTMLElement>} */ (sheet.querySelectorAll('.rec-mode-btn')).forEach(
-          (b) => b.classList.toggle('active', b.dataset.mode === recMode),
-        );
+        /** @type {NodeListOf<HTMLElement>} */ (
+          sheet.querySelectorAll('button[data-mode]')
+        ).forEach((b) => {
+          b.className = modeBtnClasses(b.dataset.mode === recMode);
+        });
         if (presetTarget) presetTarget.style.display = recMode === 'fixed' ? '' : 'none';
         if (fixedContainer) fixedContainer.style.display = recMode === 'fixed' ? '' : 'none';
         if (afterContainer) afterContainer.style.display = recMode === 'after' ? '' : 'none';

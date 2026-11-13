@@ -1,5 +1,8 @@
 import { state } from '../app/state.js';
 
+// 50%, not rounded-full: a cell is wider than tall, and the oval is the look.
+const CELL_CLASSES = 'min-w-preview-cell rounded-[50%] p-2xs text-center text-xs';
+
 async function loadRRule() {
   // Kept lazy because recurrence previews are not needed during ordinary app boot.
   return import('rrule');
@@ -35,7 +38,7 @@ export async function getOccurrences(rruleStr, startDate) {
  */
 export function buildMiniCal(occurrences) {
   const wrap = document.createElement('div');
-  wrap.className = 'rec-preview-cal';
+  wrap.className = 'text-xs';
   if (!occurrences.length) return wrap;
 
   const startOnMonday = state.config.weekStart !== 'sunday';
@@ -63,7 +66,7 @@ export function buildMiniCal(occurrences) {
 
   for (const { y, m } of months) {
     const header = document.createElement('div');
-    header.className = 'rec-cal-header';
+    header.className = 'mt-xs mb-2xs text-sm font-semibold text-text-muted';
     header.textContent = new Date(y, m, 1).toLocaleDateString('en-US', {
       month: 'long',
       year: 'numeric',
@@ -71,11 +74,11 @@ export function buildMiniCal(occurrences) {
     wrap.appendChild(header);
 
     const grid = document.createElement('div');
-    grid.className = 'rec-cal-grid';
+    grid.className = 'grid grid-cols-7 gap-hairline';
 
     for (const name of dayNames) {
       const h = document.createElement('div');
-      h.className = 'rec-cal-wday';
+      h.className = 'py-hairline text-center text-2xs font-medium text-text-muted';
       h.textContent = name;
       grid.appendChild(h);
     }
@@ -86,13 +89,17 @@ export function buildMiniCal(occurrences) {
 
     for (let i = 0; i < offset; i++) {
       const e = document.createElement('div');
-      e.className = 'rec-cal-cell';
+      e.className = CELL_CLASSES;
       grid.appendChild(e);
     }
     for (let day = 1; day <= daysInM; day++) {
       const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       const cell = document.createElement('div');
-      cell.className = 'rec-cal-cell' + (occSet.has(key) ? ' rec-cal-occ' : '');
+      if (occSet.has(key)) {
+        cell.className = `${CELL_CLASSES} bg-accent font-semibold text-on-accent`;
+      } else {
+        cell.className = CELL_CLASSES;
+      }
       cell.textContent = String(day);
       grid.appendChild(cell);
     }

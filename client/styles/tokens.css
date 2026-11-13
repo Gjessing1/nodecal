@@ -45,6 +45,9 @@
   --spacing-month-date: 22px;
   --spacing-weeknum: 28px;
   --spacing-time-col: 44px;
+  --spacing-interval-field: 56px;
+  --spacing-after-field: 68px;
+  --spacing-preview-cell: 20px;
 
   --text-3xs: 9px;
   --text-2xs: 10px;
@@ -67,6 +70,8 @@
   --container-profile: 92px;
   --container-time-field: 72px;
   --container-board-column: 272px;
+  --container-rec-preset: 80px;
+  --container-after-unit: 96px;
   --container-settings: 900px;
   --container-settings-nav: 260px;
   --container-settings-pane: 640px;
