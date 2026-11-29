@@ -1,5 +1,6 @@
 import { state, calendarById } from '../app/state.js';
-import { localDateStr, getISOWeek, weatherBadge } from '../app/utils.js';
+import { localDateStr, getISOWeek } from '../app/utils.js';
+import { buildWeather } from '../components/weatherIcon.js';
 import { dayWindow, shiftLabel, timeOnDay, todayLabel, todayStr } from '../app/dayWindow.js';
 import { showDatePicker } from '../components/datePicker.js';
 import {
@@ -190,13 +191,13 @@ function buildNavBar(date, isToday, callbacks) {
     (state.config.showWeekNumbersDay ?? state.config.showWeekNumbers)
       ? ` · W${getISOWeek(date)}`
       : '';
-  const wx = weatherBadge(localDateStr(date), state.weather, state.config.weatherDays ?? 6);
-  const wxTag = wx ? ` · ${wx}` : '';
+  const wx = buildWeather(localDateStr(date), state.config.weatherDays ?? 6, true);
 
   // Tap on title opens custom date picker (respects weekStart — native picker ignores it on iOS)
   const title = document.createElement('span');
   title.className = `${NAV_TITLE_CLASSES} cursor-pointer`;
-  title.textContent = (isToday ? 'Today · ' + fmt(date) : fmt(date)) + weekTag + wxTag;
+  title.textContent = (isToday ? 'Today · ' + fmt(date) : fmt(date)) + weekTag;
+  if (wx) title.append(' · ', wx);
   title.addEventListener('click', () => {
     showDatePicker(date, (selected) => {
       state.selectedDate = selected;

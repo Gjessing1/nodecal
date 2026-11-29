@@ -1,10 +1,8 @@
 // The two things a month cell says about what it could not draw: how much did
 // not fit, and what is due that day.
 //
-// The count rides on the date row rather than taking a line of its own. A cell
-// is about 52px wide on a phone, and a count sharing the bottom line with the
-// task pill left the pill four characters — while the date row has empty space
-// to its left going spare.
+// The count sits directly under the last chip, where the eye already is when it
+// runs out of events; the week row leaves a line free for it (monthFit.js).
 
 const MAX_TASK_TITLE = 16;
 
@@ -13,19 +11,22 @@ export const DATE_ROW_BOX_CLASSES =
   'inline-flex size-month-date shrink-0 items-center justify-center rounded-full';
 
 /**
- * The `+N` beside the date.
+ * The "+N more" line under the chips.
  *
- * @param {number} count - events with no room, plus tasks when the cell has no
- *   room for a pill either (the day sheet is open and the row is half height)
+ * @param {number} count - events with no room in this cell
+ * @param {() => void} onSelectDay
  * @returns {HTMLElement | null} null when everything fits
  */
-export function buildCellFlag(count) {
+export function buildMoreLine(count, onSelectDay) {
   if (count === 0) return null;
-  const flag = document.createElement('span');
-  // Leftmost on the date row, ahead of the weather icon.
-  flag.className = `${DATE_ROW_BOX_CLASSES} -order-2 text-3xs leading-none font-medium text-text-muted`;
-  flag.textContent = `+${count}`;
-  return flag;
+  const more = document.createElement('div');
+  more.className = 'month-more';
+  more.textContent = `+${count} more`;
+  more.addEventListener('click', function openDay(e) {
+    e.stopPropagation();
+    onSelectDay();
+  });
+  return more;
 }
 
 /**

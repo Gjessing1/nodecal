@@ -1,5 +1,6 @@
 import { state, calendarById } from '../app/state.js';
-import { localDateStr, getISOWeek, weatherBadge } from '../app/utils.js';
+import { localDateStr, getISOWeek } from '../app/utils.js';
+import { buildWeather } from '../components/weatherIcon.js';
 import {
   buildTimeColumn,
   buildHourLines,
@@ -263,10 +264,10 @@ function buildDayHeaders(days, todayDateStr, callbacks) {
   row.appendChild(spacer);
   for (const day of days) {
     const dayStr = localDateStr(day);
-    const wx = weatherBadge(
+    const wx = buildWeather(
       dayStr,
-      state.weather,
       state.config.weatherDaysWeek ?? state.config.weatherDays ?? 9,
+      true,
     );
     row.appendChild(buildDayHeader(day, dayStr, dayStr === todayDateStr, wx, callbacks));
   }
@@ -303,7 +304,7 @@ function buildDayHeader(day, dayStr, isToday, wx, callbacks) {
   if (wx) {
     const weather = document.createElement('span');
     weather.className = 'mt-hairline block text-center text-2xs leading-none text-text-muted';
-    weather.textContent = wx;
+    weather.appendChild(wx);
     cell.appendChild(weather);
   }
   return cell;

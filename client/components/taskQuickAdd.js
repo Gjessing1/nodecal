@@ -4,6 +4,7 @@ import { localDateStr } from '../app/utils.js';
 import { effectiveTaskSource, rememberTaskSource } from '../app/profileTargets.js';
 import { openTaskModal } from './taskModal.js';
 import { buildTaskQuickAddDetails } from './taskQuickAddDetails.js';
+import { icon } from './icons.js';
 
 const QUICK_SELECT_CLASSES =
   'shrink-0 rounded-lg border border-border bg-bg px-sm py-xs text-sm text-text-muted';
@@ -378,8 +379,8 @@ function buildQuickAdd(callbacks, boardOptions) {
 
   const submitBtn = document.createElement('button');
   submitBtn.className =
-    'flex size-touch shrink-0 items-center justify-center rounded-full bg-accent text-icon text-on-accent';
-  submitBtn.textContent = '↵';
+    'flex size-touch shrink-0 items-center justify-center rounded-full bg-accent text-on-accent';
+  submitBtn.innerHTML = icon('arrowUp', 'size-icon');
   submitBtn.setAttribute('aria-label', 'Quick add task');
   submitBtn.addEventListener('click', submit);
 

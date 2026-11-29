@@ -50,6 +50,7 @@ import { initConnectivity, reportOfflineData, reportFreshData, recheck } from '.
 import { responseError } from './httpError.js';
 import { boardMoveUndo } from './boardMoveUndo.js';
 import { localDateStr, toDateInputValue, localToUTC } from './utils.js';
+import { icon } from '../components/icons.js';
 
 const viewContainer = document.getElementById('view-container');
 const syncBtn = /** @type {HTMLButtonElement} */ (document.getElementById('sync-btn'));
@@ -57,6 +58,8 @@ const syncError = document.getElementById('sync-error');
 const offlineStatus = document.getElementById('offline-status');
 const calBtn = document.getElementById('cal-btn');
 const settingsBtn = /** @type {HTMLButtonElement} */ (document.getElementById('settings-btn'));
+const moreBtn = document.getElementById('more-btn');
+const headerMenu = document.getElementById('header-menu');
 const bottomNav = document.getElementById('bottom-nav');
 const calQuickAdd = document.getElementById('cal-quickadd');
 const calQuickAddInput = /** @type {HTMLInputElement} */ (
@@ -66,12 +69,13 @@ const searchOverlay = document.getElementById('search-overlay');
 const searchInput = /** @type {HTMLInputElement} */ (document.getElementById('search-input'));
 const searchResults = document.getElementById('search-results');
 
+/** @type {Record<string, { icon: 'agenda'|'day'|'week'|'month'|'tasks', label: string }>} */
 const VIEW_META = {
-  agenda: { icon: '≡', label: 'Agenda' },
-  day: { icon: '▭', label: 'Day' },
-  week: { icon: '⊞', label: 'Week' },
-  month: { icon: '⊟', label: 'Month' },
-  tasks: { icon: '✓', label: 'Tasks' },
+  agenda: { icon: 'agenda', label: 'Agenda' },
+  day: { icon: 'day', label: 'Day' },
+  week: { icon: 'week', label: 'Week' },
+  month: { icon: 'month', label: 'Month' },
+  tasks: { icon: 'tasks', label: 'Tasks' },
 };
 
 const OFFLINE_MESSAGE = 'Offline · Read-only · Showing the last saved data · Tap to retry';
@@ -123,7 +127,7 @@ function buildNav() {
       btn.classList.add('text-text-muted');
     }
     btn.dataset.view = viewId;
-    btn.innerHTML = `<span class="nav-icon text-lg leading-none">${meta.icon}</span><span>${meta.label}</span>`;
+    btn.innerHTML = `<span class="nav-icon text-xl leading-none">${icon(meta.icon)}</span><span>${meta.label}</span>`;
     btn.addEventListener('click', () => switchView(viewId));
     bottomNav.appendChild(btn);
   }
@@ -141,7 +145,9 @@ function updateProfileSwitcher() {
     return;
   }
   btn.hidden = false;
-  btn.textContent = p.name || activeProfileId();
+  const name = p.name || activeProfileId();
+  document.getElementById('profile-switch-name').textContent = name;
+  btn.setAttribute('aria-label', `Profile: ${name}. Tap to switch`);
 }
 
 // One-tap switch: step through Personal → Work → Combined, persisting the
@@ -576,6 +582,7 @@ function detectAndLoadWeather() {
 async function handleSync() {
   if (offlineWriteBlocked()) return;
   syncBtn.classList.add('syncing');
+  moreBtn.classList.add('syncing');
   syncError.classList.add('hidden');
   try {
     const res = await fetch('/api/sync', { method: 'POST' });
@@ -592,7 +599,47 @@ async function handleSync() {
     syncError.classList.remove('hidden');
   } finally {
     syncBtn.classList.remove('syncing');
+    moreBtn.classList.remove('syncing');
   }
+}
+
+// ── Header overflow menu ──────────────────────────────────
+
+function openHeaderMenu() {
+  headerMenu.classList.remove('hidden');
+  moreBtn.setAttribute('aria-expanded', 'true');
+}
+
+function closeHeaderMenu() {
+  headerMenu.classList.add('hidden');
+  moreBtn.setAttribute('aria-expanded', 'false');
+}
+
+function initHeaderMenu() {
+  moreBtn.addEventListener('click', function toggleHeaderMenu() {
+    if (headerMenu.classList.contains('hidden')) openHeaderMenu();
+    else closeHeaderMenu();
+  });
+  // The menu fills the screen with a transparent backdrop, so a tap outside the
+  // panel lands on the wrapper itself.
+  headerMenu.addEventListener('click', function dismissOnBackdrop(e) {
+    if (e.target === headerMenu) closeHeaderMenu();
+  });
+  document.addEventListener('keydown', function dismissOnEscape(e) {
+    if (e.key === 'Escape' && !headerMenu.classList.contains('hidden')) closeHeaderMenu();
+  });
+  syncBtn.addEventListener('click', function syncFromMenu() {
+    closeHeaderMenu();
+    void handleSync();
+  });
+  settingsBtn.addEventListener('click', function settingsFromMenu() {
+    closeHeaderMenu();
+    openSettings();
+  });
+  // backNav hides the menu by element; keep aria-expanded honest when it does.
+  new MutationObserver(function syncExpanded() {
+    moreBtn.setAttribute('aria-expanded', String(!headerMenu.classList.contains('hidden')));
+  }).observe(headerMenu, { attributes: true, attributeFilter: ['class'] });
 }
 
 // ── Event CRUD ────────────────────────────────────────────
@@ -1282,9 +1329,16 @@ async function init() {
     }
   });
 
-  syncBtn.addEventListener('click', handleSync);
+  initHeaderMenu();
   calBtn.addEventListener('click', openDrawer);
-  settingsBtn.addEventListener('click', openSettings);
+  // The quick-add bar grows a "To:" row on some profiles. Views that pad for it
+  // (the month grid, the agenda's Today button) read its real height.
+  new ResizeObserver(function trackQuickAddHeight() {
+    if (calQuickAdd.offsetHeight === 0) return;
+    document
+      .getElementById('app')
+      .style.setProperty('--cal-quickadd-h', `${calQuickAdd.offsetHeight}px`);
+  }).observe(calQuickAdd);
   document.getElementById('profile-switch').addEventListener('click', cycleProfile);
 
   // Search

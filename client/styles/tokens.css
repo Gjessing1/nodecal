@@ -8,10 +8,15 @@
   --color-bg: #ffffff;
   --color-surface: #f5f5f5;
   --color-border: #e0e0e0;
+  /* Grid lines that separate without boxing in — the month grid's cell edges. */
+  --color-border-subtle: #eeeeee;
   --color-text: #1a1a1a;
   --color-text-muted: #757575;
   --color-accent: #2563eb;
   --color-accent-light: #dbeafe;
+  /* A wash of the accent for state backgrounds (today's month cell), kept see-
+     through so it follows the profile accent and the weekend tint beneath it. */
+  --color-accent-tint: color-mix(in srgb, var(--color-accent) 8%, transparent);
   --color-on-accent: #ffffff;
   --color-overlay: rgba(0, 0, 0, 0.4);
   --color-overlay-soft: rgba(0, 0, 0, 0.35);
@@ -40,6 +45,10 @@
   --spacing-event-dot-offset: 5px;
   --spacing-field-y: 6px;
   --spacing-touch: 44px;
+  --spacing-icon: 20px;
+  --spacing-agenda-bar: 3px;
+  --spacing-agenda-time: 48px;
+  --spacing-agenda-time-12h: 64px;
   --spacing-checkbox: 18px;
   --spacing-swatch: 34px;
   --spacing-month-date: 22px;
@@ -67,7 +76,8 @@
   --container-drawer: 280px;
   --container-popup: 360px;
   --container-picker: 320px;
-  --container-profile: 92px;
+  --container-switcher: 150px;
+  --container-menu: 220px;
   --container-time-field: 72px;
   --container-board-column: 272px;
   --container-rec-preset: 80px;
@@ -115,14 +125,16 @@
     --color-bg: #121212;
     --color-surface: #1e1e1e;
     --color-border: #2e2e2e;
+    --color-border-subtle: #232323;
     --color-text: #e8e8e8;
     --color-text-muted: #909090;
     --color-accent: #3b82f6;
     --color-accent-light: #1e3a5f;
+    --color-accent-tint: color-mix(in srgb, var(--color-accent) 12%, transparent);
     --color-danger: #f87171;
     --color-today-bg: #1e3254;
     --color-today-text: #93c5fd;
-    --color-weekend-bg: #161618;
+    --color-weekend-bg: #18181b;
     --color-info-bg: #172554;
     --color-info-text: #bfdbfe;
     --color-info-border: #1e3a8a;
@@ -139,14 +151,16 @@
   --color-bg: #121212;
   --color-surface: #1e1e1e;
   --color-border: #2e2e2e;
+  --color-border-subtle: #232323;
   --color-text: #e8e8e8;
   --color-text-muted: #909090;
   --color-accent: #3b82f6;
   --color-accent-light: #1e3a5f;
+  --color-accent-tint: color-mix(in srgb, var(--color-accent) 12%, transparent);
   --color-danger: #f87171;
   --color-today-bg: #1e3254;
   --color-today-text: #93c5fd;
-  --color-weekend-bg: #161618;
+  --color-weekend-bg: #18181b;
   --color-info-bg: #172554;
   --color-info-text: #bfdbfe;
   --color-info-border: #1e3a8a;

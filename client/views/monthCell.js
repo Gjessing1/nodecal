@@ -1,10 +1,10 @@
 import { state } from '../app/state.js';
 import { initLongPressCreate } from '../components/dnd.js';
-import { localDateStr, weatherIcon } from '../app/utils.js';
-import { dayTasks } from './dayItems.js';
+import { localDateStr } from '../app/utils.js';
+import { buildWeather } from '../components/weatherIcon.js';
 import { showDayPopup } from './dayPopup.js';
 import { buildChip } from './monthChip.js';
-import { DATE_ROW_BOX_CLASSES, buildCellFlag, buildTaskPill } from './monthCellFooter.js';
+import { DATE_ROW_BOX_CLASSES, buildMoreLine, buildTaskPill } from './monthCellFooter.js';
 
 // One square of the month grid: the date number, the chip rows the week row
 // handed this cell, a footer for what did not fit, and the taps that open the
@@ -17,9 +17,10 @@ import { DATE_ROW_BOX_CLASSES, buildCellFlag, buildTaskPill } from './monthCellF
  * @param {number} curMonth
  * @param {string} todayDateStr - today in the configured zone, 'YYYY-MM-DD'
  * @param {import('./monthRow.js').CellLayout} layout - this cell's chip rows
+ * @param {any[]} dayTaskList - open tasks due that day
  * @param {any} cb - the month view's callbacks
  */
-export function buildDayCell(day, curMonth, todayDateStr, layout, cb) {
+export function buildDayCell(day, curMonth, todayDateStr, layout, dayTaskList, cb) {
   const isOther = day.getMonth() !== curMonth;
   const dow = day.getDay();
   const isWeekend = (dow === 0 || dow === 6) && state.config.showWeekendBg !== false;
@@ -30,7 +31,6 @@ export function buildDayCell(day, curMonth, todayDateStr, layout, cb) {
   // Tapping anything in the cell that is not an event chip opens the day popup,
   // the same overlay the week view uses.
   const onSelect = () => showDayPopup(new Date(day), dayStr, cb);
-  const dayTaskList = dayTasks(dayStr);
 
   const cell = document.createElement('div');
   cell.className =
@@ -40,7 +40,7 @@ export function buildDayCell(day, curMonth, todayDateStr, layout, cb) {
     (isWeekend ? ' weekend' : '');
   cell.dataset.day = dayStr;
 
-  cell.appendChild(buildDayNum(day, dayStr, isOther, isToday, layout, onSelect));
+  cell.appendChild(buildDayNum(day, dayStr, isOther, isToday, onSelect));
 
   // The only part of the cell allowed to shrink, so a short row loses a chip
   // rather than cutting the task pill through the middle of a word.
@@ -52,6 +52,8 @@ export function buildDayCell(day, curMonth, todayDateStr, layout, cb) {
     if (ev) items.appendChild(buildChip(ev, dayStr, colIdx, cb.onEventClick, onSelect));
     else items.appendChild(buildSpacer());
   }
+  const more = buildMoreLine(layout.hidden, onSelect);
+  if (more) items.appendChild(more);
   cell.appendChild(items);
 
   const pill = buildTaskPill(dayTaskList, onSelect);
@@ -62,7 +64,7 @@ export function buildDayCell(day, curMonth, todayDateStr, layout, cb) {
 
   if (cb.onNewEvent) {
     initLongPressCreate(cell, {
-      skipSelector: '.month-event-chip,.month-task-pill,.month-day-num',
+      skipSelector: '.month-event-chip,.month-task-pill,.month-day-num,.month-more',
       onLongPress() {
         cb.onNewEvent(new Date(day));
       },
@@ -71,7 +73,7 @@ export function buildDayCell(day, curMonth, todayDateStr, layout, cb) {
   return cell;
 }
 
-function buildDayNum(day, dayStr, isOther, isToday, layout, onSelect) {
+function buildDayNum(day, dayStr, isOther, isToday, onSelect) {
   const numWrap = document.createElement('div');
   numWrap.className =
     'month-day-num mb-2xs flex shrink-0 cursor-pointer items-center justify-end gap-2xs [-webkit-tap-highlight-color:transparent]';
@@ -84,21 +86,14 @@ function buildDayNum(day, dayStr, isOther, isToday, layout, onSelect) {
   numSpan.textContent = String(day.getDate());
   numWrap.appendChild(numSpan);
 
-  const wx = weatherIcon(
-    dayStr,
-    state.weather,
-    state.config.weatherDaysMonth ?? state.config.weatherDays ?? 4,
-  );
-  if (wx && !isOther) {
-    const wxEl = document.createElement('span');
+  const wx = isOther
+    ? null
+    : buildWeather(dayStr, state.config.weatherDaysMonth ?? state.config.weatherDays ?? 4, false);
+  if (wx) {
     // order puts the icon left of the date number, which is appended first.
-    wxEl.className = `${DATE_ROW_BOX_CLASSES} -order-1 text-3xs leading-none font-medium text-text-muted`;
-    wxEl.textContent = wx;
-    numWrap.appendChild(wxEl);
+    wx.className = `${DATE_ROW_BOX_CLASSES} -order-1 text-xs leading-none text-text-muted`;
+    numWrap.appendChild(wx);
   }
-
-  const flag = buildCellFlag(layout.hidden);
-  if (flag) numWrap.appendChild(flag);
 
   numWrap.addEventListener('click', (e) => {
     e.stopPropagation();

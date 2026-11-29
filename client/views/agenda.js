@@ -1,9 +1,9 @@
-import { state, calendarById } from '../app/state.js';
-import { formatTime, localDateStr, getISOWeek, weatherBadge } from '../app/utils.js';
+import { state } from '../app/state.js';
+import { localDateStr } from '../app/utils.js';
 import { initLongPressCreate } from '../components/dnd.js';
 import { getAllEventCategories } from '../app/eventUtils.js';
 import { taskSourceVisible } from '../app/taskUtils.js';
-import { modifiedTag } from './occurrenceMark.js';
+import { buildDayHeader, buildEventRow, buildTaskRow } from './agendaRows.js';
 
 const DAY_MS = 86400000;
 const PAST_CHUNK_DAYS = 7;
@@ -80,6 +80,8 @@ export function renderAgenda(container, onEventClick, onTaskClick, onTaskComplet
   }
   buildCatFilter();
   container.appendChild(filterBar);
+  // Day headers stick just under the filter bar, which is sticky itself.
+  container.style.setProperty('--agenda-sticky-top', `${filterBar.offsetHeight}px`);
 
   // ── Past days ────────────────────────────────────────────
   const earlierBtn = document.createElement('button');
@@ -96,8 +98,10 @@ export function renderAgenda(container, onEventClick, onTaskClick, onTaskComplet
 
   const todayChip = document.createElement('button');
   todayChip.type = 'button';
+  // Parked at the right edge just above the quick-add bar, where it covers the
+  // end of a row rather than a day header in the middle of the list.
   todayChip.className =
-    'fixed bottom-[calc(var(--nav-height)+var(--spacing-xl)+var(--spacing-lg)+var(--app-safe-area-bottom))] left-1/2 z-40 -translate-x-1/2 rounded-lg bg-accent px-md py-xs text-sm font-semibold text-on-accent shadow-floating hidden';
+    'fixed right-[calc(var(--spacing-md)+var(--app-safe-area-right))] bottom-[calc(var(--nav-height)+var(--cal-quickadd-h)+var(--spacing-sm)+var(--app-safe-area-bottom))] z-40 rounded-lg bg-accent px-md py-xs text-sm font-semibold text-on-accent shadow-floating hidden';
   todayChip.textContent = 'Today';
   todayChip.addEventListener('click', scrollToToday);
   container.appendChild(todayChip);
@@ -167,23 +171,15 @@ export function renderAgenda(container, onEventClick, onTaskClick, onTaskComplet
 
       const isToday = i === 0;
       const header = document.createElement('div');
-      header.className = 'agenda-group px-md' + (isToday ? ' is-today' : '');
+      header.className = 'agenda-group px-sm pb-xs' + (isToday ? ' is-today' : '');
       if (i < 0) header.classList.add('opacity-70');
 
-      const dateEl = document.createElement('div');
-      dateEl.className =
-        'border-t border-border pt-md pb-sm text-sm font-semibold tracking-wider text-text-muted uppercase';
-      if (isToday) dateEl.classList.add('text-today-text');
-      dateEl.textContent = formatDayHeader(day, isToday);
-      header.appendChild(dateEl);
-
-      if (dayEvents.length > 0 || dayTasks.length > 0) {
-        for (const ev of dayEvents) {
-          header.appendChild(buildEventCard(ev, onEventClick));
-        }
-        for (const task of dayTasks) {
-          header.appendChild(buildTaskCard(task, onTaskClick, onTaskComplete));
-        }
+      header.appendChild(buildDayHeader(day, isToday));
+      for (const ev of dayEvents) {
+        header.appendChild(buildEventRow(ev, day, onEventClick));
+      }
+      for (const task of dayTasks) {
+        header.appendChild(buildTaskRow(task, onTaskClick, onTaskComplete));
       }
 
       if (onNewEvent) {
@@ -201,106 +197,4 @@ export function renderAgenda(container, onEventClick, onTaskClick, onTaskComplet
     dayContainer.replaceChildren(...fragments);
   }
   renderDays();
-}
-
-function buildEventCard(ev, onClick) {
-  const cal = calendarById(ev.calendarId);
-  const color = cal?.color || '#4a90d9';
-
-  const card = document.createElement('div');
-  card.className =
-    'event-card mb-xs flex cursor-pointer items-start gap-sm rounded-sm p-sm [-webkit-tap-highlight-color:transparent] active:bg-surface';
-  card.dataset.id = ev.id;
-
-  const dot = document.createElement('div');
-  dot.className = 'mt-event-dot-offset size-control shrink-0 rounded-full';
-  dot.style.background = color;
-
-  const info = document.createElement('div');
-  info.className = 'min-w-0 flex-1';
-
-  const title = document.createElement('div');
-  title.className = 'truncate font-medium';
-  title.textContent = ev.title;
-
-  const time = document.createElement('div');
-  time.className = 'truncate text-sm text-text-muted';
-  time.textContent = ev.allDay
-    ? 'All day'
-    : formatTime(new Date(ev.start), state.config.timeFormat, state.config.timezone) +
-      ' – ' +
-      formatTime(new Date(ev.end), state.config.timeFormat, state.config.timezone);
-
-  const edited = modifiedTag(ev);
-  if (edited) time.append(' · ', edited);
-
-  // Location goes last so a long one is what gets truncated. Outlook ;-joins
-  // rooms and "Microsoft Teams Meeting" — use commas so they don't read as
-  // extra · fields.
-  const loc = (ev.location || '').replace(/\s*;\s*/g, ', ').trim();
-  if (loc) {
-    time.append(' · ' + loc);
-    time.title = ev.location;
-  }
-
-  info.appendChild(title);
-  info.appendChild(time);
-
-  card.appendChild(dot);
-  card.appendChild(info);
-  card.addEventListener('click', () => onClick(ev));
-  return card;
-}
-
-function buildTaskCard(task, onTaskClick, onTaskComplete) {
-  const card = document.createElement('div');
-  card.className =
-    'event-card mb-xs flex cursor-pointer items-start gap-sm rounded-sm p-sm opacity-85 [-webkit-tap-highlight-color:transparent] active:bg-surface';
-
-  const check = document.createElement('button');
-  check.className = 'task-check' + (task.status === 'COMPLETED' ? ' checked' : '');
-  check.setAttribute(
-    'aria-label',
-    task.status === 'COMPLETED' ? 'Mark incomplete' : 'Complete task',
-  );
-  if (onTaskComplete) {
-    check.addEventListener('click', (e) => {
-      e.stopPropagation();
-      onTaskComplete(task);
-    });
-  } else {
-    check.disabled = true;
-    check.title = 'Unavailable offline';
-  }
-
-  const info = document.createElement('div');
-  info.className = 'min-w-0 flex-1 cursor-pointer';
-  if (onTaskClick) info.addEventListener('click', () => onTaskClick(task));
-
-  const title = document.createElement('div');
-  title.className = 'truncate font-medium';
-  title.textContent = task.title;
-
-  info.appendChild(title);
-  card.appendChild(check);
-  card.appendChild(info);
-  return card;
-}
-
-function formatDayHeader(date, isToday) {
-  const isMonday = date.getDay() === 1;
-  const wn =
-    (state.config.showWeekNumbersAgenda ?? state.config.showWeekNumbers) && isMonday
-      ? ` · W${getISOWeek(date)}`
-      : '';
-  const agendaWxDays = state.config.weatherDaysAgenda ?? 1;
-  const wx = weatherBadge(localDateStr(date), state.weather, agendaWxDays);
-  const wxTag = wx ? ` · ${wx}` : '';
-  const long = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  if (isToday) return 'Today — ' + long + wn + wxTag;
-  const tomorrow = new Date(Date.now() + DAY_MS);
-  if (date.toDateString() === tomorrow.toDateString()) return 'Tomorrow — ' + long + wn + wxTag;
-  const yesterday = new Date(Date.now() - DAY_MS);
-  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday — ' + long + wn + wxTag;
-  return long + wn + wxTag;
 }

@@ -1,5 +1,5 @@
 import { state } from '../app/state.js';
-import { weatherBadge } from '../app/utils.js';
+import { buildWeather } from '../components/weatherIcon.js';
 import { dayEvents, dayTasks, buildEventRow, buildTaskRow } from './dayItems.js';
 
 /**
@@ -42,15 +42,15 @@ export function showDayPopup(day, dayStr, cb) {
     month: 'long',
     day: 'numeric',
   });
-  const wx = weatherBadge(
+  const wx = buildWeather(
     dayStr,
-    state.weather,
     state.config.weatherDaysMonth ?? state.config.weatherDays ?? 4,
+    true,
   );
   if (wx) {
     const wxSpan = document.createElement('span');
     wxSpan.className = 'text-sm font-normal text-text-muted';
-    wxSpan.textContent = wx;
+    wxSpan.appendChild(wx);
     headingLeft.appendChild(wxSpan);
   }
   const closeBtn = document.createElement('button');

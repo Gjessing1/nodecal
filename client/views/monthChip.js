@@ -33,15 +33,12 @@ export function buildChip(ev, dayStr, colIdx, onClick, onSelectDay) {
 
   // A run of days only reads as one bar if it is filled, so a timed event that
   // crosses midnight gives up the outlined single-day style.
+  chip.style.setProperty('--chip-color', color);
   if (ev.allDay || spans) {
-    // All-day events: solid color fill (high visibility)
     chip.className = 'month-event-chip';
-    chip.style.background = color;
   } else {
-    // Timed events: colored left border, title only (no time prefix — more room for text)
+    // Title only, no time prefix — the cell is too narrow to spend it on that.
     chip.className = 'month-event-chip month-event-timed';
-    chip.style.borderLeftColor = color;
-    chip.style.color = color;
   }
   if (spans) chip.classList.add('span-' + position);
 

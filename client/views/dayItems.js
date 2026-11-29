@@ -75,7 +75,7 @@ export function buildEventRow(ev, onClick) {
   }
   const edited = modifiedTag(ev);
   if (edited) {
-    if (meta.textContent) meta.append(' · ');
+    if (meta.textContent) meta.append(' ');
     meta.appendChild(edited);
   }
   if (meta.textContent || edited) info.appendChild(meta);

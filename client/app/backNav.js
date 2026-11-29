@@ -10,7 +10,13 @@ import { settingsBack } from '../components/settingsPanel.js';
 const POPOVER_IDS = ['time-picker-overlay', 'mini-cal-overlay', 'month-day-popup'];
 
 /** Overlays that live in index.html and are toggled with the `hidden` class. */
-const SHEET_IDS = ['modal-overlay', 'settings-overlay', 'search-overlay', 'cal-drawer-overlay'];
+const SHEET_IDS = [
+  'header-menu',
+  'modal-overlay',
+  'settings-overlay',
+  'search-overlay',
+  'cal-drawer-overlay',
+];
 
 /** @type {(() => boolean) | null} */
 let restorePreviousView = null;

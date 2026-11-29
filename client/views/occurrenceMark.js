@@ -31,8 +31,13 @@ export function markModifiedBlock(el, ev) {
   return el;
 }
 
+// A small pencil rather than a coloured word: an edit is worth noticing on a
+// second look, not worth competing with the title on the first.
+const PENCIL =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+
 /**
- * The little "edited" tag for a list row, or null when there is nothing to say.
+ * The little "edited" mark for a list row, or null when there is nothing to say.
  * @param {any} ev
  * @returns {HTMLElement|null}
  */
@@ -40,7 +45,9 @@ export function modifiedTag(ev) {
   if (!isModifiedOccurrence(ev)) return null;
   const tag = document.createElement('span');
   tag.className = 'occurrence-modified-tag';
-  tag.textContent = 'edited';
+  tag.innerHTML = PENCIL;
   tag.title = LABEL;
+  tag.setAttribute('role', 'img');
+  tag.setAttribute('aria-label', 'Edited');
   return tag;
 }

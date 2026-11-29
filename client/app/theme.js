@@ -5,9 +5,7 @@ import {
 } from './nativeAndroid.js';
 
 const STORAGE_KEY = 'nc-theme';
-// Cycles: auto → dark → light → auto
-const CYCLE = { auto: 'dark', dark: 'light', light: 'auto' };
-const ICONS = { auto: '◐', dark: '☾', light: '☀' };
+const CHOICES = ['auto', 'light', 'dark'];
 
 /**
  * The system setting as the native shell sees it. `null` means nobody native is
@@ -43,8 +41,9 @@ function render(theme) {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   }
   void setNativeSystemBarStyle(dark);
-  const btn = document.getElementById('theme-btn');
-  if (btn) btn.textContent = ICONS[theme];
+  for (const btn of document.querySelectorAll('[data-theme-choice]')) {
+    btn.setAttribute('aria-pressed', String(btn.getAttribute('data-theme-choice') === theme));
+  }
 }
 
 /** @param {string} theme */
@@ -70,8 +69,10 @@ export function initTheme() {
     render(getTheme());
   });
 
-  const btn = document.getElementById('theme-btn');
-  if (btn) {
-    btn.addEventListener('click', () => applyTheme(CYCLE[getTheme()]));
+  for (const btn of document.querySelectorAll('[data-theme-choice]')) {
+    btn.addEventListener('click', function chooseTheme() {
+      const choice = btn.getAttribute('data-theme-choice');
+      if (CHOICES.includes(choice)) applyTheme(choice);
+    });
   }
 }
