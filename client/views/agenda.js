@@ -236,6 +236,18 @@ function buildEventCard(ev, onClick) {
 
   info.appendChild(title);
   info.appendChild(time);
+
+  // Outlook stuffs rooms and "Microsoft Teams Meeting" into LOCATION, often
+  // ;-joined — tidy the separators so a long value truncates readably.
+  const loc = (ev.location || '').replace(/\s*;\s*/g, ' · ').trim();
+  if (loc) {
+    const locEl = document.createElement('div');
+    locEl.className = 'truncate text-sm text-text-muted';
+    locEl.textContent = '📍 ' + loc;
+    locEl.title = ev.location;
+    info.appendChild(locEl);
+  }
+
   card.appendChild(dot);
   card.appendChild(info);
   card.addEventListener('click', () => onClick(ev));
