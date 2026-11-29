@@ -76,12 +76,15 @@ export function buildDayCell(day, curMonth, todayDateStr, layout, dayTaskList, c
 function buildDayNum(day, dayStr, isOther, isToday, onSelect) {
   const numWrap = document.createElement('div');
   numWrap.className =
-    'month-day-num mb-2xs flex shrink-0 cursor-pointer items-center justify-end gap-2xs [-webkit-tap-highlight-color:transparent]';
+    'month-day-num flex shrink-0 cursor-pointer items-center justify-end gap-2xs [-webkit-tap-highlight-color:transparent]';
   const numSpan = document.createElement('span');
+  numSpan.className = `${DATE_ROW_BOX_CLASSES} text-label-large`;
   if (isToday) {
-    numSpan.className = `${DATE_ROW_BOX_CLASSES} bg-accent text-sm font-bold text-on-accent`;
+    numSpan.classList.add('bg-accent', 'font-bold', 'text-on-accent');
+  } else if (isOther) {
+    numSpan.classList.add('text-text-muted');
   } else {
-    numSpan.className = `${DATE_ROW_BOX_CLASSES} text-sm font-medium text-text-muted`;
+    numSpan.classList.add('font-semibold', 'text-text');
   }
   numSpan.textContent = String(day.getDate());
   numWrap.appendChild(numSpan);

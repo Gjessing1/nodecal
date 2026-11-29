@@ -3,10 +3,9 @@ import { initDayDnd, initSwipe } from '../components/dnd.js';
 import { getISOWeek, localDateStr } from '../app/utils.js';
 import { buildDayCell } from './monthCell.js';
 import { buildNavBar, buildWeekDayHeader, goToMonth } from './monthNav.js';
-import { layoutWeekRow } from './monthRow.js';
 import { todayStr } from '../app/dayWindow.js';
 import { dayTasks } from './dayItems.js';
-import { readCellMetrics, chipRowsFor } from './monthFit.js';
+import { readCellMetrics, fitWeekRow } from './monthFit.js';
 
 // The grid of the last render. Its size changes without a re-render (rotation,
 // the quick-add bar growing a row), and the number of chip rows has to follow.
@@ -39,25 +38,26 @@ export function renderMonth(container, cb) {
   const todayDateStr = todayStr(state.config.timezone);
   const rerender = () => renderMonth(container, cb);
 
-  // The 42 displayed days, which run from the Monday before the 1st into the
-  // following month. Computed once so the event pool and the cells agree on
-  // which days are on screen.
-  const gridStart = gridStartDate(year, month);
+  // Stretch the weeks that contain this month to use the whole viewport.
+  const firstDayOffset = (new Date(year, month, 1).getDay() + 6) % 7;
+  const weekCount = Math.ceil((firstDayOffset + new Date(year, month + 1, 0).getDate()) / 7);
+  const gridStart = new Date(year, month, 1 - firstDayOffset);
 
   container.innerHTML = '';
   container.appendChild(buildNavBar(year, month, rerender));
   container.appendChild(buildWeekDayHeader());
 
-  const monthEvents = monthEventPool(gridStart);
+  const monthEvents = monthEventPool(gridStart, weekCount);
   const showWN = state.config.showWeekNumbersMonth ?? state.config.showWeekNumbers;
   const grid = document.createElement('div');
   grid.className = 'month-grid' + (showWN ? ' with-weeknum' : '');
+  grid.style.setProperty('--month-week-count', String(weekCount));
   // In the document before it is filled: how many chips a cell gets depends on
   // how tall the rows turned out, and that is only known once it is laid out.
   container.appendChild(grid);
-  const metrics = readCellMetrics(grid);
+  const metrics = readCellMetrics(grid, weekCount);
   let rowHeight = metrics.rowHeight(grid.clientHeight);
-  fillGrid(grid, gridStart, month, todayDateStr, monthEvents, cb, metrics, rowHeight);
+  fillGrid(grid, gridStart, weekCount, month, todayDateStr, monthEvents, cb, metrics, rowHeight);
 
   if (gridObserver) gridObserver.disconnect();
   gridObserver = new ResizeObserver(function refitGrid(_entries, observer) {
@@ -67,9 +67,9 @@ export function renderMonth(container, cb) {
       return;
     }
     const next = metrics.rowHeight(grid.clientHeight);
-    if (Math.abs(next - rowHeight) < 1) return;
+    if (next === rowHeight) return;
     rowHeight = next;
-    fillGrid(grid, gridStart, month, todayDateStr, monthEvents, cb, metrics, rowHeight);
+    fillGrid(grid, gridStart, weekCount, month, todayDateStr, monthEvents, cb, metrics, rowHeight);
   });
   gridObserver.observe(grid);
 
@@ -88,16 +88,14 @@ export function renderMonth(container, cb) {
   );
 }
 
-// Monday-anchored start of the first displayed week.
-function gridStartDate(year, month) {
-  const dow = new Date(year, month, 1).getDay(); // 0=Sun
-  return new Date(year, month, 1 - (dow === 0 ? 6 : dow - 1));
-}
-
-// Everything visible that overlaps the 42 displayed days, filtered once for the
+// Everything visible that overlaps the displayed weeks, filtered once for the
 // whole grid rather than per cell.
-function monthEventPool(gridStart) {
-  const end = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + 42);
+function monthEventPool(gridStart, weekCount) {
+  const end = new Date(
+    gridStart.getFullYear(),
+    gridStart.getMonth(),
+    gridStart.getDate() + weekCount * 7,
+  );
   const firstStr = localDateStr(gridStart);
   const lastStr = localDateStr(new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1));
   return state.events.filter((ev) => {
@@ -111,10 +109,11 @@ function monthEventPool(gridStart) {
 }
 
 /**
- * (Re)build the 42 cells. Drag-and-drop and swipe listen on the grid itself,
+ * (Re)build the cells. Drag-and-drop and swipe listen on the grid itself,
  * so replacing its children keeps them working.
  * @param {HTMLElement} grid
  * @param {Date} gridStart
+ * @param {number} weekCount
  * @param {number} month
  * @param {string} todayDateStr
  * @param {any[]} monthEvents
@@ -122,10 +121,20 @@ function monthEventPool(gridStart) {
  * @param {import('./monthFit.js').CellMetrics} metrics
  * @param {number} rowHeight
  */
-function fillGrid(grid, gridStart, month, todayDateStr, monthEvents, cb, metrics, rowHeight) {
+function fillGrid(
+  grid,
+  gridStart,
+  weekCount,
+  month,
+  todayDateStr,
+  monthEvents,
+  cb,
+  metrics,
+  rowHeight,
+) {
   const showWN = grid.classList.contains('with-weeknum');
   const cells = [];
-  for (let week = 0; week < 6; week++) {
+  for (let week = 0; week < weekCount; week++) {
     const days = weekDays(gridStart, week);
     if (showWN) {
       const wn = document.createElement('div');
@@ -136,27 +145,7 @@ function fillGrid(grid, gridStart, month, todayDateStr, monthEvents, cb, metrics
     }
     const dayStrs = days.map(localDateStr);
     const tasksByDay = dayStrs.map(dayTasks);
-    const hasTasks = tasksByDay.some(function hasAny(list) {
-      return list.length > 0;
-    });
-    // A whole week at a time, because a multi-day bar has to sit in the same
-    // chip row in every cell it crosses and no single cell can know that.
-    let layouts = layoutWeekRow(
-      dayStrs,
-      monthEvents,
-      chipRowsFor(metrics, rowHeight, hasTasks, false),
-    );
-    const overflows = layouts.some(function anyHidden(layout) {
-      return layout.hidden > 0;
-    });
-    if (overflows) {
-      // Something is left out, so the row gives up room for the "+N" line.
-      layouts = layoutWeekRow(
-        dayStrs,
-        monthEvents,
-        chipRowsFor(metrics, rowHeight, hasTasks, true),
-      );
-    }
+    const layouts = fitWeekRow(dayStrs, monthEvents, tasksByDay, metrics, rowHeight);
     for (let i = 0; i < days.length; i++) {
       cells.push(buildDayCell(days[i], month, todayDateStr, layouts[i], tasksByDay[i], cb));
     }

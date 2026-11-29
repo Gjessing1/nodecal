@@ -8,7 +8,7 @@ const SYMBOLS = {
   moon: 'bedtime',
   partly: 'partly_cloudy_day',
   cloud: 'cloud',
-  fog: 'fog',
+  fog: 'foggy',
   drizzle: 'rainy_light',
   rain: 'rainy',
   sleet: 'weather_mix',

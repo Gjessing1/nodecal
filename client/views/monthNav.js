@@ -14,12 +14,15 @@ export function goToMonth(year, month, rerender) {
 
 export function buildNavBar(year, month, rerender) {
   const nav = createNavBar();
+  nav.classList.add('month-nav');
 
   const prev = createNavArrow('left', 'Previous month');
   prev.addEventListener('click', () => goToMonth(year, month - 1, rerender));
 
-  const title = document.createElement('span');
-  title.className = `${NAV_TITLE_CLASSES} cursor-pointer`;
+  const title = document.createElement('button');
+  title.type = 'button';
+  title.className = `${NAV_TITLE_CLASSES} min-h-touch`;
+  title.setAttribute('aria-haspopup', 'dialog');
   title.textContent = new Date(year, month, 1).toLocaleDateString('en-US', {
     month: 'long',
     year: 'numeric',

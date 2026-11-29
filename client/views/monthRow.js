@@ -39,10 +39,11 @@ function packSlots(slots) {
  *
  * @param {string[]} dayStrs - the row's seven local YYYY-MM-DD, earliest first
  * @param {any[]} events - the visible pool; anything missing the row is ignored
- * @param {number} maxRows - chip rows a cell has room for
+ * @param {number | number[]} maxRows - chip capacity of each cell or a shared limit
  * @returns {CellLayout[]} one per day, in the same order as `dayStrs`
  */
 export function layoutWeekRow(dayStrs, events, maxRows) {
+  const limits = typeof maxRows === 'number' ? dayStrs.map(() => maxRows) : maxRows;
   /** @type {CellLayout[]} */
   const layouts = [];
   for (let i = 0; i < dayStrs.length; i++) layouts.push({ slots: [], hidden: 0 });
@@ -68,8 +69,9 @@ export function layoutWeekRow(dayStrs, events, maxRows) {
   // that happened to be full: a bar surviving in only its last cell reads as an
   // event on that day, which is worse than counting it into `+N` everywhere.
   for (const span of layoutSpans(spanning, dayStrs)) {
+    const fits = limits.slice(span.startIdx, span.endIdx + 1).every((limit) => span.lane < limit);
     for (let i = span.startIdx; i <= span.endIdx; i++) {
-      if (span.lane >= maxRows) layouts[i].hidden++;
+      if (!fits) layouts[i].hidden++;
       else layouts[i].slots[span.lane] = span.event;
     }
   }
@@ -79,10 +81,11 @@ export function layoutWeekRow(dayStrs, events, maxRows) {
   for (const [idx, sameDay] of singleByDay) {
     sameDay.sort(compareDayEvents);
     const layout = layouts[idx];
+    const limit = limits[idx];
     let lane = 0;
     for (const ev of sameDay) {
-      while (lane < maxRows && layout.slots[lane]) lane++;
-      if (lane >= maxRows) {
+      while (lane < limit && layout.slots[lane]) lane++;
+      if (lane >= limit) {
         layout.hidden++;
         continue;
       }

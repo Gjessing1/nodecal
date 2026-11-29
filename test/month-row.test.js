@@ -7,6 +7,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const MODULE_URL = pathToFileURL(path.join(__dirname, '..', 'client', 'views', 'monthRow.js')).href;
+const FIT_URL = pathToFileURL(path.join(__dirname, '..', 'client', 'views', 'monthFit.js')).href;
 
 function loadRow() {
   return import(MODULE_URL);
@@ -106,6 +107,50 @@ test('a bar past the chip cap is dropped from the whole row, not just the full c
     assert.deepStrictEqual(titles(layouts[idx]), ['First', 'Second']);
     assert.strictEqual(layouts[idx].hidden, 1, `day ${WEEK[idx]} counts the dropped bar`);
   }
+});
+
+test('a span that exceeds one cell’s capacity is counted as hidden across the span', async () => {
+  const { layoutWeekRow } = await loadRow();
+  const layouts = layoutWeekRow(
+    WEEK,
+    [
+      allDay('First', '2026-08-17', '2026-08-22'),
+      allDay('Second', '2026-08-19', '2026-08-22'),
+      timed('Review', 2026, 8, 20, 14),
+    ],
+    [2, 2, 1, 2, 2, 2, 2],
+  );
+
+  assert.deepStrictEqual(titles(layouts[2]), ['First']);
+  assert.deepStrictEqual(titles(layouts[3]), ['First', 'Review']);
+  assert.deepStrictEqual(
+    layouts.slice(2, 5).map((layout) => layout.hidden),
+    [1, 1, 1],
+  );
+});
+
+test('footer space is reserved only on days that need it', async () => {
+  const { fitWeekRow } = await import(FIT_URL);
+  const events = [];
+  for (const [day, count] of [
+    [17, 5],
+    [18, 4],
+    [19, 3],
+  ]) {
+    for (let i = 0; i < count; i++) events.push(timed(`Event ${i}`, 2026, 8, day, 9 + i));
+  }
+  const tasksByDay = [[], [], ['Task'], [], [], [], []];
+  const metrics = { padY: 1, dateRow: 21, chipH: 14, chipGap: 1, moreH: 12, taskH: 15 };
+  const layouts = fitWeekRow(WEEK, events, tasksByDay, metrics, 84);
+
+  assert.deepStrictEqual(
+    layouts.slice(0, 3).map((layout) => layout.slots.length),
+    [3, 4, 3],
+  );
+  assert.deepStrictEqual(
+    layouts.slice(0, 3).map((layout) => layout.hidden),
+    [2, 0, 0],
+  );
 });
 
 test('a lane a neighbouring bar owns is held open, not filled from below', async () => {

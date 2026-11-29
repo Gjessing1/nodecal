@@ -18,6 +18,7 @@
     var(--color-surface-container)
   );
   --color-border: #e0e0e0;
+  --color-chip-outline: color-mix(in srgb, var(--color-text-muted) 55%, var(--color-bg));
   /* Grid lines that separate without boxing in — the month grid's cell edges. */
   --color-border-subtle: #eeeeee;
   --color-text: #1a1a1a;
@@ -51,6 +52,7 @@
   --spacing-xl: 40px;
   --spacing-control: 10px;
   --spacing-chip-x: 12px;
+  --spacing-filter-chip: 32px;
   --spacing-pill-y: 3px;
   --spacing-event-dot-offset: 5px;
   --spacing-field-y: 6px;
@@ -62,7 +64,7 @@
   --spacing-checkbox: 18px;
   --spacing-swatch: 34px;
   --spacing-swatch-dot: 12px;
-  --spacing-month-date: 22px;
+  --spacing-month-date: 20px;
   --spacing-weeknum: 28px;
   --spacing-time-col: 44px;
   --spacing-interval-field: 56px;
@@ -105,6 +107,7 @@
   --text-label-medium--font-weight: 500;
 
   --radius-sm: 6px;
+  --radius-chip: 8px;
   --radius-md: 12px;
   --radius-lg: 20px;
   --radius-fab: 16px;

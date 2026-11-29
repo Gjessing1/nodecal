@@ -9,8 +9,6 @@ import { freeTimeBeforeEvents } from './agendaFreeTime.js';
 import { icon } from '../components/icons.js';
 
 const PAST_CHUNK_DAYS = 7;
-const FILTER_CHIP_CLASSES =
-  'shrink-0 whitespace-nowrap rounded-lg border border-border px-control py-pill-y text-sm text-text-muted transition-colors duration-100 aria-pressed:border-primary-action/50 aria-pressed:bg-nav-indicator aria-pressed:text-primary-action';
 
 // The scroll listener lives on the view container, which survives re-renders —
 // keep a handle so each render can detach the previous one.
@@ -53,7 +51,6 @@ export function renderAgenda(
     'sticky top-0 z-[5] flex shrink-0 items-center gap-xs overflow-x-auto border-b border-border bg-bg px-md py-xs [scrollbar-width:none] empty:hidden';
 
   function buildCatFilter() {
-    filterBar.innerHTML = '';
     const hiddenEvCats = state.config.hiddenEventCategories || [];
     const visibleEvents = state.events.filter((ev) => !state.hiddenCalendars.has(ev.calendarId));
     const allCats = getAllEventCategories(visibleEvents).filter((c) => !hiddenEvCats.includes(c));
@@ -64,25 +61,22 @@ export function renderAgenda(
     label.textContent = 'Filter:';
     filterBar.appendChild(label);
 
-    const allChip = document.createElement('button');
-    allChip.className = FILTER_CHIP_CLASSES;
-    allChip.setAttribute('aria-pressed', String(!activeCategoryFilter));
-    allChip.textContent = 'All';
-    allChip.addEventListener('click', () => {
-      activeCategoryFilter = '';
-      buildCatFilter();
-      renderDays();
-    });
-    filterBar.appendChild(allChip);
-
-    for (const cat of allCats) {
+    for (const cat of ['', ...allCats]) {
       const chip = document.createElement('button');
-      chip.className = FILTER_CHIP_CLASSES;
+      chip.type = 'button';
+      chip.className = 'agenda-filter-chip text-label-large';
+      chip.dataset.category = cat;
       chip.setAttribute('aria-pressed', String(activeCategoryFilter === cat));
-      chip.textContent = cat;
-      chip.addEventListener('click', () => {
+      chip.innerHTML = icon('check', 'symbol-small');
+      chip.append(cat || 'All');
+      chip.addEventListener('click', function selectCategory() {
         activeCategoryFilter = activeCategoryFilter === cat ? '' : cat;
-        buildCatFilter();
+        for (const button of filterBar.querySelectorAll('button')) {
+          button.setAttribute(
+            'aria-pressed',
+            String(button.dataset.category === activeCategoryFilter),
+          );
+        }
         renderDays();
       });
       filterBar.appendChild(chip);

@@ -315,6 +315,27 @@
 .icon-btn:hover {
   background: var(--color-surface);
 }
+.agenda-filter-chip {
+  display: inline-flex;
+  min-height: var(--spacing-filter-chip);
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding-inline: var(--spacing-chip-x);
+  border: var(--spacing-hairline) solid var(--color-chip-outline);
+  border-radius: var(--radius-chip);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.agenda-filter-chip[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--color-nav-indicator);
+  color: var(--color-text);
+}
+.agenda-filter-chip[aria-pressed='false'] .material-symbol {
+  display: none;
+}
+
 .agenda-gap {
   display: flex;
   align-items: center;

@@ -26,7 +26,7 @@
   font-size: var(--text-body-large);
 }
 
-:is(.nav-btn[aria-current='page'], .text-star) .material-symbol {
+.text-star .material-symbol {
   font-variation-settings: 'FILL' 1;
 }
 

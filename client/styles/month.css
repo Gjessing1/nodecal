@@ -5,6 +5,10 @@
  * have to agree on them.
  */
 
+.month-nav {
+  padding-block: var(--spacing-2xs);
+}
+
 .month-grid {
   /* One week row at its smallest. Lives here rather than on .month-day because
      the row track and the cell have to agree on the floor — see .month-day. */
@@ -12,16 +16,16 @@
   /* The cell's vertical budget, as plain lengths: month.js reads these to work
      out how many chip rows each week row has room for, so CSS stays the one
      place the sizes are written down. */
-  --month-cell-pad-y: 2px;
-  --month-date-row: 24px;
-  --month-chip-h: 16px;
-  --month-chip-gap: 2px;
-  --month-more-h: 14px;
+  --month-cell-pad-y: var(--spacing-hairline);
+  --month-date-row: 21px;
+  --month-chip-h: 14px;
+  --month-chip-gap: var(--spacing-hairline);
+  --month-more-h: 12px;
   --month-task-h: 15px;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   /* The rows share whatever height is going and never go under the floor. */
-  grid-template-rows: repeat(6, minmax(var(--month-row-min), 1fr));
+  grid-template-rows: repeat(var(--month-week-count), minmax(var(--month-row-min), 1fr));
   flex: 1;
   /* The grid is the scroller. This was `overflow: hidden`, which never stopped
      six rows overflowing a short viewport — it only stopped the reader reaching
@@ -48,10 +52,7 @@
   border-right: 1px solid var(--color-border-subtle);
   border-bottom: 1px solid var(--color-border-subtle);
   padding: var(--month-cell-pad-y) var(--month-day-pad-x);
-  /* A floor, not a height: the rows share the spare space, so this is what
-     stops them being squashed. Measured rather than guessed — 4px padding, a
-     24px date row, two 16px chip rows and a 16px task line is 76px, and at the
-     old 72px the task pill was the part that fell off the bottom. */
+  /* A floor keeps the date, events and their overflow reachable on short screens. */
   min-height: var(--month-row-min);
   overflow: hidden;
 }
@@ -67,11 +68,16 @@
   opacity: 0.38;
 }
 .month-day.weekend {
-  background: var(--color-weekend-bg);
+  background: color-mix(in srgb, var(--color-weekend-bg) 45%, var(--color-bg));
 }
 /* A wash over whatever is beneath, so today on a weekend still reads as both. */
 .month-day.today {
   background-image: linear-gradient(var(--color-accent-tint), var(--color-accent-tint));
+}
+
+.month-day-num {
+  height: var(--month-date-row);
+  padding-bottom: var(--spacing-hairline);
 }
 
 /* The gap belongs between chips, not under the last one — it is a whole pixel
@@ -88,7 +94,7 @@
   display: block;
   height: var(--month-chip-h);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--text-body-large--font-weight);
   line-height: var(--month-chip-h);
   padding: 0 4px;
   border-radius: 3px;

@@ -67,11 +67,11 @@ const searchInput = /** @type {HTMLInputElement} */ (document.getElementById('se
 const searchResults = document.getElementById('search-results');
 
 const VIEW_META = {
-  agenda: { icon: 'view_agenda', label: 'Agenda' },
+  agenda: { icon: 'format_list_bulleted', label: 'Agenda' },
   day: { icon: 'calendar_today', label: 'Day' },
-  week: { icon: 'date_range', label: 'Week' },
+  week: { icon: 'event_note', label: 'Week' },
   month: { icon: 'calendar_month', label: 'Month' },
-  tasks: { icon: 'task_alt', label: 'Tasks' },
+  tasks: { icon: 'check_circle', label: 'Tasks' },
 };
 
 const OFFLINE_MESSAGE = 'Offline · Read-only · Showing the last saved data · Tap to retry';
