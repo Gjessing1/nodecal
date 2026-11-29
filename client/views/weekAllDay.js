@@ -1,3 +1,4 @@
+import { icon } from '../components/icons.js';
 import { calendarById } from '../app/state.js';
 import { localDateStr } from '../app/utils.js';
 import { showDayPopup } from './dayPopup.js';
@@ -94,7 +95,7 @@ function buildSpanBar(span, onEventClick) {
   const ev = span.event;
   const bar = document.createElement('div');
   bar.className =
-    'allday-chip allday-span' +
+    'allday-chip allday-span ripple-target relative' +
     (span.continuesBefore ? ' continues-before' : '') +
     (span.continuesAfter ? ' continues-after' : '');
   bar.style.background = calendarById(ev.calendarId)?.color || '#4a90d9';
@@ -102,12 +103,12 @@ function buildSpanBar(span, onEventClick) {
   bar.style.gridRow = String(span.lane + 1);
   bar.title = ev.title;
 
-  if (span.continuesBefore) bar.appendChild(edgeMark('‹'));
+  if (span.continuesBefore) bar.appendChild(edgeMark('chevron_left'));
   const title = document.createElement('span');
   title.className = 'allday-span-title';
   title.textContent = ev.title;
   bar.appendChild(title);
-  if (span.continuesAfter) bar.appendChild(edgeMark('›'));
+  if (span.continuesAfter) bar.appendChild(edgeMark('chevron_right'));
 
   markModifiedBlock(bar, ev);
 
@@ -122,6 +123,6 @@ function buildSpanBar(span, onEventClick) {
 function edgeMark(glyph) {
   const el = document.createElement('span');
   el.className = 'allday-span-edge';
-  el.textContent = glyph;
+  el.innerHTML = icon(glyph, 'symbol-small');
   return el;
 }

@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 import { state } from '../app/state.js';
 import {
   DAY_NAMES_MONDAY,
@@ -94,7 +95,7 @@ export function mountMiniCalGrid(panel, selectedDate, onPick) {
     const prev = document.createElement('button');
     prev.type = 'button';
     prev.className = PICKER_ARROW_CLASSES;
-    prev.textContent = '‹';
+    prev.innerHTML = icon('chevron_left');
     prev.setAttribute('aria-label', 'Previous month');
     prev.addEventListener('click', function goPrev() {
       shiftMonth(-1, 'prev');
@@ -107,7 +108,7 @@ export function mountMiniCalGrid(panel, selectedDate, onPick) {
     const next = document.createElement('button');
     next.type = 'button';
     next.className = PICKER_ARROW_CLASSES;
-    next.textContent = '›';
+    next.innerHTML = icon('chevron_right');
     next.setAttribute('aria-label', 'Next month');
     next.addEventListener('click', function goNext() {
       shiftMonth(1, 'next');

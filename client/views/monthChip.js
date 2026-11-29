@@ -40,6 +40,7 @@ export function buildChip(ev, dayStr, colIdx, onClick, onSelectDay) {
     // Title only, no time prefix — the cell is too narrow to spend it on that.
     chip.className = 'month-event-chip month-event-timed';
   }
+  chip.classList.add('ripple-target', 'relative');
   if (spans) chip.classList.add('span-' + position);
 
   // Labelled on the day it starts and again on the Monday it continues into.

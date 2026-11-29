@@ -102,6 +102,7 @@ export const state = {
     tasksCalDAVUrl: '',
     hiddenCategories: [],
     hiddenEventCategories: [],
+    showAgendaFreeTime: false,
     defaultTaskSource: '',
     defaultEventTime: '09:00',
     defaultEventDuration: 60,

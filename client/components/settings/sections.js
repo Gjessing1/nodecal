@@ -24,7 +24,7 @@
 /** @type {readonly SettingsSection[]} */
 export const SETTINGS_SECTIONS = [
   { id: 'general', label: 'General', hint: 'Default view, time and date formats' },
-  { id: 'views', label: 'Views & layout', hint: 'Which views appear, week numbers, weekends' },
+  { id: 'views', label: 'Views & layout', hint: 'Visible views, agenda gaps and week numbers' },
   { id: 'calendars', label: 'Calendars', hint: 'Default calendar and subscribed ICS feeds' },
   { id: 'events', label: 'Events', hint: 'Defaults applied to new events' },
   { id: 'tasks', label: 'Tasks', hint: 'Task sources, sort order and boards' },

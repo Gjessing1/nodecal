@@ -1,22 +1,31 @@
 import { state } from '../app/state.js';
+import { trapFocus } from './focusTrap.js';
 
-let overlay, onToggleCb;
+let overlay, sheet, onToggleCb, releaseTrap;
 
 export function initCalendarDrawer(onToggle) {
   overlay = document.getElementById('cal-drawer-overlay');
+  sheet = overlay.querySelector('.calendar-sheet');
   onToggleCb = onToggle;
+  sheet.querySelector('.sheet-close').addEventListener('click', closeDrawer);
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) closeDrawer();
   });
 }
 
 export function openDrawer() {
+  if (!overlay.classList.contains('hidden')) return;
   renderList();
+  sheet.scrollTop = 0;
   overlay.classList.remove('hidden');
+  releaseTrap?.();
+  releaseTrap = trapFocus(sheet, { watchEl: overlay, label: 'Calendars', onEscape: closeDrawer });
 }
 
 export function closeDrawer() {
   overlay.classList.add('hidden');
+  releaseTrap?.();
+  releaseTrap = null;
 }
 
 function renderList() {
@@ -24,14 +33,14 @@ function renderList() {
   list.innerHTML = '';
   for (const cal of state.calendars) {
     const item = document.createElement('label');
-    item.className = 'flex cursor-pointer items-center gap-sm border-b border-border py-sm';
+    item.className = 'calendar-option cursor-pointer text-body-large';
 
     const swatch = document.createElement('span');
-    swatch.className = 'h-[14px] w-[14px] shrink-0 rounded-full';
+    swatch.className = 'calendar-swatch';
     swatch.style.background = cal.color;
 
     const name = document.createElement('span');
-    name.className = 'flex-1 text-md';
+    name.className = 'min-w-0 flex-1';
     name.textContent = cal.name;
 
     const checkbox = document.createElement('input');

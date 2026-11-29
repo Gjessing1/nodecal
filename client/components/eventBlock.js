@@ -25,7 +25,7 @@ export function buildEventBlock(ev, { color, onClick, timezone = 'UTC', segment,
 
   const block = document.createElement('div');
   block.className =
-    'event-block' +
+    'event-block ripple-target' +
     (continuesBefore ? ' continues-before' : '') +
     (continuesAfter ? ' continues-after' : '') +
     (layout.conflict ? ' has-conflict' : '');

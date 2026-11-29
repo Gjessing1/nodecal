@@ -16,6 +16,8 @@ import { showDeleteScopeDialog } from './deleteScopeDialog.js';
 import { trapFocus } from './focusTrap.js';
 import { todayLabel } from '../app/dayWindow.js';
 import { computeDefaultStart } from './defaultStart.js';
+import { mountCalendarPicker } from './calendarPicker.js';
+import { icon } from './icons.js';
 
 let overlay, sheet, onSaveCb, onDeleteCb, onDuplicateCb, onEventsChangedCb;
 /** @type {(() => void)|null} */
@@ -41,13 +43,13 @@ export function initModal(onEventsChanged) {
  * Open the modal for creating a new event.
  * @param {Date} defaultDate
  * @param {(data: any) => void} onSave
- * @param {{ explicitTime?: boolean }} [opts] - explicitTime: use defaultDate time as-is, skip default-time logic
+ * @param {{ explicitTime?: boolean, end?: Date, title?: string }} [opts]
  */
-export function openNewEventModal(defaultDate, onSave, { explicitTime = false } = {}) {
+export function openNewEventModal(defaultDate, onSave, opts = {}) {
   onSaveCb = onSave;
   onDeleteCb = null;
   onDuplicateCb = null;
-  renderForm(null, defaultDate, explicitTime);
+  renderForm(null, defaultDate, opts);
   showSheet('New event');
 }
 
@@ -174,7 +176,9 @@ function alarmOptionsHtml(currentMinutes) {
 
 let _nlpReqId = 0;
 
-function renderForm(event, defaultDate, explicitTime = false) {
+/** @param {{ explicitTime?: boolean, end?: Date, title?: string }} opts */
+function renderForm(event, defaultDate, opts = {}) {
+  const { explicitTime = false, end: slotEnd, title = '' } = opts;
   // Clear stale NLP state from any previous modal session
   sheet.dataset.nlpRaw = '';
   sheet.dataset.nlpTitle = '';
@@ -197,7 +201,7 @@ function renderForm(event, defaultDate, explicitTime = false) {
   } else {
     start = computeDefaultStart(defaultDate || todayLabel(tz), tz, state.config.defaultEventTime);
   }
-  let end = new Date(start.getTime() + durMs);
+  let end = slotEnd || new Date(start.getTime() + durMs);
   if (event && !event.allDay) end = new Date(event.end);
   // For all-day events, slice the UTC date string directly — never convert through local timezone.
   const allDayStart = event?.allDay ? event.start.slice(0, 10) : toDateInputValue(start, tz);
@@ -208,25 +212,32 @@ function renderForm(event, defaultDate, explicitTime = false) {
     start,
     end,
     tz,
+    preserveInitialInstants: !!slotEnd || !!(event && !event.allDay),
   };
   // Default calendar: prefer event's calendar, then the profile/global default, then first available
   const defaultCalId = event?.calendarId || resolveEditorCalendar();
 
   sheet.innerHTML = `
     <div class="modal-handle"></div>
+    <h2 class="mb-md text-title-large">${isNew ? 'New event' : 'Edit event'}</h2>
     <div class="modal-field">
-      <label>Title</label>
+      <label for="f-title">Title</label>
       <div class="modal-title-input-row">
-        <input type="text" id="f-title" value="${esc(event?.title || '')}" placeholder="${isNew ? 'e.g. Meeting tomorrow 14:00' : 'Event title'}" autocomplete="off">
-        ${!isNew ? '<button type="button" class="btn btn-ghost icon-btn" id="f-duplicate" title="Duplicate event">⧉</button>' : ''}
+        <input type="text" id="f-title" value="${esc(event?.title || title)}" placeholder="${isNew ? 'e.g. Meeting tomorrow 14:00' : 'Event title'}" autocomplete="off">
+        ${!isNew ? `<button type="button" class="btn btn-ghost icon-btn" id="f-duplicate" aria-label="Duplicate event" title="Duplicate event">${icon('content_copy')}</button>` : ''}
       </div>
       ${isNew ? '<div class="nlp-feedback hidden" id="nlp-fb"></div>' : ''}
     </div>
     ${eventDateFieldsHtml(dateInit)}
     <div class="modal-cal-allday-row">
       <div class="modal-field modal-cal-field">
-        <label>Calendar</label>
-        <select id="f-calendar">
+        <label id="f-calendar-label" for="f-calendar-trigger">Calendar</label>
+        <button type="button" class="calendar-picker-trigger text-body-medium" id="f-calendar-trigger" aria-haspopup="dialog" aria-labelledby="f-calendar-label f-calendar-name">
+          <span class="size-xs shrink-0 rounded-full" id="f-calendar-color" aria-hidden="true"></span>
+          <span class="min-w-0 flex-1 truncate text-left" id="f-calendar-name"></span>
+          ${icon('expand_more')}
+        </button>
+        <select id="f-calendar" hidden>
           ${eventCalendars(event?.calendarId)
             .map(
               (c) =>
@@ -281,6 +292,7 @@ function renderForm(event, defaultDate, explicitTime = false) {
       <button class="btn btn-ghost" id="f-cancel">Cancel</button>
     </div>
   `;
+  mountCalendarPicker(sheet, eventCalendars(event?.calendarId));
 
   // ── Location / URL (collapsible) ─────────────────────────────────────────
   mountLocationUrlSection(sheet.querySelector('#f-location-url-wrap'), {

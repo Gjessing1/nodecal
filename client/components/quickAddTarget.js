@@ -5,7 +5,7 @@ import {
 } from '../app/profileTargets.js';
 
 const TARGET_CHIP_CLASSES =
-  'rounded-lg border border-border px-chip-x py-xs text-sm text-text-muted transition-colors duration-100 aria-pressed:border-accent aria-pressed:bg-accent-light aria-pressed:text-accent';
+  'rounded-lg border border-border px-chip-x py-xs text-sm text-text-muted transition-colors duration-100 aria-pressed:border-primary-action/50 aria-pressed:bg-nav-indicator aria-pressed:text-primary-action';
 
 // "To:" chip row above the calendar quick-add input, mirroring the tasks
 // quick-add source row. It only appears when the active profile shows more than

@@ -62,6 +62,19 @@ export function renderViewsSection(pane, draft) {
   pane.appendChild(visible);
 
   pane.appendChild(
+    field(
+      'Agenda',
+      toggle(
+        'Show free time between events (30 min or more)',
+        draft.showAgendaFreeTime,
+        (checked) => {
+          draft.showAgendaFreeTime = checked;
+        },
+      ),
+    ),
+  );
+
+  pane.appendChild(
     buildToggleGroup(
       'Show tasks on views',
       [

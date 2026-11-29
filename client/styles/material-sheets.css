@@ -1,0 +1,64 @@
+.bottom-sheet-overlay {
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 var(--app-safe-area-right) 0 var(--app-safe-area-left);
+}
+
+.material-bottom-sheet {
+  width: 100%;
+  max-width: var(--container-sheet);
+  max-height: calc(100dvh - var(--app-safe-area-top) - var(--spacing-md));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  padding: var(--spacing-sm) var(--spacing-lg) calc(var(--spacing-lg) + var(--app-safe-area-bottom));
+  background: var(--color-surface-container);
+  box-shadow: var(--shadow-sheet);
+  animation: slideUp 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.material-bottom-sheet .modal-handle {
+  display: block;
+  margin-bottom: var(--spacing-sm);
+  background: color-mix(in srgb, var(--color-text-muted) 55%, transparent);
+}
+
+.sheet-close {
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+}
+.sheet-close:hover {
+  background: var(--color-surface-high);
+}
+
+.calendar-picker-trigger,
+.calendar-option {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--spacing-touch);
+  gap: var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--spacing-sm);
+}
+.calendar-picker-trigger {
+  min-width: 0;
+  min-height: var(--spacing-xl);
+  background: var(--color-surface-high);
+}
+.calendar-option:hover,
+.calendar-option[aria-current='true'] {
+  background: var(--color-surface-high);
+}
+.calendar-swatch {
+  width: var(--spacing-swatch-dot);
+  height: var(--spacing-swatch-dot);
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .material-bottom-sheet {
+    animation: none;
+  }
+}

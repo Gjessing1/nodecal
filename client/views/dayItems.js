@@ -51,7 +51,7 @@ export function dayTasks(dayStr) {
 export function buildEventRow(ev, onClick) {
   const row = document.createElement('div');
   row.className =
-    'flex cursor-pointer items-start gap-sm border-b border-border py-sm last-of-type:border-b-0 hover:rounded-sm hover:bg-surface';
+    'ripple-target relative flex cursor-pointer items-start overflow-hidden gap-sm border-b border-border py-sm last-of-type:border-b-0 hover:rounded-sm hover:bg-surface';
 
   const dot = document.createElement('span');
   dot.className = 'mt-xs h-[10px] w-[10px] shrink-0 rounded-full';

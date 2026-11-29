@@ -1,3 +1,4 @@
+import { icon } from '../components/icons.js';
 // An occurrence that was edited out of its series carries a RECURRENCE-ID: it
 // is the one Tuesday that moved, the one standup that got a different room.
 // Nothing on screen said so, so a series read as inconsistent with itself and
@@ -33,8 +34,6 @@ export function markModifiedBlock(el, ev) {
 
 // A small pencil rather than a coloured word: an edit is worth noticing on a
 // second look, not worth competing with the title on the first.
-const PENCIL =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
 
 /**
  * The little "edited" mark for a list row, or null when there is nothing to say.
@@ -45,7 +44,7 @@ export function modifiedTag(ev) {
   if (!isModifiedOccurrence(ev)) return null;
   const tag = document.createElement('span');
   tag.className = 'occurrence-modified-tag';
-  tag.innerHTML = PENCIL;
+  tag.innerHTML = icon('edit', 'symbol-small');
   tag.title = LABEL;
   tag.setAttribute('role', 'img');
   tag.setAttribute('aria-label', 'Edited');

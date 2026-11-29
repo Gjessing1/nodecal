@@ -1,14 +1,16 @@
 import { state } from '../app/state.js';
 import { localDateStr } from '../app/utils.js';
+import { dayWindow, shiftLabel, todayLabel } from '../app/dayWindow.js';
 import { initLongPressCreate } from '../components/dnd.js';
 import { getAllEventCategories } from '../app/eventUtils.js';
 import { taskSourceVisible } from '../app/taskUtils.js';
-import { buildDayHeader, buildEventRow, buildTaskRow } from './agendaRows.js';
+import { buildDayHeader, buildEventRow, buildFreeTimeRow, buildTaskRow } from './agendaRows.js';
+import { freeTimeBeforeEvents } from './agendaFreeTime.js';
+import { icon } from '../components/icons.js';
 
-const DAY_MS = 86400000;
 const PAST_CHUNK_DAYS = 7;
 const FILTER_CHIP_CLASSES =
-  'shrink-0 whitespace-nowrap rounded-lg border border-border px-control py-pill-y text-sm text-text-muted transition-colors duration-100 aria-pressed:border-accent aria-pressed:bg-accent-light aria-pressed:text-accent';
+  'shrink-0 whitespace-nowrap rounded-lg border border-border px-control py-pill-y text-sm text-text-muted transition-colors duration-100 aria-pressed:border-primary-action/50 aria-pressed:bg-nav-indicator aria-pressed:text-primary-action';
 
 // The scroll listener lives on the view container, which survives re-renders —
 // keep a handle so each render can detach the previous one.
@@ -21,16 +23,24 @@ let scrollHandler = null;
  * @param {(task: any) => void} [onTaskClick]
  * @param {(task: any) => void} [onTaskComplete]
  * @param {(d: Date) => void} [onNewEvent] - long-press on a day opens a new event for that date
+ * @param {(start: Date, end: Date) => void} [onFreeTimeClick]
  */
-export function renderAgenda(container, onEventClick, onTaskClick, onTaskComplete, onNewEvent) {
+export function renderAgenda(
+  container,
+  onEventClick,
+  onTaskClick,
+  onTaskComplete,
+  onNewEvent,
+  onFreeTimeClick,
+) {
   container.innerHTML = '';
   if (scrollHandler) {
     container.removeEventListener('scroll', scrollHandler);
     scrollHandler = null;
   }
 
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const tz = state.config.timezone;
+  const today = todayLabel(tz);
   const agendaDays = state.config.agendaDays ?? 90;
   // How many days before today are shown; grows in chunks via the "Earlier" button.
   let pastDays = 0;
@@ -87,8 +97,8 @@ export function renderAgenda(container, onEventClick, onTaskClick, onTaskComplet
   const earlierBtn = document.createElement('button');
   earlierBtn.type = 'button';
   earlierBtn.className =
-    'mx-auto mb-xs block rounded-lg border border-border bg-surface px-md py-xs text-sm text-text-muted';
-  earlierBtn.textContent = '↑ Earlier';
+    'mx-auto mb-xs flex items-center gap-xs rounded-lg border border-border bg-surface px-md py-xs text-sm text-text-muted';
+  earlierBtn.innerHTML = `${icon('arrow_upward', 'symbol-small')} Earlier`;
   earlierBtn.addEventListener('click', loadEarlier);
   container.appendChild(earlierBtn);
 
@@ -101,7 +111,7 @@ export function renderAgenda(container, onEventClick, onTaskClick, onTaskComplet
   // Parked at the right edge just above the quick-add bar, where it covers the
   // end of a row rather than a day header in the middle of the list.
   todayChip.className =
-    'fixed right-[calc(var(--spacing-md)+var(--app-safe-area-right))] bottom-[calc(var(--nav-height)+var(--cal-quickadd-h)+var(--spacing-sm)+var(--app-safe-area-bottom))] z-40 rounded-lg bg-accent px-md py-xs text-sm font-semibold text-on-accent shadow-floating hidden';
+    'fixed right-[calc(var(--spacing-md)+var(--app-safe-area-right))] bottom-[calc(var(--nav-height)+var(--cal-quickadd-h)+var(--spacing-sm)+var(--app-safe-area-bottom))] z-40 flex items-center gap-xs rounded-lg bg-primary-action px-md py-xs text-label-large text-on-primary-action shadow-floating hidden';
   todayChip.textContent = 'Today';
   todayChip.addEventListener('click', scrollToToday);
   container.appendChild(todayChip);
@@ -137,7 +147,7 @@ export function renderAgenda(container, onEventClick, onTaskClick, onTaskComplet
     const rect = el.getBoundingClientRect();
     const above = rect.bottom < view.top;
     const below = rect.top > view.bottom;
-    todayChip.textContent = above ? '↑ Today' : '↓ Today';
+    todayChip.innerHTML = `${icon(above ? 'arrow_upward' : 'arrow_downward', 'symbol-small')} Today`;
     todayChip.classList.toggle('hidden', !above && !below);
   }
 
@@ -146,19 +156,20 @@ export function renderAgenda(container, onEventClick, onTaskClick, onTaskComplet
 
   function renderDays() {
     const fragments = [];
+    const visibleEvents = state.events.filter((ev) => !state.hiddenCalendars.has(ev.calendarId));
     for (let i = -pastDays; i < agendaDays; i++) {
-      const raw = new Date(today.getTime() + i * DAY_MS);
-      const day = new Date(raw.getFullYear(), raw.getMonth(), raw.getDate());
-      const dayEnd = new Date(day.getTime() + DAY_MS);
+      const day = shiftLabel(today, i);
       const str = localDateStr(day);
-      let dayEvents = state.events.filter((ev) => {
-        if (state.hiddenCalendars.has(ev.calendarId)) return false;
+      const window = dayWindow(str, tz);
+      const dayEvents = visibleEvents.filter((ev) => {
         if (ev.allDay) return ev.start.slice(0, 10) <= str && ev.end.slice(0, 10) > str;
-        return new Date(ev.start) < dayEnd && new Date(ev.end) > day;
+        return new Date(ev.start) < window.end && new Date(ev.end) > window.start;
       });
-      if (activeCategoryFilter) {
-        dayEvents = dayEvents.filter((ev) => (ev.categories || []).includes(activeCategoryFilter));
-      }
+      const allDay = dayEvents.filter((ev) => ev.allDay);
+      const timed = dayEvents
+        .filter((ev) => !ev.allDay)
+        .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+      const freeTime = state.config.showAgendaFreeTime && freeTimeBeforeEvents(timed);
       const dayTasks =
         (state.config.showTasksOnAgenda ?? state.config.showTasksOnCalendar)
           ? state.tasks.filter(
@@ -174,9 +185,16 @@ export function renderAgenda(container, onEventClick, onTaskClick, onTaskComplet
       header.className = 'agenda-group px-sm pb-xs' + (isToday ? ' is-today' : '');
       if (i < 0) header.classList.add('opacity-70');
 
-      header.appendChild(buildDayHeader(day, isToday));
-      for (const ev of dayEvents) {
-        header.appendChild(buildEventRow(ev, day, onEventClick));
+      header.appendChild(buildDayHeader(day, i));
+      let lastShownGap = null;
+      for (const ev of [...allDay, ...timed]) {
+        if (activeCategoryFilter && !ev.categories?.includes(activeCategoryFilter)) continue;
+        const gap = !ev.allDay && freeTime && freeTime.get(Date.parse(ev.start));
+        if (gap && gap !== lastShownGap) {
+          header.appendChild(buildFreeTimeRow(gap, onFreeTimeClick));
+          lastShownGap = gap;
+        }
+        header.appendChild(buildEventRow(ev, window, onEventClick));
       }
       for (const task of dayTasks) {
         header.appendChild(buildTaskRow(task, onTaskClick, onTaskComplete));
@@ -185,7 +203,7 @@ export function renderAgenda(container, onEventClick, onTaskClick, onTaskComplet
       if (onNewEvent) {
         const capturedDay = new Date(day);
         initLongPressCreate(header, {
-          skipSelector: '.event-card,.task-check',
+          skipSelector: '.event-card,.task-check,.agenda-gap',
           onLongPress() {
             onNewEvent(capturedDay);
           },

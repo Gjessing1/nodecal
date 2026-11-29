@@ -109,6 +109,24 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     assert.equal(field('#f-end-time').value, '10:00');
   });
 
+  test('a free slot keeps both instants during the repeated fall-back hour', () => {
+    const writes = [];
+    const start = new Date('2026-10-25T00:30:00Z');
+    const end = new Date('2026-10-25T01:00:00Z');
+    openNewEventModal(
+      start,
+      (data) => {
+        writes.push(data);
+      },
+      { explicitTime: true, end, title: 'Free slot' },
+    );
+    assert.equal(field('#f-start-time').value, '02:30');
+    assert.equal(field('#f-end-time').value, '02:00');
+    field('#f-save').click();
+    assert.equal(writes[0].start, start.toISOString());
+    assert.equal(writes[0].end, end.toISOString());
+  });
+
   test('timed range becomes a multi-day all-day event and switches back', () => {
     openEdit({
       title: 'Trip',

@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 import { state } from '../app/state.js';
 import { visibleCategories } from '../app/taskUtils.js';
 import { buildDueBadge, buildPriorityBadge } from './taskItem.js';
@@ -51,9 +52,9 @@ export function buildTaskCard(task, { onComplete, onStar, onClick, onMove, hidde
     if (priority) meta.appendChild(priority);
   }
   if (task.due && !hiddenFields.includes('due')) meta.appendChild(buildDueBadge(task));
-  if (task.recurring) meta.appendChild(metaIcon('↻', 'Repeats'));
+  if (task.recurring) meta.appendChild(metaIcon('repeat', 'Repeats'));
   if (task.taskReminder && task.taskReminder !== 'none') {
-    meta.appendChild(metaIcon('🔔', 'Reminder set'));
+    meta.appendChild(metaIcon('notifications', 'Reminder set'));
   }
   if (meta.children.length) body.appendChild(meta);
 
@@ -74,7 +75,7 @@ export function buildTaskCard(task, { onComplete, onStar, onClick, onMove, hidde
   star.className =
     'flex size-6 shrink-0 items-center justify-center text-md transition-colors hover:text-star ' +
     (task.important ? 'text-star' : 'text-border');
-  star.textContent = '★';
+  star.innerHTML = icon('star', 'symbol-small');
   if (onStar) {
     /** @type {HTMLButtonElement} */ (star).type = 'button';
     star.setAttribute('aria-label', task.important ? 'Remove important' : 'Mark important');
@@ -113,7 +114,7 @@ function buildMoveButton(task, onMove) {
   button.type = 'button';
   button.className =
     'flex size-6 items-center justify-center rounded-sm text-md leading-none text-text-muted transition-colors hover:bg-surface hover:text-accent';
-  button.textContent = '⋯';
+  button.innerHTML = icon('more_horiz', 'symbol-small');
   button.title = 'Move to…';
   button.setAttribute('aria-label', 'Move to…');
   button.setAttribute('aria-haspopup', 'dialog');
@@ -129,9 +130,9 @@ function buildMoveButton(task, onMove) {
  * @param {string} label
  */
 function metaIcon(symbol, label) {
-  const icon = document.createElement('span');
-  icon.className = 'text-sm text-text-muted';
-  icon.textContent = symbol;
-  icon.title = label;
-  return icon;
+  const mark = document.createElement('span');
+  mark.className = 'text-sm text-text-muted';
+  mark.innerHTML = icon(symbol, 'symbol-small');
+  mark.title = label;
+  return mark;
 }

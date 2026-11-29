@@ -27,7 +27,6 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        orientation: 'portrait-primary',
         background_color: '#2563eb',
         theme_color: '#2563eb',
         icons: [
@@ -42,7 +41,7 @@ export default defineConfig({
       injectManifest: {
         // The plugin adds its manifest and declared icons; Workbox discovers
         // Vite's HTML and hashed bundles here without duplicating those files.
-        globPatterns: ['**/*.{js,css,html}'],
+        globPatterns: ['**/*.{js,css,html,woff2}'],
       },
     }),
   ],

@@ -7,6 +7,16 @@
 @theme static {
   --color-bg: #ffffff;
   --color-surface: #f5f5f5;
+  --color-surface-low: color-mix(in srgb, var(--color-surface) 72%, var(--color-bg));
+  --color-surface-container: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface));
+  --color-surface-high: color-mix(in srgb, var(--color-text) 7%, var(--color-surface-container));
+  --color-primary-action: color-mix(in srgb, var(--color-accent) 82%, var(--color-text));
+  --color-on-primary-action: #fff;
+  --color-nav-indicator: color-mix(
+    in srgb,
+    var(--color-accent) 21%,
+    var(--color-surface-container)
+  );
   --color-border: #e0e0e0;
   /* Grid lines that separate without boxing in — the month grid's cell edges. */
   --color-border-subtle: #eeeeee;
@@ -44,13 +54,14 @@
   --spacing-pill-y: 3px;
   --spacing-event-dot-offset: 5px;
   --spacing-field-y: 6px;
-  --spacing-touch: 44px;
+  --spacing-touch: 48px;
   --spacing-icon: 20px;
-  --spacing-agenda-bar: 3px;
+  --spacing-agenda-bar: 2px;
   --spacing-agenda-time: 48px;
   --spacing-agenda-time-12h: 64px;
   --spacing-checkbox: 18px;
   --spacing-swatch: 34px;
+  --spacing-swatch-dot: 12px;
   --spacing-month-date: 22px;
   --spacing-weeknum: 28px;
   --spacing-time-col: 44px;
@@ -67,13 +78,41 @@
   --text-md: 15px;
   --text-lg: 18px;
   --text-xl: 22px;
+  --text-symbol: 24px;
+
+  --text-title-large: 1.375rem;
+  --text-title-large--line-height: 1.75rem;
+  --text-title-large--font-weight: 400;
+  --text-title-medium: 1rem;
+  --text-title-medium--line-height: 1.5rem;
+  --text-title-medium--letter-spacing: 0.009375rem;
+  --text-title-medium--font-weight: 500;
+  --text-body-large: 1rem;
+  --text-body-large--line-height: 1.375rem;
+  --text-body-large--letter-spacing: 0.03125rem;
+  --text-body-large--font-weight: 400;
+  --text-body-medium: 0.875rem;
+  --text-body-medium--line-height: 1.25rem;
+  --text-body-medium--letter-spacing: 0.015625rem;
+  --text-body-medium--font-weight: 400;
+  --text-label-large: 0.875rem;
+  --text-label-large--line-height: 1.25rem;
+  --text-label-large--letter-spacing: 0.00625rem;
+  --text-label-large--font-weight: 500;
+  --text-label-medium: 0.75rem;
+  --text-label-medium--line-height: 1rem;
+  --text-label-medium--letter-spacing: 0.03125rem;
+  --text-label-medium--font-weight: 500;
 
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;
+  --radius-fab: 16px;
+  --radius-sheet: 28px;
+  --radius-full: 9999px;
 
   --container-login: 340px;
-  --container-drawer: 280px;
+  --container-sheet: 560px;
   --container-popup: 360px;
   --container-picker: 320px;
   --container-switcher: 150px;
@@ -101,8 +140,11 @@
   color-scheme: light;
 
   /* Layout constants are component-scoped, so they stay outside @theme. */
-  --nav-height: 56px;
-  --header-height: 52px;
+  --nav-height: 58px;
+  --header-height: 56px;
+  --nav-rail-width: 80px;
+  --nav-indicator-width: 56px;
+  --nav-indicator-height: 28px;
   --z-install-banner: 90;
   --z-overlay: 200;
 
@@ -115,6 +157,15 @@
   --app-safe-area-right: max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px));
   --app-safe-area-bottom: max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
   --app-safe-area-left: max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px));
+  --app-content-left: var(--app-safe-area-left);
+  --app-content-bottom: calc(var(--nav-height) + var(--app-safe-area-bottom));
+}
+
+@media (min-width: 600px) and (min-height: 500px) {
+  :root {
+    --nav-height: 0px;
+    --app-content-left: calc(var(--app-safe-area-left) + var(--nav-rail-width));
+  }
 }
 
 /* Dark tokens — applied by system preference (unless user forced light) */
@@ -130,6 +181,8 @@
     --color-text-muted: #909090;
     --color-accent: #3b82f6;
     --color-accent-light: #1e3a5f;
+    --color-primary-action: color-mix(in srgb, var(--color-accent) 48%, #fff);
+    --color-on-primary-action: #171717;
     --color-accent-tint: color-mix(in srgb, var(--color-accent) 12%, transparent);
     --color-danger: #f87171;
     --color-today-bg: #1e3254;
@@ -156,6 +209,8 @@
   --color-text-muted: #909090;
   --color-accent: #3b82f6;
   --color-accent-light: #1e3a5f;
+  --color-primary-action: color-mix(in srgb, var(--color-accent) 48%, #fff);
+  --color-on-primary-action: #171717;
   --color-accent-tint: color-mix(in srgb, var(--color-accent) 12%, transparent);
   --color-danger: #f87171;
   --color-today-bg: #1e3254;

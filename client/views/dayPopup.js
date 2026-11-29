@@ -1,3 +1,4 @@
+import { icon } from '../components/icons.js';
 import { state } from '../app/state.js';
 import { buildWeather } from '../components/weatherIcon.js';
 import { dayEvents, dayTasks, buildEventRow, buildTaskRow } from './dayItems.js';
@@ -21,7 +22,8 @@ export function showDayPopup(day, dayStr, cb) {
 
   const overlay = document.createElement('div');
   overlay.id = 'month-day-popup';
-  overlay.className = 'fixed inset-0 z-[150] flex items-center justify-center bg-overlay-soft p-md';
+  overlay.className =
+    'fixed inset-0 z-[150] flex items-center justify-center bg-overlay-soft pt-[calc(var(--spacing-md)+var(--app-safe-area-top))] pr-[calc(var(--spacing-md)+var(--app-safe-area-right))] pb-[calc(var(--spacing-md)+var(--app-safe-area-bottom))] pl-[calc(var(--spacing-md)+var(--app-safe-area-left))]';
   overlay.addEventListener('click', () => overlay.remove());
 
   // The panel itself never scrolls: its rounded corners would clip whatever row
@@ -29,7 +31,7 @@ export function showDayPopup(day, dayStr, cb) {
   // pinned heading and a pinned action row.
   const panel = document.createElement('div');
   panel.className =
-    'flex max-h-[70dvh] w-full max-w-popup flex-col overflow-hidden rounded-lg bg-bg shadow-popup';
+    'flex max-h-[70dvh] w-full max-w-popup flex-col overflow-hidden rounded-lg bg-surface-high shadow-popup';
   panel.addEventListener('click', (e) => e.stopPropagation());
 
   const heading = document.createElement('div');
@@ -54,8 +56,9 @@ export function showDayPopup(day, dayStr, cb) {
     headingLeft.appendChild(wxSpan);
   }
   const closeBtn = document.createElement('button');
-  closeBtn.className = 'px-xs text-md text-text-muted';
-  closeBtn.textContent = '✕';
+  closeBtn.className = 'sheet-close';
+  closeBtn.setAttribute('aria-label', 'Close day details');
+  closeBtn.innerHTML = icon('close');
   closeBtn.addEventListener('click', () => overlay.remove());
   heading.appendChild(headingLeft);
   heading.appendChild(closeBtn);
@@ -123,7 +126,7 @@ export function showDayPopup(day, dayStr, cb) {
   if (onDayClick) {
     const btn = document.createElement('button');
     btn.className = 'btn btn-ghost flex-1 text-sm';
-    btn.textContent = 'Day view →';
+    btn.innerHTML = `Day view ${icon('arrow_forward', 'symbol-small')}`;
     btn.addEventListener('click', () => {
       overlay.remove();
       onDayClick(new Date(day));

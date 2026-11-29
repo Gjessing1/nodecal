@@ -179,7 +179,7 @@ export function renderDay(container, callbacks) {
 function buildNavBar(date, isToday, callbacks) {
   const nav = createNavBar();
 
-  const prev = createNavArrow('‹');
+  const prev = createNavArrow('left', 'Previous day');
   prev.addEventListener('click', () => {
     state.selectedDate = shiftLabel(date, -1);
     renderDay(prev.closest('#view-container'), callbacks);
@@ -211,7 +211,7 @@ function buildNavBar(date, isToday, callbacks) {
     renderDay(prev.closest('#view-container'), callbacks);
   });
 
-  const next = createNavArrow('›');
+  const next = createNavArrow('right', 'Next day');
   next.addEventListener('click', () => {
     state.selectedDate = shiftLabel(date, 1);
     renderDay(next.closest('#view-container'), callbacks);

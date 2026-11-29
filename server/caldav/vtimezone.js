@@ -55,6 +55,18 @@ function offsetAt(zone, ms) {
   return Math.round((shown - Math.floor(ms / 1000) * 1000) / MINUTE_MS);
 }
 
+/** Is there a second instant with the same wall-clock time? */
+function isRepeatedWallTime(zone, ms) {
+  const offset = offsetAt(zone, ms);
+  for (const day of [ms - DAY_MS, ms + DAY_MS]) {
+    const otherOffset = offsetAt(zone, day);
+    if (otherOffset === offset) continue;
+    const otherInstant = ms + (offset - otherOffset) * MINUTE_MS;
+    if (offsetAt(zone, otherInstant) === otherOffset) return true;
+  }
+  return false;
+}
+
 /**
  * The instants in `year` at which `zone` changes its offset, to the minute.
  * @param {string} zone
@@ -186,4 +198,4 @@ function vtimezoneLines(zone, year) {
   return lines;
 }
 
-module.exports = { vtimezoneLines };
+module.exports = { vtimezoneLines, isRepeatedWallTime };

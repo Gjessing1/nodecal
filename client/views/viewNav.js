@@ -1,9 +1,10 @@
+import { icon } from '../components/icons.js';
 // The prev / title / Today / next bar at the top of the month, week and day
 // views. Each view wires its own navigation; this only builds the pieces so the
 // three bars stay identical.
 
 /** Applied to the title span; a view that opens a picker on tap adds a cursor. */
-export const NAV_TITLE_CLASSES = 'flex-1 text-center text-md font-semibold';
+export const NAV_TITLE_CLASSES = 'flex-1 text-center text-title-medium';
 
 export function createNavBar() {
   const nav = document.createElement('div');
@@ -12,11 +13,15 @@ export function createNavBar() {
   return nav;
 }
 
-/** @param {string} glyph */
-export function createNavArrow(glyph) {
+/** @param {'left'|'right'} direction
+ * @param {string} label */
+export function createNavArrow(direction, label) {
   const btn = document.createElement('button');
-  btn.className = 'rounded-sm px-sm py-xs text-xl leading-none text-accent';
-  btn.textContent = glyph;
+  btn.className =
+    'grid size-touch shrink-0 place-items-center rounded-full text-text-muted hover:bg-surface';
+  btn.type = 'button';
+  btn.setAttribute('aria-label', label);
+  btn.innerHTML = icon(direction === 'left' ? 'chevron_left' : 'chevron_right');
   return btn;
 }
 

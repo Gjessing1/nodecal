@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 import { toDateInputValue, toTimeInputValue, localToUTC } from '../app/utils.js';
 import { buildTimePicker } from './timePicker.js';
 import { buildDatePickerButton } from './modalHelpers.js';
@@ -29,7 +30,7 @@ export function eventDateFieldsHtml(init) {
           <div id="f-date-wrap"></div>
         </div>
       </div>
-      <span class="datetime-arrow">→</span>
+      <span class="datetime-arrow">${icon('arrow_forward', 'symbol-small')}</span>
       <div class="datetime-col">
         <label class="datetime-label">To</label>
         <div class="datetime-inputs">
@@ -47,7 +48,7 @@ export function eventDateFieldsHtml(init) {
           <div id="f-start-time-wrap"></div>
         </div>
       </div>
-      <span class="datetime-arrow">→</span>
+      <span class="datetime-arrow">${icon('arrow_forward', 'symbol-small')}</span>
       <div class="datetime-col">
         <label class="datetime-label">To</label>
         <div class="datetime-inputs">
@@ -68,6 +69,7 @@ export function eventDateFieldsHtml(init) {
  * @param {HTMLElement} sheet
  * @param {DateFieldsInit & {
  *   defaultDurationMinutes: number,
+ *   preserveInitialInstants?: boolean,
  *   onStartDateChange?: (d: Date) => void,
  * }} init
  */
@@ -129,6 +131,8 @@ export function mountEventDateFields(sheet, init) {
   // the From fields goes through followStart (or resets this first), so the
   // delta below is only ever the user's own move.
   let prevStart = startValue();
+  const initialStart = prevStart;
+  const initialEnd = endValue();
   let prevAllDayStart = dateEl.value;
 
   function followStart() {
@@ -253,8 +257,15 @@ export function mountEventDateFields(sheet, init) {
       }
       const s = startValue();
       const e = endValue();
-      const start = localToUTC(s.date, s.time, tz);
-      const end = localToUTC(e.date, e.time, tz);
+      // A free slot can straddle the repeated hour when clocks turn back.
+      const start =
+        init.preserveInitialInstants && s.date === initialStart.date && s.time === initialStart.time
+          ? init.start
+          : localToUTC(s.date, s.time, tz);
+      const end =
+        init.preserveInitialInstants && e.date === initialEnd.date && e.time === initialEnd.time
+          ? init.end
+          : localToUTC(e.date, e.time, tz);
       if (end <= start) {
         showError('The event must end after it starts.');
         return null;

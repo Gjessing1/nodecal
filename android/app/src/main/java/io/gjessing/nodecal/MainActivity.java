@@ -43,6 +43,7 @@ public class MainActivity extends BridgeActivity {
         config = configBuilder.create();
         registerPlugin(NodecalNativePlugin.class);
         super.onCreate(savedInstanceState);
+        NodecalSystemBars.enableEdgeToEdge(this);
         enableWebAuthentication();
         getOnBackPressedDispatcher().addCallback(this, new NodecalBackNavigation(this));
         if (bridge != null && serverUrl != null) {

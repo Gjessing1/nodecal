@@ -219,7 +219,7 @@ function buildNavBar(wStart, callbacks) {
   const wEnd = new Date(wStart.getTime() + 6 * 86400000);
   const nav = createNavBar();
 
-  const prev = createNavArrow('‹');
+  const prev = createNavArrow('left', 'Previous week');
   prev.addEventListener('click', () => {
     state.selectedDate = shiftLabel(wStart, -7);
     renderWeek(prev.closest('#view-container'), callbacks);
@@ -243,7 +243,7 @@ function buildNavBar(wStart, callbacks) {
     renderWeek(prev.closest('#view-container'), callbacks);
   });
 
-  const next = createNavArrow('›');
+  const next = createNavArrow('right', 'Next week');
   next.addEventListener('click', () => {
     state.selectedDate = shiftLabel(wStart, 7);
     renderWeek(next.closest('#view-container'), callbacks);

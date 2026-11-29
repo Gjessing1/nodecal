@@ -15,7 +15,7 @@ export function goToMonth(year, month, rerender) {
 export function buildNavBar(year, month, rerender) {
   const nav = createNavBar();
 
-  const prev = createNavArrow('‹');
+  const prev = createNavArrow('left', 'Previous month');
   prev.addEventListener('click', () => goToMonth(year, month - 1, rerender));
 
   const title = document.createElement('span');
@@ -40,7 +40,7 @@ export function buildNavBar(year, month, rerender) {
     rerender();
   });
 
-  const next = createNavArrow('›');
+  const next = createNavArrow('right', 'Next month');
   next.addEventListener('click', () => goToMonth(year, month + 1, rerender));
 
   nav.append(prev, title, todayBtn, next);

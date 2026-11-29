@@ -49,8 +49,7 @@ export function mountTaskQuickAdd(callbacks, boardOptions = {}) {
  */
 function buildQuickAdd(callbacks, boardOptions) {
   const bar = document.createElement('div');
-  bar.className =
-    'task-quickadd fixed right-0 bottom-[calc(var(--nav-height)+var(--app-safe-area-bottom))] left-0 z-50 border-t border-border bg-bg pt-xs pr-[calc(var(--spacing-md)+var(--app-safe-area-right))] pb-sm pl-[calc(var(--spacing-md)+var(--app-safe-area-left))]';
+  bar.className = 'task-quickadd border-t border-border';
 
   const inputWrap = document.createElement('div');
   inputWrap.className = 'relative flex-1';
@@ -58,7 +57,8 @@ function buildQuickAdd(callbacks, boardOptions) {
   const input = document.createElement('input');
   input.type = 'text';
   input.id = 'task-quick-add-input';
-  input.className = 'w-full rounded-md px-md py-sm text-md';
+  input.className =
+    'min-h-touch w-full rounded-fab border-0 bg-surface-high px-md py-sm text-body-large';
   input.placeholder = 'Add a task… e.g. "buy milk tomorrow #groceries"';
 
   const autocompleteList = document.createElement('ul');
@@ -378,9 +378,8 @@ function buildQuickAdd(callbacks, boardOptions) {
   }
 
   const submitBtn = document.createElement('button');
-  submitBtn.className =
-    'flex size-touch shrink-0 items-center justify-center rounded-full bg-accent text-on-accent';
-  submitBtn.innerHTML = icon('arrowUp', 'size-icon');
+  submitBtn.className = 'quickadd-submit ripple-target';
+  submitBtn.innerHTML = icon('arrow_upward');
   submitBtn.setAttribute('aria-label', 'Quick add task');
   submitBtn.addEventListener('click', submit);
 

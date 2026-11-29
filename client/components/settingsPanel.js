@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 import { state } from '../app/state.js';
 import { captureActiveProfile } from '../app/profiles.js';
 import { SETTINGS_SECTIONS, settingsSection } from './settings/sections.js';
@@ -112,7 +113,7 @@ function buildHeader(drilled, opened) {
   const back = document.createElement('button');
   back.type = 'button';
   back.className = 'icon-btn';
-  back.textContent = drilled ? '‹' : '✕';
+  back.innerHTML = icon(drilled ? 'arrow_back' : 'close');
   back.setAttribute('aria-label', drilled ? 'Back to settings' : 'Close settings');
   back.addEventListener('click', () => {
     if (!drilled) {
@@ -162,7 +163,7 @@ function buildNav(wide, current) {
     if (!wide) {
       const chevron = document.createElement('span');
       chevron.className = 'shrink-0 text-lg text-text-muted';
-      chevron.textContent = '›';
+      chevron.innerHTML = icon('chevron_right');
       row.appendChild(chevron);
     }
 

@@ -40,7 +40,7 @@
 
 /* A manual refresh runs after the menu closes, so the progress shows on the
    button that opened it: the dots give way to a spinning refresh arrow. */
-.sync-btn.syncing svg,
+.sync-btn.syncing .material-symbol,
 #more-btn.syncing .more-sync {
   animation: spin 1s linear infinite;
 }
@@ -94,23 +94,6 @@
   border-color: var(--color-text);
 }
 
-/* The native app draws edge-to-edge. Keep the coupled height and inset padding
-   in one late-loading rule so the Android gesture/navigation area cannot be
-   separated from the bar by utility generation or cascade changes. */
-.bottom-nav {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 20;
-  display: flex;
-  height: calc(var(--nav-height) + var(--app-safe-area-bottom));
-  min-height: calc(var(--nav-height) + var(--app-safe-area-bottom));
-  padding: 0 var(--app-safe-area-right) var(--app-safe-area-bottom) var(--app-safe-area-left);
-  border-top: 1px solid var(--color-border);
-  background: var(--color-bg);
-}
-
 .cal-quickadd-visible #view-container {
   padding-bottom: calc(var(--cal-quickadd-h) + var(--spacing-xl));
 }
@@ -126,7 +109,7 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--color-overlay);
   display: flex;
   align-items: flex-end;
   z-index: 100;
@@ -135,7 +118,7 @@
   display: none;
 }
 .modal-sheet {
-  background: var(--color-bg);
+  background: var(--color-surface-high);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   width: 100%;
   max-height: 90dvh;
@@ -185,8 +168,9 @@
   margin: 0 auto var(--spacing-md);
 }
 .modal-title {
-  font-size: var(--text-lg);
-  font-weight: 600;
+  font-size: var(--text-title-large);
+  font-weight: var(--text-title-large--font-weight);
+  line-height: var(--text-title-large--line-height);
   margin-bottom: var(--spacing-md);
 }
 .modal-field {
@@ -385,10 +369,6 @@
   vertical-align: -0.1em;
   color: var(--color-text-muted);
   opacity: 0.8;
-}
-.occurrence-modified-tag svg {
-  width: 0.85em;
-  height: 0.85em;
 }
 .occurrence-modified-note {
   background: var(--color-accent-light);
@@ -768,14 +748,6 @@ mark.nlp-match {
     opacity: 1;
   }
 }
-@keyframes slideInLeft {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -787,33 +759,4 @@ mark.nlp-match {
 
 .modal-sheet {
   animation: slideUp 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-.cal-drawer {
-  animation: slideInLeft 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-/* ── Mobile landscape / rotation ──────────────────────────
-   Allow the app shell to adapt naturally in landscape mode.
-   The bottom nav shrinks, modals stay usable, and the time
-   grid gains horizontal space (handled by flex layout already). */
-@media (orientation: landscape) and (max-height: 500px) {
-  :root {
-    --nav-height: 44px;
-    --header-height: 40px;
-  }
-  .modal-sheet {
-    max-height: 96dvh;
-    border-radius: var(--radius-md) var(--radius-md) 0 0;
-  }
-  .nav-btn {
-    font-size: 11px;
-  }
-  .nav-icon {
-    font-size: 16px;
-  }
-  /* The header is 40px here, so its 44px targets shrink to fit it. */
-  .header-btn {
-    width: var(--header-height);
-    height: var(--header-height);
-  }
 }

@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 import { PRIORITY_LEVELS, PRIORITY_VALUES } from '../app/taskUtils.js';
 
 /**
@@ -10,15 +11,14 @@ export function buildTaskQuickAddDetails(onFullEditor, sourceOptions) {
   trigger.type = 'button';
   trigger.className =
     'flex size-touch shrink-0 items-center justify-center rounded-sm text-xl text-text-muted hover:text-accent';
-  trigger.textContent = '⋯';
+  trigger.innerHTML = icon('more_horiz');
   trigger.setAttribute('aria-label', 'More task fields');
   trigger.setAttribute('aria-controls', 'task-quick-add-details');
   trigger.setAttribute('aria-expanded', 'false');
 
   const panel = document.createElement('div');
   panel.id = 'task-quick-add-details';
-  panel.className =
-    'task-quickadd-extra mt-xs hidden rounded-md border border-border bg-surface p-sm';
+  panel.className = 'task-quickadd-extra mt-xs hidden rounded-md bg-surface-high p-sm';
   const fields = document.createElement('div');
   fields.className = 'grid grid-cols-2 gap-sm';
 

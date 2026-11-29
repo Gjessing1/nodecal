@@ -15,6 +15,7 @@ const SAVED_KEYS = [
   'showTasksOnWeek',
   'showTasksOnMonth',
   'showTasksOnAgenda',
+  'showAgendaFreeTime',
   'showWeekNumbersDay',
   'showWeekNumbersMonth',
   'showWeekNumbersAgenda',

@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 import { createPickerOverlay } from './pickerOverlay.js';
 import { buildTimeDial } from './timeDial.js';
 import { buildTimeSegments } from './timeSegments.js';
@@ -75,7 +76,7 @@ export function openTimeDial({ hour, minute, onCommit }) {
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'tp-close-btn';
-  closeBtn.textContent = '×';
+  closeBtn.innerHTML = icon('close');
   closeBtn.setAttribute('aria-label', 'Close without changing the time');
   closeBtn.addEventListener('click', picker.close);
   closeRow.appendChild(closeBtn);

@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 /**
  * Build a task list item element.
  * @param {object} task - API shape task
@@ -69,7 +70,7 @@ export function buildTaskItem(
   if (task.recurring) {
     const rec = document.createElement('span');
     rec.className = 'text-sm text-text-muted';
-    rec.textContent = '↻';
+    rec.innerHTML = icon('repeat', 'symbol-small');
     meta.appendChild(rec);
   }
 
@@ -96,7 +97,7 @@ export function buildTaskItem(
   if (task.taskReminder && task.taskReminder !== 'none') {
     const bell = document.createElement('span');
     bell.className = 'flex shrink-0 self-center items-center px-2xs text-caption opacity-70';
-    bell.textContent = '🔔';
+    bell.innerHTML = icon('notifications', 'symbol-small');
     bell.title = 'Reminder set';
     li.appendChild(bell);
   }
@@ -121,7 +122,7 @@ export function buildTaskItem(
   star.className =
     'flex size-8 shrink-0 items-center justify-center self-center text-lg transition-colors hover:text-star ' +
     (task.important ? 'text-star' : 'text-border');
-  star.textContent = '★';
+  star.innerHTML = icon('star', 'symbol-small');
   if (onStar) {
     star.setAttribute('aria-label', task.important ? 'Remove important' : 'Mark important');
     star.addEventListener('click', (e) => {
@@ -137,7 +138,7 @@ export function buildTaskItem(
     const move = document.createElement('button');
     move.type = 'button';
     move.className = 'task-list-move';
-    move.textContent = '⠿';
+    move.innerHTML = icon('drag_indicator', 'symbol-small');
     move.setAttribute('aria-label', `Reorder ${task.title}`);
     move.setAttribute('aria-haspopup', 'dialog');
     move.title = 'Drag to reorder or tap for options';

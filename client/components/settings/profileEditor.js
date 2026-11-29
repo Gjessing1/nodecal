@@ -1,3 +1,4 @@
+import { icon } from '../icons.js';
 import { state } from '../../app/state.js';
 import { field, groupLabel, help, select, toggle } from './fields.js';
 import { ALL_VIEWS } from './sections.js';
@@ -21,7 +22,7 @@ export function buildProfileEditor(id, profile, draft) {
   header.classList.add('cursor-pointer', 'select-none', 'hover:text-accent');
   const arrow = document.createElement('span');
   arrow.className = 'mr-2xs text-2xs';
-  arrow.textContent = '▶';
+  arrow.innerHTML = icon('chevron_right', 'symbol-small');
   const title = document.createElement('span');
   title.textContent = ' ' + (profile.name || id);
   header.append(arrow, title);
@@ -30,7 +31,7 @@ export function buildProfileEditor(id, profile, draft) {
   body.hidden = true;
   header.addEventListener('click', () => {
     body.hidden = !body.hidden;
-    arrow.textContent = body.hidden ? '▶' : '▼';
+    arrow.innerHTML = icon(body.hidden ? 'chevron_right' : 'expand_more', 'symbol-small');
   });
 
   body.appendChild(buildNameField(profile, id, title));

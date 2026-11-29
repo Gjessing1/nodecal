@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 // Column and lane headers for the kanban board: a label, a card count and,
 // where a new task has a clear place in that bucket, a "+" to add one there.
 
@@ -49,7 +50,7 @@ export function buildLaneHead(label, count, { folded, onToggle, onAdd = null }) 
   toggle.setAttribute('aria-expanded', String(!folded));
   const chevron = document.createElement('span');
   chevron.className = 'text-text-muted';
-  chevron.textContent = folded ? '▸' : '▾';
+  chevron.innerHTML = icon(folded ? 'chevron_right' : 'expand_more', 'symbol-small');
   const name = document.createElement('span');
   name.textContent = label;
   const tally = document.createElement('span');
@@ -73,7 +74,7 @@ function buildAddButton(label, onAdd, extraClasses) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = extraClasses ? `${ADD_BUTTON_CLASSES} ${extraClasses}` : ADD_BUTTON_CLASSES;
-  button.textContent = '+';
+  button.innerHTML = icon('add', 'symbol-small');
   button.setAttribute('aria-label', `Add task to ${label}`);
   button.title = `Add task to ${label}`;
   button.addEventListener('click', onAdd);

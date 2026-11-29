@@ -23,8 +23,7 @@ import {
 } from '../components/modalEditor.js';
 import { initCalendarDrawer, openDrawer } from '../components/calendarDrawer.js';
 import { showSnackbar } from '../components/snackbar.js';
-import { renderQuickAddTarget } from '../components/quickAddTarget.js';
-import { nlpEventEnd } from '../components/eventTimes.js';
+import { initCalendarQuickAdd, renderCalendarQuickAdd } from '../components/calendarQuickAdd.js';
 import { initSettingsPanel, openSettings } from '../components/settingsPanel.js';
 import { initInstallPrompt } from './installPrompt.js';
 import { initSwUpdate } from './swUpdate.js';
@@ -44,13 +43,14 @@ import {
   isSingleMode,
   SWITCH_IDS,
 } from './profiles.js';
-import { effectiveTaskSource, resolveEventCalendar } from './profileTargets.js';
+import { effectiveTaskSource } from './profileTargets.js';
 import { initBackNav, goBack } from './backNav.js';
 import { initConnectivity, reportOfflineData, reportFreshData, recheck } from './connectivity.js';
 import { responseError } from './httpError.js';
 import { boardMoveUndo } from './boardMoveUndo.js';
 import { localDateStr, toDateInputValue, localToUTC } from './utils.js';
 import { icon } from '../components/icons.js';
+import { initRipples } from '../components/ripples.js';
 
 const viewContainer = document.getElementById('view-container');
 const syncBtn = /** @type {HTMLButtonElement} */ (document.getElementById('sync-btn'));
@@ -62,20 +62,16 @@ const moreBtn = document.getElementById('more-btn');
 const headerMenu = document.getElementById('header-menu');
 const bottomNav = document.getElementById('bottom-nav');
 const calQuickAdd = document.getElementById('cal-quickadd');
-const calQuickAddInput = /** @type {HTMLInputElement} */ (
-  document.getElementById('cal-quickadd-input')
-);
 const searchOverlay = document.getElementById('search-overlay');
 const searchInput = /** @type {HTMLInputElement} */ (document.getElementById('search-input'));
 const searchResults = document.getElementById('search-results');
 
-/** @type {Record<string, { icon: 'agenda'|'day'|'week'|'month'|'tasks', label: string }>} */
 const VIEW_META = {
-  agenda: { icon: 'agenda', label: 'Agenda' },
-  day: { icon: 'day', label: 'Day' },
-  week: { icon: 'week', label: 'Week' },
-  month: { icon: 'month', label: 'Month' },
-  tasks: { icon: 'tasks', label: 'Tasks' },
+  agenda: { icon: 'view_agenda', label: 'Agenda' },
+  day: { icon: 'calendar_today', label: 'Day' },
+  week: { icon: 'date_range', label: 'Week' },
+  month: { icon: 'calendar_month', label: 'Month' },
+  tasks: { icon: 'task_alt', label: 'Tasks' },
 };
 
 const OFFLINE_MESSAGE = 'Offline · Read-only · Showing the last saved data · Tap to retry';
@@ -110,26 +106,27 @@ function offlineWriteBlocked() {
 // ── Navigation ────────────────────────────────────────────
 
 function buildNav() {
-  bottomNav.innerHTML = '';
-  const calViews = state.config.enabledViews || ['agenda'];
-  const tabs = [...calViews];
+  const tabs = [...(state.config.enabledViews || ['agenda'])];
   if (state.config.enableTasksView) tabs.push('tasks');
-
-  for (const viewId of tabs) {
-    const meta = VIEW_META[viewId];
-    if (!meta) continue;
-    const btn = document.createElement('button');
-    btn.className =
-      'nav-btn flex flex-1 flex-col items-center justify-center gap-2xs py-xs text-sm';
-    if (state.activeView === viewId) {
-      btn.classList.add('font-semibold', 'text-accent');
-    } else {
-      btn.classList.add('text-text-muted');
+  const views = tabs.filter((view) => VIEW_META[view]);
+  const signature = views.join(',');
+  if (bottomNav.dataset.views !== signature) {
+    bottomNav.dataset.views = signature;
+    bottomNav.replaceChildren();
+    for (const view of views) {
+      const meta = VIEW_META[view];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nav-btn text-label-medium';
+      btn.dataset.view = view;
+      btn.innerHTML = `<span class="nav-icon">${icon(meta.icon)}</span><span>${meta.label}</span>`;
+      btn.addEventListener('click', () => switchView(view));
+      bottomNav.appendChild(btn);
     }
-    btn.dataset.view = viewId;
-    btn.innerHTML = `<span class="nav-icon text-xl leading-none">${icon(meta.icon)}</span><span>${meta.label}</span>`;
-    btn.addEventListener('click', () => switchView(viewId));
-    bottomNav.appendChild(btn);
+  }
+  for (const btn of bottomNav.querySelectorAll('button')) {
+    if (btn.dataset.view === state.activeView) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   }
 }
 
@@ -238,7 +235,7 @@ function render() {
   document.getElementById('app').classList.toggle('cal-quickadd-visible', showQuickAdd);
   // Rebuilt every render so a profile switch, a drawer toggle or a fresh
   // calendar list all move the "To:" chips without extra plumbing.
-  if (showQuickAdd) renderQuickAddTarget();
+  if (showQuickAdd) renderCalendarQuickAdd();
   const calendarCallbacks = state.isOffline
     ? {
         ...viewCallbacks,
@@ -282,6 +279,7 @@ function render() {
       handleTaskEdit,
       calendarCallbacks.onTaskComplete,
       calendarCallbacks.onNewEvent,
+      state.isOffline ? null : handleFreeTimeClick,
     );
 
   // Browser clamps to the new content height if the list got shorter.
@@ -661,6 +659,11 @@ function handleEventClick(event) {
 function handleLongPressCreate(date) {
   if (offlineWriteBlocked()) return;
   openNewEventModal(date, (data) => saveEvent(null, data), { explicitTime: true });
+}
+
+function handleFreeTimeClick(start, end) {
+  if (offlineWriteBlocked()) return;
+  openNewEventModal(start, (data) => saveEvent(null, data), { explicitTime: true, end });
 }
 
 function handleNewEventForDay(date) {
@@ -1253,6 +1256,19 @@ function initBackButton() {
 
 async function init() {
   initTheme();
+  initRipples();
+  initCalendarQuickAdd({
+    onAddEvent: (data) => saveEvent(null, data),
+    onEditEvent(title) {
+      if (offlineWriteBlocked()) return;
+      openNewEventModal(
+        state.selectedDate || todayLabel(state.config.timezone),
+        (data) => saveEvent(null, data),
+        { title },
+      );
+    },
+    onAddTask: handleTaskAdd,
+  });
   initLogin();
   // A batch shift rewrites events the app never saw go by, so refetch and
   // re-render as soon as it lands instead of waiting for the poll interval.
@@ -1355,115 +1371,6 @@ async function init() {
     if (e.target === searchOverlay) searchOverlay.classList.add('hidden');
   });
   searchInput.addEventListener('input', () => runSearch(searchInput.value));
-
-  // Calendar quick-add bar
-  const calQuickAddFb = document.getElementById('cal-quickadd-nlp-fb');
-  let calNlpTimer = null;
-
-  calQuickAddInput.addEventListener('input', () => {
-    clearTimeout(calNlpTimer);
-    const text = calQuickAddInput.value.trim();
-    if (!text) {
-      calQuickAddFb.classList.add('hidden');
-      return;
-    }
-    calNlpTimer = setTimeout(async () => {
-      try {
-        const res = await fetch('/api/nlp/parse', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text }),
-        });
-        const data = await res.json();
-        if (!data.parsed || !data.parsedText) {
-          calQuickAddFb.classList.add('hidden');
-          return;
-        }
-        const raw = calQuickAddInput.value;
-        const idx = raw.toLowerCase().indexOf(data.parsedText.toLowerCase());
-        calQuickAddFb.innerHTML = '';
-        if (idx !== -1) {
-          const preview = document.createElement('div');
-          preview.className = 'nlp-input-preview';
-          preview.appendChild(document.createTextNode(raw.slice(0, idx)));
-          const mark = document.createElement('mark');
-          mark.className = 'nlp-match';
-          mark.textContent = raw.slice(idx, idx + data.parsedText.length);
-          preview.appendChild(mark);
-          preview.appendChild(document.createTextNode(raw.slice(idx + data.parsedText.length)));
-          calQuickAddFb.appendChild(preview);
-        }
-        const start = new Date(data.start);
-        const tz = state.config.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
-        // An all-day start is UTC midnight: read its date in UTC, not the zone.
-        const dateStr = start.toLocaleDateString('en-US', {
-          weekday: 'short',
-          month: 'short',
-          day: 'numeric',
-          timeZone: data.allDay ? 'UTC' : tz,
-        });
-        const timeStr = data.allDay
-          ? 'All day'
-          : start.toLocaleTimeString('en-US', {
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: false,
-              timeZone: tz,
-            });
-        const summary = document.createElement('div');
-        summary.textContent = `${dateStr} · ${timeStr}${data.rrule ? ' · Repeats' : ''}`;
-        calQuickAddFb.appendChild(summary);
-        calQuickAddFb.classList.remove('hidden');
-      } catch {
-        calQuickAddFb.classList.add('hidden');
-      }
-    }, 320);
-  });
-
-  async function submitCalQuickAdd() {
-    if (offlineWriteBlocked()) return;
-    const text = calQuickAddInput.value.trim();
-    if (!text) return;
-    calQuickAddInput.value = '';
-    calQuickAddFb.classList.add('hidden');
-    clearTimeout(calNlpTimer);
-    try {
-      const res = await fetch('/api/nlp/parse', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
-      });
-      const data = await res.json();
-      if (data.parsed) {
-        await saveEvent(null, {
-          title: data.title,
-          start: data.start,
-          end: nlpEventEnd(data, state.config.defaultEventDuration),
-          allDay: data.allDay,
-          calendarId: resolveEventCalendar(),
-          description: '',
-          ...(data.rrule ? { rrule: data.rrule } : {}),
-          alarmMinutes: state.config.alarmDefaultMinutes || null,
-        });
-      } else {
-        // NLP didn't parse — open modal with just the title pre-filled
-        const d = state.selectedDate || todayLabel(state.config.timezone);
-        openNewEventModal(d, (eventData) => saveEvent(null, eventData));
-        setTimeout(() => {
-          /** @type {HTMLInputElement} */ (document.getElementById('f-title')).value = text;
-        }, 50);
-      }
-    } catch {
-      // On error, open modal
-      openNewEventModal(state.selectedDate || todayLabel(state.config.timezone), (data) =>
-        saveEvent(null, data),
-      );
-    }
-  }
-  calQuickAddInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') submitCalQuickAdd();
-  });
-  document.getElementById('cal-quickadd-submit').addEventListener('click', submitCalQuickAdd);
 
   // Render the nav immediately with default config so it's never blank during load.
   // buildNav() is called again after loadAll() sets the real settings.

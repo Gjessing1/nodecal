@@ -119,6 +119,7 @@ router.get('/settings', (req, res) => {
     authEnabled: !!config.app.appPassword && !config.app.bypassAuth,
     enableTasksView: false,
     showTasksOnCalendar: false,
+    showAgendaFreeTime: false,
     taskSortOrder: 'due',
     tasksCalDAVUrl: config.caldav.tasksUrl || '',
     hiddenCategories: [],
@@ -193,6 +194,7 @@ router.put('/settings', (req, res) => {
     'showTasksOnWeek',
     'showTasksOnMonth',
     'showTasksOnAgenda',
+    'showAgendaFreeTime',
     'showWeekNumbersDay',
     'showWeekNumbersMonth',
     'showWeekNumbersAgenda',
@@ -217,6 +219,9 @@ router.put('/settings', (req, res) => {
 
   if ('syncFutureDays' in toSave) {
     toSave.syncFutureDays = normalizeSyncFutureDays(toSave.syncFutureDays);
+  }
+  if ('showAgendaFreeTime' in toSave) {
+    toSave.showAgendaFreeTime = toSave.showAgendaFreeTime === true;
   }
   if ('taskBoards' in toSave) {
     toSave.taskBoards = normalizeTaskBoards(toSave.taskBoards);

@@ -1,0 +1,54 @@
+@font-face {
+  font-family: 'Material Symbols Rounded';
+  src: url('../assets/material-symbols-rounded.woff2') format('woff2');
+  font-display: block;
+}
+
+.material-symbol {
+  display: inline-block;
+  width: 1em;
+  overflow: hidden;
+  font-family: 'Material Symbols Rounded';
+  font-size: var(--text-symbol);
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+.material-symbol.symbol-small {
+  font-size: var(--text-body-large);
+}
+
+:is(.nav-btn[aria-current='page'], .text-star) .material-symbol {
+  font-variation-settings: 'FILL' 1;
+}
+
+.ripple-target {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.material-ripple {
+  position: absolute;
+  pointer-events: none;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+:is(
+  .header-btn,
+  .nav-btn,
+  .quickadd-submit,
+  .event-card,
+  .agenda-gap,
+  .calendar-quickadd-field :is(input, select)
+):focus-visible {
+  outline: 2px solid var(--color-primary-action);
+  outline-offset: -2px;
+}

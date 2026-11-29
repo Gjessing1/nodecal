@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 import { createPickerOverlay } from './pickerOverlay.js';
 import { PICKER_ARROW_CLASSES, PICKER_NAV_CLASSES, mountMiniCalGrid } from './miniCalGrid.js';
 
@@ -57,7 +58,7 @@ export function showMonthYearPicker(currentYear, currentMonth, onSelect) {
     const prev = document.createElement('button');
     prev.type = 'button';
     prev.className = PICKER_ARROW_CLASSES;
-    prev.textContent = '‹';
+    prev.innerHTML = icon('chevron_left');
     prev.setAttribute('aria-label', 'Previous year');
     prev.addEventListener('click', function goPrev() {
       viewYear--;
@@ -72,7 +73,7 @@ export function showMonthYearPicker(currentYear, currentMonth, onSelect) {
     const next = document.createElement('button');
     next.type = 'button';
     next.className = PICKER_ARROW_CLASSES;
-    next.textContent = '›';
+    next.innerHTML = icon('chevron_right');
     next.setAttribute('aria-label', 'Next year');
     next.addEventListener('click', function goNext() {
       viewYear++;

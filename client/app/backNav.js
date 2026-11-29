@@ -7,7 +7,12 @@
 import { settingsBack } from '../components/settingsPanel.js';
 
 /** Overlays built on demand and removed from the DOM when dismissed. */
-const POPOVER_IDS = ['time-picker-overlay', 'mini-cal-overlay', 'month-day-popup'];
+const POPOVER_IDS = [
+  'calendar-picker-overlay',
+  'time-picker-overlay',
+  'mini-cal-overlay',
+  'month-day-popup',
+];
 
 /** Overlays that live in index.html and are toggled with the `hidden` class. */
 const SHEET_IDS = [

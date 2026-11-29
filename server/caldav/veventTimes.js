@@ -1,5 +1,6 @@
 const { parseIcsDate, formatIcsDate, resolveTimezone } = require('./parser');
 const { lastProperty } = require('./icsComponents');
+const { isRepeatedWallTime } = require('./vtimezone');
 
 // When an event happens, read from and written back to DTSTART, DTEND and
 // DURATION as one group. Nodecal holds start and end as UTC instants, but
@@ -58,7 +59,7 @@ function startZone(prop, timezone) {
  * DTSTART + DTEND, since DURATION and DTEND cannot stand together.
  * @param {IcsProperty[]} props - the event's original top-level properties
  * @param {{ start: string, end: string, allDay: boolean }|null} original
- * @param {{ start: string, end: string, allDay?: boolean }} event
+ * @param {{ start: string, end: string, allDay?: boolean, rrule?: string, recurrenceId?: string }} event
  * @param {string} timezone
  * @returns {string[]}
  */
@@ -78,6 +79,20 @@ function timeLines(props, original, event, timezone) {
   }
   const start = lastProperty(props, 'DTSTART');
   const end = lastProperty(props, 'DTEND') || start;
+  // A new one-off event can book either occurrence of a repeated time. A TZID
+  // date cannot say which instant it means, so write the two instants in UTC.
+  if (!original && !allDay && !event.rrule && !event.recurrenceId) {
+    const zone = resolveTimezone(timezone, 'UTC');
+    if (
+      zone !== 'UTC' &&
+      [event.start, event.end].some((iso) => isRepeatedWallTime(zone, Date.parse(iso)))
+    ) {
+      return [
+        dateLine('DTSTART', event.start, false, null, 'UTC'),
+        dateLine('DTEND', event.end, false, null, 'UTC'),
+      ];
+    }
+  }
   return [
     dateLine('DTSTART', event.start, allDay, start, timezone),
     dateLine('DTEND', event.end, allDay, end, timezone),

@@ -72,6 +72,16 @@ describe('a new timed event', () => {
     assert.equal(timezoneBlocks(ics), 0);
   });
 
+  it('keeps a one-off free slot between the two occurrences of a repeated time', () => {
+    const start = '2026-10-25T00:30:00.000Z';
+    const end = '2026-10-25T01:00:00.000Z';
+    const ics = serializeEvent({ ...NEW_WEEKLY, rrule: null, start, end }, OSLO);
+    const [ev] = parseIcs(ics, OSLO);
+    assert.equal(ev.start, start);
+    assert.equal(ev.end, end);
+    assert.equal(ev.zone, null);
+  });
+
   it('writes a new override of a new series in the same zone, with one block', () => {
     const override = {
       ...NEW_WEEKLY,
