@@ -224,7 +224,7 @@ function buildEventCard(ev, onClick) {
   title.textContent = ev.title;
 
   const time = document.createElement('div');
-  time.className = 'text-sm text-text-muted';
+  time.className = 'truncate text-sm text-text-muted';
   time.textContent = ev.allDay
     ? 'All day'
     : formatTime(new Date(ev.start), state.config.timeFormat, state.config.timezone) +
@@ -234,19 +234,17 @@ function buildEventCard(ev, onClick) {
   const edited = modifiedTag(ev);
   if (edited) time.append(' · ', edited);
 
+  // Location goes last so a long one is what gets truncated. Outlook ;-joins
+  // rooms and "Microsoft Teams Meeting" — use commas so they don't read as
+  // extra · fields.
+  const loc = (ev.location || '').replace(/\s*;\s*/g, ', ').trim();
+  if (loc) {
+    time.append(' · ' + loc);
+    time.title = ev.location;
+  }
+
   info.appendChild(title);
   info.appendChild(time);
-
-  // Outlook stuffs rooms and "Microsoft Teams Meeting" into LOCATION, often
-  // ;-joined — tidy the separators so a long value truncates readably.
-  const loc = (ev.location || '').replace(/\s*;\s*/g, ' · ').trim();
-  if (loc) {
-    const locEl = document.createElement('div');
-    locEl.className = 'truncate text-sm text-text-muted';
-    locEl.textContent = '📍 ' + loc;
-    locEl.title = ev.location;
-    info.appendChild(locEl);
-  }
 
   card.appendChild(dot);
   card.appendChild(info);
