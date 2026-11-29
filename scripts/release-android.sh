@@ -13,6 +13,24 @@ if [[ ! "$version_code" =~ ^[1-9][0-9]*$ || -z "$version_name" ]]; then
   exit 1
 fi
 
+# The shell loads its web code from the server, so an APK released ahead of the deploy
+# can call native features the live page doesn't use yet. Forgejo is what deploys —
+# GitHub alone isn't enough.
+if [[ -z "${NODECAL_ANDROID_SKIP_PUSH_CHECK:-}" ]]; then
+  forgejo_url="https://git.gjessing.io/gjessing1/nodecal.git"
+  head_sha="$(git -C "$root" rev-parse HEAD)"
+  if [[ -n "$(git -C "$root" status --porcelain --untracked-files=no)" ]]; then
+    echo "Uncommitted changes: commit and push before releasing the APK" >&2
+    exit 1
+  fi
+  deployed_sha="$(git -C "$root" ls-remote "$forgejo_url" refs/heads/main | cut -f 1)"
+  if [[ "$deployed_sha" != "$head_sha" ]]; then
+    echo "HEAD $head_sha isn't Forgejo main (${deployed_sha:-unreachable})." >&2
+    echo "Push to Forgejo (git push origin main) so it deploys, then release." >&2
+    exit 1
+  fi
+fi
+
 if [[ -z "${NODECAL_ANDROID_APP_DIR:-}" && -d /home/gjessing/docker/productivity/nodecal/config ]]; then
   export NODECAL_ANDROID_APP_DIR=/home/gjessing/docker/productivity/nodecal/config/app
 fi
