@@ -169,6 +169,11 @@
   resize: vertical;
   min-height: 72px;
 }
+/* Settings → System: the Android shell's in-app update download. */
+.app-update-progress {
+  width: 100%;
+  accent-color: var(--color-accent);
+}
 .modal-field-checkbox {
   flex-direction: row;
   align-items: center;

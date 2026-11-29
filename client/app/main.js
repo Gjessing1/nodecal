@@ -31,13 +31,8 @@ import { initSwUpdate } from './swUpdate.js';
 import { initAuthReload } from './authReload.js';
 import { pushEnabled } from './pushClient.js';
 import { initTheme } from './theme.js';
-import {
-  findNativeAppUpdate,
-  getNativeAppInfo,
-  isNativeAndroid,
-  nativeDownloadUrl,
-  openNativeExternal,
-} from './nativeAndroid.js';
+import { isNativeAndroid } from './nativeAndroid.js';
+import { offerNativeAppUpdate } from './nativeAppUpdateNotice.js';
 import { initDeepLink, retryDeepLink } from './deepLink.js';
 import { todayLabel } from './dayWindow.js';
 import {
@@ -1431,19 +1426,7 @@ async function init() {
     scheduleNotifications(state.events);
     // Discover location via geolocation if no coordinates are saved yet
     detectAndLoadWeather();
-    getNativeAppInfo()
-      .then(async (info) => ({ info, update: await findNativeAppUpdate(info) }))
-      .then(({ update }) => {
-        if (!update) return;
-        showSnackbar(`Nodecal Android ${update.versionName} is available`, {
-          actionLabel: 'Download',
-          duration: 15000,
-          onAction: () => openNativeExternal(nativeDownloadUrl(update)),
-        });
-      })
-      .catch(() => {
-        /* Browser/PWA or native update check failed — keep startup quiet. */
-      });
+    offerNativeAppUpdate();
     // Refresh weather every hour
     setInterval(
       () => {

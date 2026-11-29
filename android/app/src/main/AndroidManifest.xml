@@ -27,6 +27,8 @@
         checks canUseFullScreenIntent() and offers the grant screen.
     -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- In-app updates: the shell installs the APK its own server publishes. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="false"
@@ -511,6 +513,10 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+        <!-- The package installer's answer to an update; only AppUpdater's PendingIntent reaches it. -->
+        <receiver
+            android:name=".AppUpdateReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

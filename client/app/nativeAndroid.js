@@ -1,3 +1,5 @@
+import { AppUpdater, parseRelease } from './app-updater.js';
+
 /** @returns {any | null} */
 function nativePlugin() {
   return globalThis.Capacitor?.Plugins?.NodecalNative ?? null;
@@ -155,30 +157,39 @@ export async function sendNativeTestNotification() {
   await plugin.testReminderNotification();
 }
 
+/** @type {AppUpdater | null | undefined} */
+let updater;
+
 /**
- * Return a newer APK published by this Nodecal server, or null.
- * @param {{versionCode: number} | null} installed
+ * The in-app update for the native shell, or null off Android. One per page. An APK
+ * that predates the installer has no installUpdate, so Update hands the APK to the
+ * system browser as before.
+ * @returns {AppUpdater | null}
  */
-export async function findNativeAppUpdate(installed) {
-  if (!installed) return null;
-  try {
-    const response = await fetch('/api/app/version', { cache: 'no-store' });
-    if (!response.ok) return null;
-    const release = await response.json();
-    if (
-      !Number.isSafeInteger(release.versionCode) ||
-      release.versionCode <= installed.versionCode ||
-      typeof release.versionName !== 'string' ||
-      typeof release.apkUrl !== 'string'
-    ) {
-      return null;
-    }
-    return release;
-  } catch {
-    return null;
+export function nativeAppUpdater() {
+  if (updater !== undefined) return updater;
+  const plugin = nativePlugin();
+  if (!plugin) {
+    updater = null;
+    return updater;
   }
+  updater = new AppUpdater({
+    shell: plugin,
+    installedVersionCode: async function installedVersionCode() {
+      const info = await plugin.getInfo();
+      return info.versionCode;
+    },
+    fetchRelease: fetchPublishedRelease,
+    legacyDownload: function legacyDownload(release) {
+      return plugin.openExternal({ url: release.apkUrl });
+    },
+  });
+  return updater;
 }
 
-export function nativeDownloadUrl(release) {
-  return new URL(release.apkUrl, window.location.origin).href;
+async function fetchPublishedRelease() {
+  const response = await fetch('/api/app/version', { cache: 'no-store' });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return parseRelease(await response.json(), window.location.origin);
 }
