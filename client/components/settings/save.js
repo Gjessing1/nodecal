@@ -1,5 +1,5 @@
 import { setConfig, setTaskSources } from '../../app/state.js';
-import { registerProfileTaskSources } from '../../app/profiles.js';
+import { registerProfileTaskSources, waitForProfileSaves } from '../../app/profiles.js';
 import { MAX_NAV_TABS } from './sections.js';
 import { usableIcsFeeds } from './icsFeeds.js';
 
@@ -101,6 +101,7 @@ export async function saveSettings(draft) {
 
   const payload = buildPayload(draft);
   try {
+    await waitForProfileSaves();
     const res = await fetch('/api/settings', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },

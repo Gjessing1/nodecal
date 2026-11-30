@@ -6,7 +6,24 @@
  */
 
 .month-nav {
-  padding-block: var(--spacing-2xs);
+  flex-shrink: 0;
+  border-bottom: 0;
+  padding: 0 var(--spacing-xs);
+  gap: var(--spacing-xs);
+}
+
+.month-grid,
+.month-weekdays {
+  display: grid;
+  grid-template-columns: repeat(var(--month-day-count), minmax(0, 1fr));
+  scrollbar-gutter: stable;
+}
+.month-weekdays {
+  flex-shrink: 0;
+  overflow-y: hidden;
+}
+:is(.month-grid, .month-weekdays).with-weeknum {
+  grid-template-columns: var(--spacing-weeknum) repeat(var(--month-day-count), minmax(0, 1fr));
 }
 
 .month-grid {
@@ -22,8 +39,6 @@
   --month-chip-gap: var(--spacing-hairline);
   --month-more-h: 12px;
   --month-task-h: 15px;
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
   /* The rows share whatever height is going and never go under the floor. */
   grid-template-rows: repeat(var(--month-week-count), minmax(var(--month-row-min), 1fr));
   flex: 1;
@@ -39,10 +54,6 @@
      scrollTop to tell a swipe from a scroll. */
   overflow-y: auto;
 }
-.month-grid.with-weeknum {
-  grid-template-columns: var(--spacing-weeknum) repeat(7, 1fr);
-}
-
 .month-day {
   /* Named because the chips of a spanning event cancel it out to reach the cell
      edge — see .span-start / .span-middle / .span-end below. */
@@ -56,11 +67,7 @@
   min-height: var(--month-row-min);
   overflow: hidden;
 }
-.month-grid:not(.with-weeknum) .month-day:nth-child(7n) {
-  border-right: none;
-}
-/* With week numbers each row has 8 children (weeknum + 7 days), so Sunday is the 8th child */
-.month-grid.with-weeknum .month-day:nth-child(8n) {
+.month-row-end {
   border-right: none;
 }
 

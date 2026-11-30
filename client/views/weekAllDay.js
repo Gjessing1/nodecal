@@ -7,12 +7,12 @@ import { visibleTasks, taskRowCount, appendTaskChips } from './weekAllDayTasks.j
 import { markModifiedBlock } from './occurrenceMark.js';
 
 // The all-day strip above the week grid. It is one CSS grid — the time-column
-// spacer plus the seven days — so an event running Monday to Wednesday is a
+// spacer plus the visible days — so an event running Monday to Wednesday is a
 // single bar placed across those three columns instead of a chip in Monday's
 // cell that reads as a one-day event.
 
 /**
- * @param {Date[]} days - the seven visible days, Monday first
+ * @param {Date[]} days - the visible days, Monday first
  * @param {any[]} events - visible events overlapping the week
  * @param {any[]} tasks - open tasks due inside the week
  * @param {any} cb - the week view's callback bag
@@ -37,6 +37,7 @@ export function buildAllDayRow(days, events, tasks, cb) {
 
   const row = document.createElement('div');
   row.className = 'week-allday-row';
+  row.style.setProperty('--week-day-count', String(days.length));
   // Explicit rows so the day columns can span 1 / -1; with implicit rows only,
   // -1 resolves back to the grid start and every column collapses to one row.
   row.style.gridTemplateRows = `repeat(${Math.max(1, laneCount + taskRows)}, auto)`;

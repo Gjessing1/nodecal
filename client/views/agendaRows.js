@@ -23,10 +23,10 @@ function timeColumnClass() {
 export function buildDayHeader(date, dayOffset) {
   const head = document.createElement('div');
   head.className =
-    'sticky top-[var(--agenda-sticky-top,0px)] z-[4] flex items-center gap-sm border-t border-border bg-bg px-sm pt-sm pb-xs';
+    'sticky top-[var(--agenda-sticky-top,0px)] z-[4] flex items-center gap-sm border-t border-border bg-bg px-sm pt-xs pb-2xs';
 
   const title = document.createElement('span');
-  title.className = 'min-w-0 flex-1 truncate text-title-medium';
+  title.className = 'min-w-0 flex-1 truncate text-title-medium leading-tight';
   if (dayOffset === 0) title.classList.add('text-today-text');
   title.textContent = dayTitle(date, dayOffset);
   head.appendChild(title);
@@ -79,6 +79,22 @@ function timeLines(ev, window) {
   return [top, bottom];
 }
 
+function buildTimeLine(time, classes) {
+  const line = document.createElement('span');
+  line.className = `block leading-tight whitespace-nowrap ${classes}`;
+  const clock = time.match(/^(.+?)\s+([AP]M)$/);
+  if (!clock) {
+    line.textContent = time;
+    return line;
+  }
+  // Keep the meridiem on the line without widening every 12-hour time column.
+  const period = document.createElement('span');
+  period.className = 'text-3xs';
+  period.textContent = `\u2009${clock[2]}`;
+  line.append(clock[1], period);
+  return line;
+}
+
 /**
  * @param {any} ev
  * @param {{start: Date, end: Date}} window
@@ -90,31 +106,23 @@ export function buildEventRow(ev, window, onClick) {
   const row = document.createElement('button');
   row.type = 'button';
   row.className =
-    'event-card ripple-target relative flex w-full items-stretch gap-sm overflow-hidden rounded-sm px-sm py-xs text-left hover:bg-surface-low';
+    'event-card ripple-target relative flex min-h-touch w-full items-center gap-sm overflow-hidden rounded-sm px-sm py-2xs text-left hover:bg-surface-low';
   row.dataset.id = ev.id;
 
   const [top, bottom] = timeLines(ev, window);
   const times = document.createElement('span');
   times.className = `${timeColumnClass()} shrink-0 tabular-nums`;
-  const startEl = document.createElement('span');
-  startEl.className = 'block text-label-large';
-  startEl.textContent = top;
-  times.appendChild(startEl);
-  if (bottom) {
-    const endEl = document.createElement('span');
-    endEl.className = 'block text-body-medium text-text-muted';
-    endEl.textContent = bottom;
-    times.appendChild(endEl);
-  }
+  times.appendChild(buildTimeLine(top, 'text-label-large'));
+  if (bottom) times.appendChild(buildTimeLine(bottom, 'text-caption text-text-muted'));
 
   const bar = document.createElement('span');
-  bar.className = 'my-2xs w-agenda-bar shrink-0 rounded-full';
+  bar.className = 'my-xs w-agenda-bar shrink-0 self-stretch rounded-full';
   bar.style.background = color;
 
   const info = document.createElement('span');
   info.className = 'min-w-0 flex-1';
   const title = document.createElement('span');
-  title.className = 'line-clamp-2 text-body-large';
+  title.className = 'line-clamp-2 text-md leading-tight';
   title.textContent = ev.title;
   const edited = modifiedTag(ev);
   if (edited) title.append(' ', edited);
@@ -124,7 +132,7 @@ export function buildEventRow(ev, window, onClick) {
   const loc = (ev.location || '').replace(/\s*;\s*/g, ', ').trim();
   if (loc) {
     const locEl = document.createElement('span');
-    locEl.className = 'block truncate text-body-medium text-text-muted';
+    locEl.className = 'block truncate text-sm leading-tight text-text-muted';
     locEl.textContent = loc;
     locEl.title = ev.location;
     info.appendChild(locEl);

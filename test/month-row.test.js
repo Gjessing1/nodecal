@@ -72,6 +72,22 @@ test('a bar keeps the same chip row in every cell it crosses', async () => {
   assert.deepStrictEqual(titles(layouts[4]), ['Conference']);
 });
 
+test('a weekday row clips a span at Friday and omits weekend-only events', async () => {
+  const { layoutWeekRow } = await loadRow();
+  const layouts = layoutWeekRow(
+    WEEK.slice(0, 5),
+    [
+      allDay('Conference', '2026-08-21', '2026-08-24'),
+      allDay('Weekend', '2026-08-22', '2026-08-24'),
+      timed('Standup', 2026, 8, 21, 9),
+    ],
+    2,
+  );
+
+  assert.deepStrictEqual(layouts.map(titles), [[], [], [], [], ['Conference', 'Standup']]);
+  assert.ok(layouts.every(({ hidden }) => hidden === 0));
+});
+
 test('a full cell drops its single-day events, never the bar crossing it', async () => {
   const { layoutWeekRow } = await loadRow();
   const layouts = layoutWeekRow(

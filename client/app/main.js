@@ -40,6 +40,7 @@ import {
   persistProfiles,
   activeProfileId,
   activeProfile,
+  profileShowsWeekends,
   isSingleMode,
   SWITCH_IDS,
 } from './profiles.js';
@@ -604,6 +605,9 @@ async function handleSync() {
 // ── Header overflow menu ──────────────────────────────────
 
 function openHeaderMenu() {
+  const weekendsBtn = document.getElementById('weekends-btn');
+  weekendsBtn.hidden = state.activeView !== 'week' && state.activeView !== 'month';
+  weekendsBtn.setAttribute('aria-checked', String(profileShowsWeekends()));
   headerMenu.classList.remove('hidden');
   moreBtn.setAttribute('aria-expanded', 'true');
 }
@@ -634,6 +638,21 @@ function initHeaderMenu() {
     closeHeaderMenu();
     openSettings();
   });
+  document
+    .getElementById('weekends-btn')
+    .addEventListener('click', async function toggleWeekends() {
+      const profile = activeProfile();
+      const showWeekends = !profileShowsWeekends();
+      profile.showWeekends = showWeekends;
+      closeHeaderMenu();
+      moreBtn.focus();
+      render();
+      if (state.isOffline) return;
+      const saved = await persistProfiles();
+      if (!saved && profile.showWeekends === showWeekends) {
+        showSnackbar('Could not save weekend preference');
+      }
+    });
   // backNav hides the menu by element; keep aria-expanded honest when it does.
   new MutationObserver(function syncExpanded() {
     moreBtn.setAttribute('aria-expanded', String(!headerMenu.classList.contains('hidden')));

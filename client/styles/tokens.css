@@ -60,7 +60,8 @@
   --spacing-icon: 20px;
   --spacing-agenda-bar: 2px;
   --spacing-agenda-time: 48px;
-  --spacing-agenda-time-12h: 64px;
+  --spacing-agenda-time-12h: 52px;
+  --spacing-profile-pill: 36px;
   --spacing-checkbox: 18px;
   --spacing-swatch: 34px;
   --spacing-swatch-dot: 12px;
@@ -81,6 +82,8 @@
   --text-lg: 18px;
   --text-xl: 22px;
   --text-symbol: 24px;
+  --text-app-title: 1.25rem;
+  --text-app-title--line-height: 1.5rem;
 
   --text-title-large: 1.375rem;
   --text-title-large--line-height: 1.75rem;
@@ -143,7 +146,7 @@
   color-scheme: light;
 
   /* Layout constants are component-scoped, so they stay outside @theme. */
-  --nav-height: 58px;
+  --nav-height: 64px;
   --header-height: 56px;
   --nav-rail-width: 80px;
   --nav-indicator-width: 56px;

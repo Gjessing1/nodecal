@@ -1,4 +1,5 @@
 import { state } from '../app/state.js';
+import { profileShowsWeekends } from '../app/profiles.js';
 import { initDayDnd, initSwipe } from '../components/dnd.js';
 import { getISOWeek, localDateStr } from '../app/utils.js';
 import { buildDayCell } from './monthCell.js';
@@ -37,27 +38,36 @@ export function renderMonth(container, cb) {
   const month = anchor.getMonth();
   const todayDateStr = todayStr(state.config.timezone);
   const rerender = () => renderMonth(container, cb);
+  const dayCount = profileShowsWeekends() ? 7 : 5;
 
-  // Stretch the weeks that contain this month to use the whole viewport.
+  // If the month begins on a hidden weekend, its first visible row starts
+  // the following Monday. Every subsequent row still advances a full week.
   const firstDayOffset = (new Date(year, month, 1).getDay() + 6) % 7;
-  const weekCount = Math.ceil((firstDayOffset + new Date(year, month + 1, 0).getDate()) / 7);
-  const gridStart = new Date(year, month, 1 - firstDayOffset);
+  const skipFirstWeek = firstDayOffset >= dayCount ? 7 : 0;
+  const monthDays = new Date(year, month + 1, 0).getDate();
+  const weekCount = Math.ceil((firstDayOffset + monthDays - skipFirstWeek) / 7);
+  const gridStart = new Date(year, month, 1 - firstDayOffset + skipFirstWeek);
+  const showWN = state.config.showWeekNumbersMonth ?? state.config.showWeekNumbers;
 
   container.innerHTML = '';
   container.appendChild(buildNavBar(year, month, rerender));
-  container.appendChild(buildWeekDayHeader());
+  container.appendChild(buildWeekDayHeader(dayCount, showWN));
 
   const monthEvents = monthEventPool(gridStart, weekCount);
-  const showWN = state.config.showWeekNumbersMonth ?? state.config.showWeekNumbers;
   const grid = document.createElement('div');
   grid.className = 'month-grid' + (showWN ? ' with-weeknum' : '');
+  grid.style.setProperty('--month-day-count', String(dayCount));
   grid.style.setProperty('--month-week-count', String(weekCount));
   // In the document before it is filled: how many chips a cell gets depends on
   // how tall the rows turned out, and that is only known once it is laid out.
   container.appendChild(grid);
   const metrics = readCellMetrics(grid, weekCount);
   let rowHeight = metrics.rowHeight(grid.clientHeight);
-  fillGrid(grid, gridStart, weekCount, month, todayDateStr, monthEvents, cb, metrics, rowHeight);
+  const rows = [];
+  for (let week = 0; week < weekCount; week++) {
+    rows.push(weekDays(gridStart, week, dayCount));
+  }
+  fillGrid(grid, rows, month, todayDateStr, monthEvents, cb, metrics, rowHeight);
 
   if (gridObserver) gridObserver.disconnect();
   gridObserver = new ResizeObserver(function refitGrid(_entries, observer) {
@@ -69,7 +79,7 @@ export function renderMonth(container, cb) {
     const next = metrics.rowHeight(grid.clientHeight);
     if (next === rowHeight) return;
     rowHeight = next;
-    fillGrid(grid, gridStart, weekCount, month, todayDateStr, monthEvents, cb, metrics, rowHeight);
+    fillGrid(grid, rows, month, todayDateStr, monthEvents, cb, metrics, rowHeight);
   });
   gridObserver.observe(grid);
 
@@ -112,8 +122,7 @@ function monthEventPool(gridStart, weekCount) {
  * (Re)build the cells. Drag-and-drop and swipe listen on the grid itself,
  * so replacing its children keeps them working.
  * @param {HTMLElement} grid
- * @param {Date} gridStart
- * @param {number} weekCount
+ * @param {Date[][]} rows
  * @param {number} month
  * @param {string} todayDateStr
  * @param {any[]} monthEvents
@@ -121,21 +130,10 @@ function monthEventPool(gridStart, weekCount) {
  * @param {import('./monthFit.js').CellMetrics} metrics
  * @param {number} rowHeight
  */
-function fillGrid(
-  grid,
-  gridStart,
-  weekCount,
-  month,
-  todayDateStr,
-  monthEvents,
-  cb,
-  metrics,
-  rowHeight,
-) {
+function fillGrid(grid, rows, month, todayDateStr, monthEvents, cb, metrics, rowHeight) {
   const showWN = grid.classList.contains('with-weeknum');
   const cells = [];
-  for (let week = 0; week < weekCount; week++) {
-    const days = weekDays(gridStart, week);
+  for (const days of rows) {
     if (showWN) {
       const wn = document.createElement('div');
       wn.className =
@@ -149,17 +147,18 @@ function fillGrid(
     for (let i = 0; i < days.length; i++) {
       cells.push(buildDayCell(days[i], month, todayDateStr, layouts[i], tasksByDay[i], cb));
     }
+    cells.at(-1).classList.add('month-row-end');
   }
   grid.replaceChildren(...cells);
 }
 
-// The seven days of one grid row. Built from calendar fields, not millisecond
+// The visible days of one grid row. Built from calendar fields, not millisecond
 // arithmetic: adding 86400000ms across a DST fall-back lands on 23:00 of the
 // same day and re-anchors to a duplicate date. The Date constructor rolls the
 // day field over correctly.
-function weekDays(gridStart, week) {
+function weekDays(gridStart, week, dayCount) {
   const days = [];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < dayCount; i++) {
     const offset = week * 7 + i;
     days.push(
       new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + offset),

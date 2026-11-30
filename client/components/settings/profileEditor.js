@@ -3,6 +3,7 @@ import { state } from '../../app/state.js';
 import { field, groupLabel, help, select, toggle } from './fields.js';
 import { ALL_VIEWS } from './sections.js';
 import { eventCalendars } from '../../app/profileTargets.js';
+import { profileShowsWeekends } from '../../app/profiles.js';
 
 // Accent presets — empty string means "use the theme default" (no override).
 const ACCENTS = ['', '#2563eb', '#b45309', '#15803d', '#7c3aed', '#db2777', '#0891b2'];
@@ -40,6 +41,15 @@ export function buildProfileEditor(id, profile, draft) {
   body.appendChild(buildTaskSourceField(profile, draft));
   body.appendChild(buildEventCalendarField(profile));
   body.appendChild(buildDefaultViewField(profile, draft));
+  const weekends = toggle(
+    'Show weekends in Week and Month',
+    profileShowsWeekends(id, draft),
+    function setWeekends(checked) {
+      profile.showWeekends = checked;
+    },
+  );
+  weekends.classList.add('min-h-touch');
+  body.appendChild(weekends);
 
   wrap.append(header, body);
   return wrap;

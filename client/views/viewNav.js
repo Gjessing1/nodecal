@@ -9,7 +9,7 @@ export const NAV_TITLE_CLASSES = 'flex-1 text-center text-title-medium';
 export function createNavBar() {
   const nav = document.createElement('div');
   nav.className =
-    'sticky top-0 z-10 flex items-center gap-sm border-b border-border bg-bg px-md py-sm';
+    'sticky top-0 z-10 flex shrink-0 items-center gap-sm border-b border-border bg-bg px-md py-sm';
   return nav;
 }
 
@@ -28,8 +28,12 @@ export function createNavArrow(direction, label) {
 /** @param {boolean} hidden - true when the view already shows today */
 export function createTodayButton(hidden) {
   const btn = document.createElement('button');
-  btn.className = 'rounded-sm border border-accent px-sm py-xs text-sm text-accent';
-  btn.textContent = 'Today';
+  btn.type = 'button';
+  btn.className = 'grid min-h-touch min-w-touch shrink-0 place-items-center rounded-sm';
+  const label = document.createElement('span');
+  label.className = 'rounded-sm border border-accent px-sm py-xs text-sm text-accent';
+  label.textContent = 'Today';
+  btn.appendChild(label);
   btn.hidden = hidden;
   return btn;
 }

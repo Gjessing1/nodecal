@@ -92,6 +92,11 @@ export function activeProfile() {
   return getProfiles()[activeProfileId()];
 }
 
+export function profileShowsWeekends(id = activeProfileId(), config = state.config) {
+  const preference = getProfiles(config)[id]?.showWeekends;
+  return typeof preference === 'boolean' ? preference : id !== 'work';
+}
+
 // Apply a profile's stored view onto live state: which calendars are hidden,
 // the accent colour, and any per-profile defaults. Missing calendar ids in
 // hiddenCalendars are harmless — they simply match nothing.
@@ -135,14 +140,26 @@ export function applyAccent(color) {
   else root.style.removeProperty('--color-accent');
 }
 
-export async function persistProfiles() {
-  try {
-    await fetch('/api/settings', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ profiles: getProfiles(), activeProfile: activeProfileId() }),
-    });
-  } catch {
-    /* offline — the profile stays applied locally until next sync */
-  }
+let pendingProfileSave = Promise.resolve(true);
+
+export function waitForProfileSaves() {
+  return pendingProfileSave;
+}
+
+export function persistProfiles() {
+  const body = JSON.stringify({ profiles: getProfiles(), activeProfile: activeProfileId() });
+  // A quick toggle followed by a profile switch must reach the server in order.
+  pendingProfileSave = pendingProfileSave.then(async function saveProfiles() {
+    try {
+      const response = await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  });
+  return pendingProfileSave;
 }

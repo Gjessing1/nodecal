@@ -36,6 +36,9 @@
 .internal-scroll .grid-scroll {
   min-height: 0;
 }
+.cal-quickadd-visible .internal-scroll .grid-scroll {
+  padding-bottom: var(--cal-quickadd-h);
+}
 
 /* ── Time grid shared ───────────────────────────────────── */
 .grid-scroll {
@@ -230,19 +233,25 @@
   background: var(--color-danger);
 }
 
-/* One grid — the time-column spacer plus the seven days — so an event running
+/* One grid — the time-column spacer plus the visible days — so an event running
    across days is a single bar placed over the columns it covers rather than a
    chip in the first day's cell. The row count is set inline by weekAllDay.js:
    a lane per stacked bar, then a row per task chip. */
 .week-allday-row {
   display: grid;
-  grid-template-columns: auto repeat(7, minmax(0, 1fr));
+  grid-template-columns: var(--spacing-time-col) repeat(var(--week-day-count), minmax(0, 1fr));
   row-gap: 2px;
   padding: 2px 0;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
   min-height: 28px;
   overflow: hidden;
+}
+.week-allday-row,
+.week-day-headers {
+  flex-shrink: 0;
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
 }
 /* The day column is the separator and the tap target for blank space. It spans
    every row and is appended before the bars, which therefore paint over it. */

@@ -73,16 +73,16 @@
         >
           <span class="material-symbol" aria-hidden="true">menu</span>
         </button>
-        <h1 id="header-title" class="min-w-0 flex-1 truncate pl-2xs text-title-large">Nodecal</h1>
+        <h1 id="header-title" class="min-w-0 flex-1 truncate pl-2xs text-app-title">Nodecal</h1>
         <!-- One tap steps to the next profile; the swap glyph and outlined pill say so. -->
         <button
-          class="flex h-touch max-w-switcher shrink-0 items-center px-2xs"
+          class="flex h-touch min-w-touch max-w-switcher shrink-0 items-center justify-center rounded-full px-2xs"
           id="profile-switch"
           title="Switch profile"
           hidden
         >
           <span
-            class="flex min-w-0 items-center gap-xs rounded-full bg-surface-high py-field-y pr-control pl-sm text-label-large text-text"
+            class="flex h-profile-pill min-w-0 items-center gap-xs rounded-full bg-surface-high pr-control pl-sm text-label-large text-text"
           >
             <span class="material-symbol shrink-0 text-accent" aria-hidden="true">swap_horiz</span>
             <span id="profile-switch-name" class="truncate"></span>
@@ -125,6 +125,22 @@
               >settings</span
             >
             Settings
+          </button>
+          <button
+            class="menu-item"
+            id="weekends-btn"
+            type="button"
+            role="menuitemcheckbox"
+            aria-checked="false"
+            hidden
+          >
+            <span class="material-symbol shrink-0 text-text-muted" aria-hidden="true"
+              >calendar_month</span
+            >
+            Show weekends
+            <span class="menu-check material-symbol ml-auto shrink-0 text-accent" aria-hidden="true"
+              >check</span
+            >
           </button>
           <div class="mt-xs border-t border-border px-md pt-sm pb-xs">
             <div class="mb-xs text-label-medium text-text-muted">Theme</div>
@@ -170,7 +186,7 @@
             <input
               type="text"
               id="cal-quickadd-input"
-              class="text-body-large"
+              class="text-body-large placeholder:text-body-medium"
               placeholder="Add an event or task..."
               aria-label="Add an event or task"
               autocomplete="off"

@@ -68,6 +68,9 @@
 .menu-item:hover {
   background: var(--color-surface);
 }
+.menu-item[aria-checked='false'] .menu-check {
+  visibility: hidden;
+}
 .theme-choice {
   flex: 1;
   min-height: calc(var(--spacing-touch) - var(--spacing-sm));
@@ -98,7 +101,7 @@
   padding-bottom: calc(var(--cal-quickadd-h) + var(--spacing-xl));
 }
 :root {
-  --cal-quickadd-h: 60px;
+  --cal-quickadd-h: calc(var(--spacing-touch) + 2 * var(--spacing-xs));
   --tasks-quickadd-h: 96px;
 }
 .tasks-quickadd-visible #view-container {

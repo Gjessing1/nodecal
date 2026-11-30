@@ -176,7 +176,7 @@ export function renderAgenda(
 
       const isToday = i === 0;
       const header = document.createElement('div');
-      header.className = 'agenda-group px-sm pb-xs' + (isToday ? ' is-today' : '');
+      header.className = 'agenda-group px-sm' + (isToday ? ' is-today' : '');
       if (i < 0) header.classList.add('opacity-70');
 
       header.appendChild(buildDayHeader(day, i));

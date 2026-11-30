@@ -37,7 +37,7 @@ function packSlots(slots) {
 /**
  * Place a week's events into per-cell chip rows.
  *
- * @param {string[]} dayStrs - the row's seven local YYYY-MM-DD, earliest first
+ * @param {string[]} dayStrs - the row's consecutive local YYYY-MM-DD, earliest first
  * @param {any[]} events - the visible pool; anything missing the row is ignored
  * @param {number | number[]} maxRows - chip capacity of each cell or a shared limit
  * @returns {CellLayout[]} one per day, in the same order as `dayStrs`

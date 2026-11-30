@@ -1,4 +1,5 @@
 import { state, calendarById } from '../app/state.js';
+import { profileShowsWeekends } from '../app/profiles.js';
 import { localDateStr, getISOWeek } from '../app/utils.js';
 import { buildWeather } from '../components/weatherIcon.js';
 import {
@@ -9,7 +10,6 @@ import {
   getTotalHeight,
   timeToTop,
   buildNightOverlay,
-  TIME_COL_WIDTH,
 } from '../components/timeGrid.js';
 import { buildEventBlock } from '../components/eventBlock.js';
 import { initDnd, initSwipe, initLongPressCreate } from '../components/dnd.js';
@@ -28,12 +28,7 @@ let _lastRenderedWeek = null;
 
 /** Return the Monday of the week containing `date`. */
 function weekStart(date) {
-  const d = new Date(date);
-  const day = d.getDay(); // 0=Sun
-  const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  d.setHours(0, 0, 0, 0);
-  return d;
+  return shiftLabel(date, -((date.getDay() + 6) % 7));
 }
 
 /**
@@ -51,11 +46,9 @@ export function renderWeek(container, callbacks) {
   }
 
   const wStart = weekStart(state.selectedDate);
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(wStart);
-    d.setDate(d.getDate() + i);
-    return d;
-  });
+  const dayCount = profileShowsWeekends() ? 7 : 5;
+  const days = Array.from({ length: dayCount }, (_, i) => shiftLabel(wStart, i));
+  const lastDay = days.at(-1);
   const tz = state.config.timezone;
   // "Today" is the current date in the configured zone, not the browser's — near
   // midnight the two are different days, and the column marked today has to be
@@ -72,13 +65,13 @@ export function renderWeek(container, callbacks) {
   container.innerHTML = '';
 
   // Navigation bar
-  container.appendChild(buildNavBar(wStart, callbacks));
+  container.appendChild(buildNavBar(wStart, lastDay, callbacks));
 
   // All-day row (events + optional tasks). All-day events are stored at UTC
   // midnight, so the week window is compared as date strings — new Date() here
   // shifts them by the browser offset and drags in the neighbouring day.
   const weekStartStr = localDateStr(wStart);
-  const weekEndStr = localDateStr(days[6]);
+  const weekEndStr = localDateStr(lastDay);
   const allDayEvents = state.events.filter((ev) => {
     if (state.hiddenCalendars.has(ev.calendarId)) return false;
     if (!ev.allDay) return false;
@@ -108,7 +101,15 @@ export function renderWeek(container, callbacks) {
   grid.className = 'week-grid';
   grid.style.height = `${getTotalHeight()}px`;
 
-  grid.appendChild(buildTimeColumn());
+  const timeColumn = buildTimeColumn();
+  grid.appendChild(timeColumn);
+
+  function getDayFromX(clientX, gridRect) {
+    const x = clientX - gridRect.left - timeColumn.offsetWidth;
+    const colWidth = (gridRect.width - timeColumn.offsetWidth) / days.length;
+    const index = Math.max(0, Math.min(days.length - 1, Math.floor(x / colWidth)));
+    return days[index];
+  }
 
   let timeLine = null;
   for (const day of days) {
@@ -160,11 +161,7 @@ export function renderWeek(container, callbacks) {
   // Drag-and-drop
   if (onEventMove && onEventResize) {
     initDnd(grid, scroll, {
-      getDayFromX(clientX, gridRect) {
-        const x = clientX - gridRect.left - TIME_COL_WIDTH;
-        const colW = (gridRect.width - TIME_COL_WIDTH) / 7;
-        return days[Math.max(0, Math.min(6, Math.floor(x / colW)))];
-      },
+      getDayFromX,
       onMove: onEventMove,
       onResize: onEventResize,
     });
@@ -189,12 +186,9 @@ export function renderWeek(container, callbacks) {
       skipSelector: '.event-block',
       onLongPress(clientX, clientY) {
         const gridRect = grid.getBoundingClientRect();
-        const x = clientX - gridRect.left - TIME_COL_WIDTH;
-        const colW = (gridRect.width - TIME_COL_WIDTH) / 7;
-        const dayIdx = Math.max(0, Math.min(6, Math.floor(x / colW)));
         const y = clientY - gridRect.top;
         const totalMinutes = Math.floor((y / HOUR_HEIGHT) * 2) * 30;
-        const dayStr = localDateStr(days[dayIdx]);
+        const dayStr = localDateStr(getDayFromX(clientX, gridRect));
         onLongPress(timeOnDay(dayStr, Math.min(Math.max(totalMinutes, 0), 23 * 60), tz));
       },
     });
@@ -215,8 +209,7 @@ export function renderWeek(container, callbacks) {
   }
 }
 
-function buildNavBar(wStart, callbacks) {
-  const wEnd = new Date(wStart.getTime() + 6 * 86400000);
+function buildNavBar(wStart, lastDay, callbacks) {
   const nav = createNavBar();
 
   const prev = createNavArrow('left', 'Previous week');
@@ -229,7 +222,7 @@ function buildNavBar(wStart, callbacks) {
   const weekNum = getISOWeek(wStart);
   const title = document.createElement('span');
   title.className = NAV_TITLE_CLASSES;
-  title.textContent = `W${weekNum} · ${fmt(wStart)} – ${fmt(wEnd)}`;
+  title.textContent = `W${weekNum} · ${fmt(wStart)} – ${fmt(lastDay)}`;
 
   // Compare date strings, not a `new Date()` instant against the week's labels:
   // the labels are browser-local midnight and the instant is now, so near
@@ -258,7 +251,7 @@ function buildNavBar(wStart, callbacks) {
 
 function buildDayHeaders(days, todayDateStr, callbacks) {
   const row = document.createElement('div');
-  row.className = 'flex border-b border-border bg-bg';
+  row.className = 'week-day-headers flex border-b border-border bg-bg';
   const spacer = document.createElement('div');
   spacer.className = 'w-time-col shrink-0';
   row.appendChild(spacer);
@@ -275,8 +268,14 @@ function buildDayHeaders(days, todayDateStr, callbacks) {
 }
 
 function buildDayHeader(day, dayStr, isToday, wx, callbacks) {
-  const cell = document.createElement('div');
-  cell.className = 'flex flex-1 flex-col items-center py-xs text-sm';
+  const cell = document.createElement('button');
+  cell.type = 'button';
+  cell.className = 'flex min-h-touch min-w-0 flex-1 flex-col items-center justify-center py-xs';
+  cell.setAttribute('aria-label', day.toLocaleDateString('en-US', { dateStyle: 'full' }));
+  if (isToday) cell.setAttribute('aria-current', 'date');
+  cell.addEventListener('click', function openDayPopup() {
+    showDayPopup(day, dayStr, callbacks);
+  });
 
   const name = document.createElement('span');
   name.className = 'text-xs text-text-muted uppercase';
@@ -291,14 +290,6 @@ function buildDayHeader(day, dayStr, isToday, wx, callbacks) {
     date.className = 'text-md font-semibold';
   }
   date.textContent = String(day.getDate());
-  // Tapping the date number opens the day popup
-  if (callbacks) {
-    date.classList.add('cursor-pointer');
-    date.addEventListener('click', function openDayPopup(e) {
-      e.stopPropagation();
-      showDayPopup(day, dayStr, callbacks);
-    });
-  }
   cell.appendChild(date);
 
   if (wx) {
