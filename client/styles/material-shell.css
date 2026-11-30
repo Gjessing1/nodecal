@@ -26,6 +26,9 @@
   color: var(--color-text-muted);
   -webkit-tap-highlight-color: transparent;
 }
+.nav-btn .material-symbol {
+  color: var(--color-icon-muted);
+}
 
 .nav-icon {
   position: relative;
@@ -50,8 +53,9 @@
     opacity 180ms ease;
 }
 
-.nav-btn[aria-current='page'] {
-  color: var(--color-text);
+.nav-btn[aria-current='page'],
+.nav-btn[aria-current='page'] .material-symbol {
+  color: var(--color-primary-action);
 }
 .nav-btn[aria-current='page'] .nav-icon::before {
   opacity: 1;
@@ -87,7 +91,7 @@
   z-index: 50;
   padding: var(--spacing-sm) calc(var(--spacing-md) + var(--app-safe-area-right)) var(--spacing-sm)
     var(--spacing-md);
-  background: var(--color-surface-low);
+  background: var(--color-surface-container);
 }
 
 .calendar-quickadd {

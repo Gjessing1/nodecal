@@ -42,6 +42,7 @@ import {
   activeProfile,
   profileShowsWeekends,
   isSingleMode,
+  getProfiles,
   SWITCH_IDS,
 } from './profiles.js';
 import { effectiveTaskSource } from './profileTargets.js';
@@ -144,8 +145,23 @@ function updateProfileSwitcher() {
   }
   btn.hidden = false;
   const name = p.name || activeProfileId();
-  document.getElementById('profile-switch-name').textContent = name;
+  renderProfileNames(document.getElementById('profile-switch-name'), activeProfileId());
   btn.setAttribute('aria-label', `Profile: ${name}. Tap to switch`);
+}
+
+// Stack every switchable name in the same grid cell, showing only the active
+// one, so the pill keeps the width of the longest name across switches.
+function renderProfileNames(container, activeId) {
+  const profiles = getProfiles();
+  const labels = [];
+  for (const id of SWITCH_IDS) {
+    const label = document.createElement('span');
+    label.className = 'col-start-1 row-start-1 truncate';
+    label.textContent = profiles[id]?.name || id;
+    if (id !== activeId) label.classList.add('invisible');
+    labels.push(label);
+  }
+  container.replaceChildren(...labels);
 }
 
 // One-tap switch: step through Personal → Work → Combined, persisting the

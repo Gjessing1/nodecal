@@ -63,10 +63,10 @@
 
     <div id="app" class="flex h-dvh flex-col overflow-hidden pb-[var(--app-content-bottom)]">
       <header
-        class="flex h-[calc(var(--header-height)+var(--app-safe-area-top))] shrink-0 items-center gap-2xs bg-surface-low pt-[var(--app-safe-area-top)] pr-[calc(var(--spacing-xs)+var(--app-safe-area-right))] pl-[calc(var(--spacing-xs)+var(--app-safe-area-left))]"
+        class="flex h-[calc(var(--header-height)+var(--app-safe-area-top))] shrink-0 items-center gap-2xs bg-surface-container pt-[var(--app-safe-area-top)] pr-[calc(var(--spacing-xs)+var(--app-safe-area-right))] pl-[calc(var(--spacing-xs)+var(--app-safe-area-left))]"
       >
         <button
-          class="header-btn flex size-touch shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-surface active:bg-surface"
+          class="header-btn flex size-touch shrink-0 items-center justify-center rounded-full text-icon-muted hover:bg-surface-high active:bg-surface-high"
           id="cal-btn"
           title="Calendars"
           aria-label="Calendars"
@@ -84,12 +84,16 @@
           <span
             class="flex h-profile-pill min-w-0 items-center gap-xs rounded-full bg-surface-high pr-control pl-sm text-label-large text-text"
           >
-            <span class="material-symbol shrink-0 text-accent" aria-hidden="true">swap_horiz</span>
-            <span id="profile-switch-name" class="truncate"></span>
+            <span class="material-symbol shrink-0 text-primary-action" aria-hidden="true"
+              >swap_horiz</span
+            >
+            <!-- Every profile name sits in one grid cell so the pill is always as wide
+                 as the longest name and the title never shifts on a switch. -->
+            <span id="profile-switch-name" class="grid min-w-0"></span>
           </span>
         </button>
         <button
-          class="header-btn flex size-touch shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-surface active:bg-surface"
+          class="header-btn flex size-touch shrink-0 items-center justify-center rounded-full text-icon-muted hover:bg-surface-high active:bg-surface-high"
           id="search-btn"
           title="Search"
           aria-label="Search"
@@ -97,7 +101,7 @@
           <span class="material-symbol" aria-hidden="true">search</span>
         </button>
         <button
-          class="header-btn flex size-touch shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-surface active:bg-surface"
+          class="header-btn flex size-touch shrink-0 items-center justify-center rounded-full text-icon-muted hover:bg-surface-high active:bg-surface-high"
           id="more-btn"
           title="More"
           aria-label="More options"
