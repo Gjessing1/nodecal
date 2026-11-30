@@ -13,8 +13,9 @@ const drawableDir = join(root, 'android/app/src/main/res/drawable');
 const legacyDir = join(root, 'android/app/src/main/res/mipmap-anydpi');
 const adaptiveDir = join(root, 'android/app/src/main/res/mipmap-anydpi-v26');
 const webIconPath = join(root, 'public/icons/icon.svg');
+const webDayDir = join(root, 'public/icons/day');
 
-for (const directory of [drawableDir, legacyDir, adaptiveDir])
+for (const directory of [drawableDir, legacyDir, adaptiveDir, webDayDir])
   mkdirSync(directory, { recursive: true });
 
 const COLORS = {
@@ -26,9 +27,9 @@ const COLORS = {
 
 // 108×108 viewport. The calendar (bindings to body bottom) stays inside the
 // adaptive-icon safe zone so circular and squircle launcher masks never clip it.
-// Bindings rise 7 units above the body; together they are centred on the canvas.
-const BODY = { x: 30, y: 35, width: 48, height: 45, radius: 11 };
-const BINDING = { width: 5.8, top: 28, bottom: 41.5, centers: [41.5, 66.5] };
+// Bindings rise 6 units above the body; together they are centred on the canvas.
+const BODY = { x: 30, y: 34.5, width: 48, height: 45, radius: 11 };
+const BINDING = { width: 5.8, top: 28.5, bottom: 40.3, centers: [41.5, 66.5] };
 const GLYPH_HEIGHT = 24;
 const NUMBER_SCALE = 0.85;
 // Measured in glyph units, so it shrinks along with the digits.
@@ -112,7 +113,7 @@ function numberShapes(day) {
 function gridShapes() {
   const size = 6.5;
   const columns = [42.5, 54, 65.5];
-  const rows = [55.5, 67.5];
+  const rows = [55, 67];
   const parts = [];
   for (const row of rows) {
     for (const column of columns) {
@@ -208,7 +209,12 @@ const webBackground = roundedRect(
 );
 writeFileSync(webIconPath, svgDocument([...frameShapes(webBackground), ...gridShapes()]));
 
+// The browser tab picks one of these by today's date (client/app/dateFavicon.js).
 for (let day = 1; day <= 31; day += 1) {
-  const name = `ic_launcher_day_${String(day).padStart(2, '0')}`;
-  writeLauncherIcon(name, [...frameShapes(), ...numberShapes(day)]);
+  const value = String(day).padStart(2, '0');
+  writeLauncherIcon(`ic_launcher_day_${value}`, [...frameShapes(), ...numberShapes(day)]);
+  writeFileSync(
+    join(webDayDir, `${value}.svg`),
+    svgDocument([...frameShapes(webBackground), ...numberShapes(day)]),
+  );
 }

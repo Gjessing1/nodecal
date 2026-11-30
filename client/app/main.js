@@ -35,6 +35,7 @@ import { isNativeAndroid } from './nativeAndroid.js';
 import { offerNativeAppUpdate } from './nativeAppUpdateNotice.js';
 import { initDeepLink, retryDeepLink } from './deepLink.js';
 import { todayLabel } from './dayWindow.js';
+import { initDateFavicon } from './dateFavicon.js';
 import {
   applyProfile,
   captureActiveProfile,
@@ -1292,6 +1293,9 @@ function initBackButton() {
 
 async function init() {
   initTheme();
+  initDateFavicon(function configuredTimezone() {
+    return state.config.timezone;
+  });
   initRipples();
   initCalendarQuickAdd({
     onAddEvent: (data) => saveEvent(null, data),
