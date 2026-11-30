@@ -105,58 +105,64 @@
   display: none;
 }
 
-.calendar-quickadd-field {
+/* One field holds the type picker, the text and the submit arrow, so the bar
+   is a single 48px row on the navigation surface. */
+.quickadd-field {
   position: relative;
   display: flex;
   flex: 1;
   min-width: 0;
   align-items: center;
-  min-height: var(--spacing-touch);
+  min-height: var(--spacing-composer);
+  padding-inline-end: var(--spacing-xs);
 }
-
-/* Inset the surface while the input and picker keep their full touch height. */
-.calendar-quickadd-field::before {
+.quickadd-field::before {
   position: absolute;
-  inset: var(--spacing-2xs) 0;
-  border-radius: var(--radius-md);
+  inset: 0;
+  border-radius: var(--radius-full);
   background: var(--color-surface-high);
   pointer-events: none;
   content: '';
 }
+.quickadd-field:focus-within::before {
+  box-shadow: inset 0 0 0 var(--spacing-hairline) var(--color-chip-outline);
+}
 
-.calendar-quickadd-field button,
-.calendar-quickadd-field input {
+.quickadd-kind,
+.quickadd-field input {
   position: relative;
-  min-height: var(--spacing-touch);
+  min-height: var(--spacing-composer);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   background: transparent;
 }
-.calendar-quickadd-field input {
+.quickadd-field input {
   flex: 1;
   min-width: 0;
-  padding: 0 var(--spacing-sm) 0 var(--spacing-control);
+  padding: 0 var(--spacing-sm) 0 var(--spacing-md);
   text-overflow: ellipsis;
 }
-.calendar-quickadd-field button:not([hidden]) {
+.quickadd-field input:focus {
+  outline: none;
+}
+.quickadd-kind:not([hidden]) {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-2xs);
 }
-.calendar-quickadd-field button {
+.quickadd-kind {
   min-width: var(--spacing-touch);
-  margin-right: var(--spacing-xs);
-  padding: 0 var(--spacing-xs) 0 var(--spacing-sm);
+  padding: 0 var(--spacing-2xs) 0 var(--spacing-md);
   color: var(--color-text-muted);
 }
-.calendar-quickadd-field button:not([hidden]) + input {
+.quickadd-kind:not([hidden]) + input {
+  padding-inline-start: var(--spacing-sm);
   background-image: linear-gradient(var(--color-chip-outline), var(--color-chip-outline));
   background-repeat: no-repeat;
   background-position: left center;
   background-size: var(--spacing-hairline) var(--spacing-icon);
 }
 
-.quickadd-submit,
 .sheet-close {
   display: grid;
   place-items: center;
@@ -164,19 +170,32 @@
   height: var(--spacing-touch);
   flex-shrink: 0;
 }
+/* A small disc inside the field; ::before keeps a full touch target. */
 .quickadd-submit {
   position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-fab);
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--spacing-composer-submit);
+  height: var(--spacing-composer-submit);
+  border-radius: var(--radius-full);
   background: var(--color-primary-action);
   color: var(--color-on-primary-action);
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
-.calendar-quickadd .quickadd-submit {
-  border-radius: var(--radius-md);
+.quickadd-submit::before {
+  position: absolute;
+  inset: calc((var(--spacing-composer-submit) - var(--spacing-touch)) / 2);
+  content: '';
+}
+.quickadd-submit .material-symbol {
+  font-size: var(--text-icon);
 }
 .quickadd-submit:disabled,
 .task-quickadd:has(#task-quick-add-input:placeholder-shown) .quickadd-submit {
-  background: var(--color-surface-high);
+  background: transparent;
   color: var(--color-text-muted);
   cursor: default;
 }

@@ -16,11 +16,12 @@ const ADD_BUTTON_CLASSES =
 export function buildColumnHead(label, count, { hint = '', onAdd = null }) {
   const head = document.createElement('div');
   head.className =
-    'task-board-head sticky top-0 z-10 flex snap-start items-center gap-xs bg-bg px-xs py-xs text-sm font-semibold tracking-wider text-text-muted uppercase';
+    'task-board-head sticky top-0 z-10 flex snap-start items-center gap-xs bg-bg px-xs py-xs text-sm font-semibold text-text-muted';
   if (hint) head.title = hint;
   const name = document.createElement('span');
   name.className = 'truncate';
-  name.textContent = label;
+  // Sentence case, like the list's section headings; category names are stored lowercase.
+  name.textContent = label.charAt(0).toUpperCase() + label.slice(1);
   const tally = document.createElement('span');
   tally.className = 'font-normal';
   tally.textContent = String(count);

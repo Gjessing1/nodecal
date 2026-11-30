@@ -317,7 +317,12 @@ function renderByCategoryGroups(container, tasks, hidden, callbacks, ordered) {
   const grouped = groupTasksByCategory(tasks, hidden);
   const groups = [];
   for (const [key, items] of grouped) {
-    groups.push({ key: key || '__none__', label: key || 'Uncategorized', items });
+    groups.push({
+      key: key || '__none__',
+      label: key ? sentenceCase(key) : 'Uncategorized',
+      category: key,
+      items,
+    });
   }
   renderGroups(container, groups, callbacks, tasks.length, true, ordered);
 }
@@ -334,7 +339,12 @@ function renderGroups(container, groups, callbacks, totalCount, showDue = false,
 
     const heading = document.createElement('h3');
     heading.className = 'tasks-section-heading' + (group.overdue ? ' is-overdue' : '');
-    heading.textContent = group.label;
+    const label = document.createElement('span');
+    label.textContent = group.label;
+    const count = document.createElement('span');
+    count.className = 'tasks-section-count';
+    count.textContent = String(group.items.length);
+    heading.append(label, count);
     section.appendChild(heading);
 
     const ul = document.createElement('ul');
@@ -361,6 +371,8 @@ function renderGroups(container, groups, callbacks, totalCount, showDue = false,
                 })
             : null,
           showDue,
+          // The heading already names the category, so its badge would repeat it.
+          hideCategory: group.category || '',
         }),
       );
     }
@@ -429,6 +441,11 @@ function compareDue(a, b) {
 }
 
 // ── Utilities ──────────────────────────────────────────────
+
+/** @param {string} text */
+function sentenceCase(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 function formatDateHeader(dateStr) {
   const d = new Date(dateStr + 'T00:00:00');

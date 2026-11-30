@@ -6,12 +6,13 @@ import { buildCategoryTag, buildDueBadge, buildMetaIcon, buildPriorityBadge } fr
 /**
  * Build a task list item element.
  * @param {any} task - API shape task
- * @param {object} callbacks - { onComplete, onStar, onClick }
+ * @param {object} callbacks - { onComplete, onStar, onClick, ... }; hideCategory names a
+ *   category the surrounding group heading already shows
  * @returns {HTMLElement}
  */
 export function buildTaskItem(
   task,
-  { onComplete, onStar, onClick, onSnooze, onMove, showDue = false },
+  { onComplete, onStar, onClick, onSnooze, onMove, showDue = false, hideCategory = '' },
 ) {
   const li = document.createElement('li');
   li.className = 'task-row';
@@ -49,9 +50,11 @@ export function buildTaskItem(
   }
   const hidden = state.config.hiddenCategories || [];
   for (const cat of visibleCategories(task.categories || [], hidden)) {
-    meta.appendChild(buildCategoryTag(cat));
+    if (cat !== hideCategory) meta.appendChild(buildCategoryTag(cat));
   }
   if (meta.children.length) body.appendChild(meta);
+  // A title-only row needs no room for a second line.
+  if (!task.description && !meta.children.length) li.classList.add('is-compact');
 
   li.appendChild(body);
 

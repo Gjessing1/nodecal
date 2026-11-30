@@ -48,16 +48,16 @@ export function mountTaskQuickAdd(callbacks, boardOptions = {}) {
  */
 function buildQuickAdd(callbacks, boardOptions) {
   const bar = document.createElement('div');
-  bar.className = 'task-quickadd border-t border-border';
+  bar.className = 'task-quickadd';
 
-  const inputWrap = document.createElement('div');
-  inputWrap.className = 'relative flex-1';
+  const field = document.createElement('div');
+  field.className = 'quickadd-field';
 
   const input = document.createElement('input');
   input.type = 'text';
   input.id = 'task-quick-add-input';
-  input.className =
-    'min-h-touch w-full rounded-fab border-0 bg-surface-high px-md py-sm text-body-large';
+  input.className = 'text-body-large placeholder:text-body-medium';
+  input.autocomplete = 'off';
   input.placeholder = 'Add a task…';
   input.title =
     'Dates and #categories are picked up as you type, e.g. "buy milk tomorrow #groceries"';
@@ -178,9 +178,8 @@ function buildQuickAdd(callbacks, boardOptions) {
     }, 150);
   });
 
-  inputWrap.appendChild(input);
-  inputWrap.appendChild(autocompleteList);
-  inputWrap.appendChild(nlpFb);
+  field.appendChild(input);
+  field.appendChild(autocompleteList);
 
   const choices = document.createElement('div');
   // Due, status and source choices only show while the composer has focus, so
@@ -336,21 +335,20 @@ function buildQuickAdd(callbacks, boardOptions) {
   }
 
   const submitBtn = document.createElement('button');
-  submitBtn.className = 'quickadd-submit ripple-target';
+  submitBtn.type = 'button';
+  submitBtn.className = 'quickadd-submit';
   submitBtn.innerHTML = icon('arrow_upward');
   submitBtn.setAttribute('aria-label', 'Quick add task');
   // Keeps the keyboard up so several tasks can be added in a row.
   submitBtn.addEventListener('mousedown', keepInputFocus);
   submitBtn.addEventListener('click', submit);
 
-  const row = document.createElement('div');
-  row.className = 'flex gap-sm';
-  row.appendChild(inputWrap);
-  row.appendChild(submitBtn);
+  field.appendChild(submitBtn);
 
   choices.appendChild(details.trigger);
   bar.appendChild(choices);
   bar.appendChild(details.panel);
-  bar.appendChild(row);
+  bar.appendChild(field);
+  bar.appendChild(nlpFb);
   return bar;
 }

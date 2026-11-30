@@ -176,34 +176,31 @@
 
       <form id="cal-quickadd" class="calendar-quickadd hidden">
         <div id="cal-quickadd-target" class="mb-xs flex flex-wrap items-center gap-sm" hidden></div>
-        <div class="flex items-center gap-sm">
-          <div class="calendar-quickadd-field">
-            <button
-              type="button"
-              id="cal-quickadd-kind"
-              class="text-label-large"
-              aria-label="Quick-add type"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              data-kind="event"
-              hidden
-            >
-              <span id="cal-quickadd-kind-label">Event</span>
-              <span class="material-symbol symbol-small" aria-hidden="true">expand_more</span>
-            </button>
-            <input
-              type="text"
-              id="cal-quickadd-input"
-              class="text-body-large placeholder:text-body-medium"
-              placeholder="Add an event or task..."
-              aria-label="Add an event or task"
-              autocomplete="off"
-              spellcheck="false"
-            />
-          </div>
+        <div class="quickadd-field">
+          <button
+            type="button"
+            id="cal-quickadd-kind"
+            class="quickadd-kind text-label-large"
+            aria-label="Quick-add type"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            hidden
+          >
+            <span id="cal-quickadd-kind-label">Event</span>
+            <span class="material-symbol symbol-small" aria-hidden="true">expand_more</span>
+          </button>
+          <input
+            type="text"
+            id="cal-quickadd-input"
+            class="text-body-large placeholder:text-body-medium"
+            placeholder="Add an event or task..."
+            aria-label="Add an event or task"
+            autocomplete="off"
+            spellcheck="false"
+          />
           <button
             type="submit"
-            class="quickadd-submit ripple-target"
+            class="quickadd-submit"
             id="cal-quickadd-submit"
             aria-label="Add event"
             disabled

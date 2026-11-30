@@ -79,12 +79,12 @@ export function buildTaskToolbar({ getState, onLayout, onSort, onFilter }) {
     );
   });
 
-  const filterButton = buildToolButton('filter_list', 'Filter tasks');
+  const filterButton = buildToolButton('filter_alt', 'Filter tasks');
   filterButton.addEventListener('click', function openFilterMenu() {
     showDropdownMenu(filterButton, filterSections(getState(), onFilter), { label: 'Filter' });
   });
 
-  const sortButton = buildToolButton('sort', 'Sort tasks');
+  const sortButton = buildToolButton('swap_vert', 'Sort tasks');
   sortButton.addEventListener('click', function openSortMenu() {
     const current = getState().sortOrder;
     const items = [];
