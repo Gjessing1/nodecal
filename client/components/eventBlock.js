@@ -38,7 +38,9 @@ export function buildEventBlock(
   block.style.setProperty('--event-width', `${width}%`);
   block.style.setProperty('--event-color', color);
   block.style.top = `${top}%`;
-  block.style.height = `min(max(${duration}%, var(--time-grid-event-min)), ${100 - top}%)`;
+  const minHeight = week && duration > 0 ? '--spacing-2xs' : '--time-grid-event-min';
+  const height = `min(max(${duration}%, var(${minHeight})), ${100 - top}%)`;
+  block.style.height = week ? `calc(${height} - var(--spacing-hairline))` : height;
   block.dataset.id = ev.id;
   if (continuesBefore) block.dataset.continuation = 'true';
 
@@ -48,12 +50,23 @@ export function buildEventBlock(
   title.textContent = ev.title;
   if (week) {
     block.setAttribute('type', 'button');
-    block.setAttribute('aria-label', `${ev.title}, ${time.textContent}`);
+    block.setAttribute(
+      'aria-label',
+      [ev.title, time.textContent, ev.location].filter(Boolean).join(', '),
+    );
     block.title = ev.title;
     const labels = document.createElement('span');
     labels.className = 'week-event-labels';
     labels.setAttribute('aria-hidden', 'true');
-    labels.append(title, time);
+    labels.appendChild(title);
+    const minutes = (Date.parse(ev.end) - Date.parse(ev.start)) / 60000;
+    if (minutes >= 60) labels.appendChild(time);
+    if (minutes >= 90 && ev.location) {
+      const location = document.createElement('span');
+      location.className = 'event-block-location';
+      location.textContent = ev.location;
+      labels.appendChild(location);
+    }
     block.appendChild(labels);
   } else {
     const height = (Math.min(duration, 100 - top) / 100) * getTotalHeight();

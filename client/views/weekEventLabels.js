@@ -1,28 +1,65 @@
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
 /**
- * Pack whole words into the available lines. An oversized word is represented
- * by the ellipsis too, so a narrow overlap lane never shows half a word.
+ * @param {string} text
+ * @param {(line: string) => boolean} fits
+ */
+function fitPrefix(text, fits) {
+  let end = 0;
+  for (const { segment, index } of graphemes.segment(text)) {
+    const next = index + segment.length;
+    if (!fits(text.slice(0, next).trimEnd())) break;
+    end = next;
+  }
+  return text.slice(0, end).trimEnd();
+}
+
+/**
+ * Prefer whole words on wrapped lines, and fill the final line before truncating.
  * @param {string} title
  * @param {number} maxLines
  * @param {(line: string) => boolean} fits
  */
 export function fitWeekEventTitle(title, maxLines, fits) {
-  if (maxLines < 1) return '';
-  const lines = [''];
-  for (const word of title.trim().split(/\s+/)) {
-    const last = lines.length - 1;
-    const next = lines[last] ? `${lines[last]} ${word}` : word;
-    if (fits(next)) {
-      lines[last] = next;
-    } else if (lines.length < maxLines && fits(word)) {
-      lines.push(word);
-    } else {
-      const words = lines[last] ? lines[last].split(' ') : [];
-      while (words.length && !fits(words.join(' ') + '…')) words.pop();
-      lines[last] = fits('…') ? words.join(' ') + '…' : '';
+  let remaining = title.trim().replace(/\s+/g, ' ');
+  const lines = [];
+  while (remaining && lines.length < maxLines) {
+    if (fits(remaining)) {
+      lines.push(remaining);
       break;
     }
+    if (lines.length + 1 === maxLines) {
+      const prefix = fitPrefix(remaining, (text) => fits(`${text}…`));
+      const last = prefix ? `${prefix}…` : fitPrefix(remaining, fits);
+      if (last) lines.push(last);
+      break;
+    }
+
+    let line = '';
+    for (
+      let space = remaining.indexOf(' ');
+      space !== -1;
+      space = remaining.indexOf(' ', space + 1)
+    ) {
+      const possibleLine = remaining.slice(0, space);
+      if (!fits(possibleLine)) break;
+      line = possibleLine;
+    }
+    if (!line) line = fitPrefix(remaining, fits);
+    if (!line) break;
+    lines.push(line);
+    remaining = remaining.slice(line.length).trimStart();
   }
   return lines.join('\n');
+}
+
+/** @param {HTMLElement} element */
+function labelStyle(element) {
+  const style = getComputedStyle(element);
+  return {
+    font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+    lineHeight: parseFloat(style.lineHeight),
+  };
 }
 
 /** Refit after an orientation change, a pinch, or the resize handle appearing. */
@@ -30,47 +67,59 @@ export function observeWeekEventLabels(container) {
   const context = document.createElement('canvas').getContext('2d');
   const labels = new Map();
   const observer = new ResizeObserver(function fitLabels(entries) {
-    for (const { target, contentRect } of entries) {
-      const { title, time, fullTitle } = labels.get(target);
-      const width = contentRect.width;
-      const titleStyle = getComputedStyle(title);
-      let lineCount = 1;
-      let showTime = false;
+    for (const {
+      target,
+      contentRect: { width, height },
+    } of entries) {
+      const { title, time, location, fullTitle, fullLocation } = labels.get(target);
+      const titleStyle = labelStyle(title);
+      // Percentage heights in the grid can round down by a fraction of a pixel.
+      const available = height + 1 / 32;
+      const lineCount = target === title ? 1 : Math.floor(available / titleStyle.lineHeight);
+      context.font = titleStyle.font;
+      const fitted = fitWeekEventTitle(fullTitle, lineCount, fits);
+      const titleLines = fitted ? fitted.split('\n').length : 0;
+      const fullTitleFits =
+        titleLines && fullTitle.replace(/\s/g, '') === fitted.replace(/\s/g, '');
+      let room = fullTitleFits ? available - titleLines * titleStyle.lineHeight : 0;
+
+      title.textContent = fitted;
       if (time) {
-        const timeStyle = getComputedStyle(time);
-        const titleHeight = parseFloat(titleStyle.lineHeight);
-        const timeHeight = parseFloat(timeStyle.lineHeight);
-        measureWith(timeStyle);
-        showTime =
-          contentRect.height >= titleHeight + timeHeight &&
-          context.measureText(time.textContent).width <= width;
-        lineCount = Math.floor((contentRect.height - (showTime ? timeHeight : 0)) / titleHeight);
+        const timeStyle = labelStyle(time);
+        context.font = timeStyle.font;
+        time.hidden = room < timeStyle.lineHeight || !fits(time.textContent);
+        if (!time.hidden) room -= timeStyle.lineHeight;
       }
-      measureWith(titleStyle);
-      title.textContent = fitWeekEventTitle(
-        fullTitle,
-        lineCount,
-        (line) => context.measureText(line).width <= width,
-      );
-      if (time) {
-        title.hidden = !title.textContent;
-        time.hidden = !showTime || title.hidden;
+      if (location) {
+        const locationStyle = labelStyle(location);
+        context.font = locationStyle.font;
+        location.textContent =
+          room >= locationStyle.lineHeight ? fitWeekEventTitle(fullLocation, 1, fits) : '';
+        location.hidden = !location.textContent;
       }
       target.classList.add('is-fitted');
+
+      function fits(line) {
+        return context.measureText(line).width <= width;
+      }
     }
   });
 
-  function measureWith(style) {
-    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  }
-
   for (const box of container.querySelectorAll('.week-event-labels')) {
-    const [title, time] = /** @type {HTMLCollectionOf<HTMLElement>} */ (box.children);
-    labels.set(box, { title, time, fullTitle: title.textContent });
+    const title = box.querySelector('.event-block-title');
+    const time = box.querySelector('.event-block-time');
+    const location = box.querySelector('.event-block-location');
+    labels.set(box, {
+      title,
+      time,
+      location,
+      fullTitle: title.textContent,
+      fullLocation: location?.textContent,
+    });
     observer.observe(box);
   }
   for (const title of container.querySelectorAll('.allday-span-title')) {
-    labels.set(title, { title, time: null, fullTitle: title.textContent });
+    labels.set(title, { title, fullTitle: title.textContent });
     observer.observe(title);
   }
   return observer;

@@ -1,0 +1,132 @@
+.week-event {
+  container: week-event / inline-size;
+  border-radius: var(--radius-week-event);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  overflow: clip;
+  opacity: 1;
+  padding: 0;
+  text-align: start;
+  z-index: 2;
+}
+
+.week-grid .current-time-line {
+  z-index: 1;
+}
+
+.week-event.is-selected {
+  outline: var(--spacing-hairline) solid var(--event-color);
+  outline-offset: calc(-1 * var(--spacing-hairline));
+  z-index: 3;
+}
+
+.week-event.has-conflict {
+  box-shadow: none;
+}
+
+.week-event .event-conflict-mark {
+  inset-inline-end: var(--spacing-hairline);
+  width: var(--spacing-control);
+  height: var(--spacing-control);
+  font-size: var(--text-3xs);
+}
+
+.week-event.occurrence-modified::after {
+  border-top-color: var(--event-color);
+}
+
+.week-event.occurrence-modified .event-conflict-mark {
+  inset-inline-end: var(--spacing-sm);
+}
+
+.week-event-labels {
+  position: absolute;
+  inset: 0 var(--spacing-2xs);
+  container-type: size;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.week-event-labels.is-fitted {
+  visibility: visible;
+}
+
+.week-event.resize-preview .week-event-labels {
+  visibility: hidden;
+}
+
+.week-event.is-selected .week-event-labels {
+  bottom: calc(var(--spacing-xs) + var(--spacing-hairline));
+}
+
+@container week-event (inline-size >= 2rem) {
+  .week-event.occurrence-modified .week-event-labels {
+    inset-inline-end: var(--spacing-sm);
+  }
+
+  .week-event.has-conflict .week-event-labels {
+    inset-inline-end: var(--spacing-chip-x);
+  }
+
+  .week-event.occurrence-modified.has-conflict .week-event-labels {
+    inset-inline-end: var(--spacing-icon);
+  }
+}
+
+@container week-event (inline-size < 2rem) {
+  .week-event .week-event-labels {
+    inset-inline: var(--spacing-hairline);
+  }
+
+  .week-event.has-conflict .event-conflict-mark {
+    inset: auto 0 0;
+    width: auto;
+    height: var(--spacing-hairline);
+    font-size: 0;
+  }
+}
+
+.week-event :is(.event-block-title, .event-block-time, .event-block-location) {
+  line-height: var(--text-caption--line-height);
+  white-space: pre;
+}
+
+.week-event :is(.event-block-title, .event-block-time, .event-block-location):not([hidden]) {
+  display: block;
+}
+
+.week-event .event-block-title {
+  /* The card clips its contents without becoming the sticky scroll container. */
+  position: sticky;
+  top: 0;
+  background: var(--week-event-surface);
+  color: var(--color-text);
+  font-size: clamp(var(--text-3xs), min(100cqh - var(--spacing-2xs), 100cqw), var(--text-caption));
+  line-height: clamp(var(--text-3xs), 100cqh, var(--text-caption--line-height));
+  font-weight: var(--text-label-medium--font-weight);
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.week-event .event-block-time,
+.week-event .event-block-location {
+  color: color-mix(in srgb, var(--color-text) 78%, var(--color-bg));
+  font-size: var(--text-xs);
+}
+
+.week-event .resize-handle {
+  display: none;
+}
+
+.week-event.is-selected .resize-handle {
+  display: block;
+}
+
+.week-event .resize-handle::after {
+  position: absolute;
+  inset: auto 25% var(--spacing-hairline);
+  width: auto;
+  height: var(--spacing-2xs);
+  margin: 0;
+  background: color-mix(in srgb, var(--event-color) 60%, var(--color-text));
+}

@@ -77,6 +77,7 @@
   --text-sm: 13px;
   --text-xs: 11px;
   --text-caption: 12px;
+  --text-caption--line-height: 14px;
   --text-icon: 20px;
   --text-md: 15px;
   --text-lg: 18px;
@@ -109,6 +110,7 @@
   --text-label-medium--letter-spacing: 0.03125rem;
   --text-label-medium--font-weight: 500;
 
+  --radius-week-event: 4px;
   --radius-sm: 6px;
   --radius-chip: 8px;
   --radius-md: 12px;
