@@ -45,7 +45,7 @@ export function buildWeekDayHeaders(days, today, callbacks) {
   const row = document.createElement('div');
   row.className = 'week-day-headers flex border-b border-border bg-bg';
   const spacer = document.createElement('div');
-  spacer.className = 'w-time-col shrink-0';
+  spacer.className = 'week-time-spacer shrink-0';
   row.appendChild(spacer);
 
   const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' });

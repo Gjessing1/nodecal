@@ -28,10 +28,52 @@
   font-weight: 600;
 }
 
+.week-day-header[aria-current='date'],
+.week-day-col.is-today,
+.week-allday-cell.is-today {
+  background-image: linear-gradient(var(--color-week-today-tint), var(--color-week-today-tint));
+}
+
 .week-day-weather {
   color: var(--color-text-muted);
   font-size: var(--text-2xs);
   line-height: 1;
+}
+
+.week-grid .time-col {
+  display: grid;
+  grid-template-rows: repeat(24, minmax(0, 1fr));
+  align-items: start;
+  justify-items: end;
+  width: max-content;
+  min-width: var(--spacing-week-time-col);
+}
+
+.week-grid .hour-label {
+  position: static;
+  padding-inline: var(--spacing-2xs) var(--spacing-xs);
+  font-size: var(--text-week-hour);
+  font-variant-numeric: tabular-nums;
+}
+
+.week-day-headers .week-time-spacer {
+  width: var(--week-time-gutter, var(--spacing-week-time-col));
+}
+
+.week-allday-row {
+  grid-template-columns: var(--week-time-gutter, var(--spacing-week-time-col)) repeat(
+      var(--week-day-count),
+      minmax(0, 1fr)
+    );
+}
+
+.week-day-col,
+.week-allday-cell {
+  border-color: var(--color-week-day-divider);
+}
+
+.week-grid .hour-line {
+  background: var(--color-week-hour-line);
 }
 
 .week-grid-scroll,
@@ -48,8 +90,9 @@
 }
 
 .week-allday-row .allday-span {
-  font-size: var(--text-xs);
-  font-weight: var(--text-label-medium--font-weight);
+  font-size: var(--text-week-event);
+  font-weight: var(--text-body-medium--font-weight);
+  line-height: var(--text-week-event--line-height);
 }
 
 .allday-span-title:not(.is-fitted) {

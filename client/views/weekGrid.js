@@ -24,8 +24,9 @@ export function buildWeekGrid(days, todayDateStr, tz, callbacks) {
   grid.appendChild(timeColumn);
 
   function getDayFromX(clientX, gridRect) {
-    const x = clientX - gridRect.left - timeColumn.offsetWidth;
-    const colWidth = (gridRect.width - timeColumn.offsetWidth) / days.length;
+    const gutterWidth = timeColumn.getBoundingClientRect().width;
+    const x = clientX - gridRect.left - gutterWidth;
+    const colWidth = (gridRect.width - gutterWidth) / days.length;
     const index = Math.max(0, Math.min(days.length - 1, Math.floor(x / colWidth)));
     return days[index];
   }
@@ -42,6 +43,7 @@ export function buildWeekGrid(days, todayDateStr, tz, callbacks) {
     const dayStr = localDateStr(day);
     const isToday = dayStr === todayDateStr;
     if (isToday) {
+      col.classList.add('is-today');
       timeLine = buildCurrentTimeLine(tz);
       col.appendChild(timeLine);
     }
@@ -77,5 +79,5 @@ export function buildWeekGrid(days, todayDateStr, tz, callbacks) {
   }
 
   scroll.appendChild(grid);
-  return { scroll, grid, getDayFromX, timeLine };
+  return { scroll, grid, getDayFromX, timeLine, timeColumn };
 }

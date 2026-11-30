@@ -1,5 +1,5 @@
 .week-event {
-  container: week-event / inline-size;
+  container: week-event / size;
   border-radius: var(--radius-week-event);
   border-start-start-radius: 0;
   border-end-start-radius: 0;
@@ -41,8 +41,8 @@
 
 .week-event-labels {
   position: absolute;
-  inset: 0 var(--spacing-2xs);
-  container-type: size;
+  inset: var(--spacing-2xs) var(--spacing-pill-y);
+  container: week-event-labels / size;
   visibility: hidden;
   pointer-events: none;
 }
@@ -57,6 +57,13 @@
 
 .week-event.is-selected .week-event-labels {
   bottom: calc(var(--spacing-xs) + var(--spacing-hairline));
+}
+
+@container week-event (block-size < 2rem) {
+  .week-event-labels {
+    /* Keep room for two lines in a half-hour card and one in a short card. */
+    inset-block: clamp(0px, (100cqh - var(--text-3xs)) / 2, var(--spacing-hairline));
+  }
 }
 
 @container week-event (inline-size >= 2rem) {
@@ -86,32 +93,42 @@
   }
 }
 
-.week-event :is(.event-block-title, .event-block-time, .event-block-location) {
-  line-height: var(--text-caption--line-height);
-  white-space: pre;
-}
-
-.week-event :is(.event-block-title, .event-block-time, .event-block-location):not([hidden]) {
-  display: block;
-}
-
 .week-event .event-block-title {
   /* The card clips its contents without becoming the sticky scroll container. */
   position: sticky;
   top: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: clip;
   background: var(--week-event-surface);
   color: var(--color-text);
-  font-size: clamp(var(--text-3xs), min(100cqh - var(--spacing-2xs), 100cqw), var(--text-caption));
-  line-height: clamp(var(--text-3xs), 100cqh, var(--text-caption--line-height));
-  font-weight: var(--text-label-medium--font-weight);
-  overflow-wrap: normal;
+  font-size: clamp(var(--text-3xs), min(100cqh, 100cqw), var(--text-week-event));
+  line-height: clamp(var(--text-3xs), 100cqh, var(--text-week-event--line-height));
+  font-weight: var(--text-body-medium--font-weight);
+  white-space: normal;
+  hyphens: auto;
+  hyphenate-limit-chars: auto 3 3;
+  overflow-wrap: anywhere;
   word-break: normal;
+}
+
+@container week-event-labels (block-size < 1.75rem) {
+  .week-event .event-block-title {
+    /* A one-line title ends with an ellipsis, so there is no next line to hyphenate onto. */
+    hyphens: none;
+  }
 }
 
 .week-event .event-block-time,
 .week-event .event-block-location {
   color: color-mix(in srgb, var(--color-text) 78%, var(--color-bg));
-  font-size: var(--text-xs);
+  font-size: var(--text-week-event);
+  line-height: var(--text-week-event--line-height);
+  white-space: nowrap;
+}
+
+.week-event :is(.event-block-time, .event-block-location):not([hidden]) {
+  display: block;
 }
 
 .week-event .resize-handle {

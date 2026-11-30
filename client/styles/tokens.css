@@ -21,6 +21,9 @@
   --color-chip-outline: color-mix(in srgb, var(--color-text-muted) 55%, var(--color-bg));
   /* Grid lines that separate without boxing in — the month grid's cell edges. */
   --color-border-subtle: #eeeeee;
+  --color-week-hour-line: color-mix(in srgb, var(--color-border) 75%, transparent);
+  --color-week-day-divider: color-mix(in srgb, var(--color-week-hour-line) 75%, transparent);
+  --color-week-today-tint: color-mix(in srgb, var(--color-accent) 6%, transparent);
   --color-text: #1a1a1a;
   --color-text-muted: #757575;
   --color-accent: #2563eb;
@@ -68,6 +71,7 @@
   --spacing-month-date: 20px;
   --spacing-weeknum: 28px;
   --spacing-time-col: 44px;
+  --spacing-week-time-col: 34px;
   --spacing-interval-field: 56px;
   --spacing-after-field: 68px;
   --spacing-preview-cell: 20px;
@@ -78,6 +82,9 @@
   --text-xs: 11px;
   --text-caption: 12px;
   --text-caption--line-height: 14px;
+  --text-week-event: 0.6875rem;
+  --text-week-event--line-height: 0.875rem;
+  --text-week-hour: 0.625rem;
   --text-icon: 20px;
   --text-md: 15px;
   --text-lg: 18px;

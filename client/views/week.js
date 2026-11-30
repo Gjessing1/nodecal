@@ -14,6 +14,7 @@ let timerId = null;
 let _container = null;
 let _lastRenderedWeek = null;
 let labelObserver = null;
+let gutterObserver = null;
 let cancelGestures = null;
 
 /** Return the Monday of the week containing `date`. */
@@ -34,6 +35,7 @@ export function renderWeek(container, callbacks) {
     timerId = null;
   }
   labelObserver?.disconnect();
+  gutterObserver?.disconnect();
   cancelGestures?.();
 
   const wStart = weekStart(state.selectedDate);
@@ -82,16 +84,26 @@ export function renderWeek(container, callbacks) {
       )
     : [];
   if (allDayEvents.length > 0 || allDayTasks.length > 0) {
-    container.appendChild(buildAllDayRow(days, allDayEvents, allDayTasks, callbacks));
+    container.appendChild(buildAllDayRow(days, allDayEvents, allDayTasks, todayDateStr, callbacks));
   }
 
   // Day-column headers (date numbers open the day popup on tap)
   container.appendChild(buildWeekDayHeaders(days, todayDateStr, callbacks));
 
-  const { scroll, grid, getDayFromX, timeLine } = buildWeekGrid(days, todayDateStr, tz, callbacks);
+  const { scroll, grid, getDayFromX, timeLine, timeColumn } = buildWeekGrid(
+    days,
+    todayDateStr,
+    tz,
+    callbacks,
+  );
   container.appendChild(scroll);
   cancelGestures = initWeekGridInteractions(scroll, grid, getDayFromX, navigate, callbacks);
   labelObserver = observeWeekEventLabels(container);
+  // The scroll grid sizes the gutter to its hour labels. Keep the frozen rows aligned with it.
+  gutterObserver = new ResizeObserver(function alignWeekRows([entry]) {
+    container.style.setProperty('--week-time-gutter', `${entry.contentRect.width}px`);
+  });
+  gutterObserver.observe(timeColumn);
 
   function navigate(offset) {
     state.selectedDate = shiftLabel(wStart, offset);
@@ -121,6 +133,8 @@ export function resetWeekScroll() {
 export function destroyWeek() {
   labelObserver?.disconnect();
   labelObserver = null;
+  gutterObserver?.disconnect();
+  gutterObserver = null;
   cancelGestures?.();
   cancelGestures = null;
   if (state.activeView !== 'week') state.selectedWeekEventId = null;
@@ -130,6 +144,7 @@ export function destroyWeek() {
   }
   if (_container) {
     _container.classList.remove('internal-scroll');
+    _container.style.removeProperty('--week-time-gutter');
     _container = null;
   }
 }

@@ -49,6 +49,7 @@ export function buildEventBlock(
   title.className = 'event-block-title';
   title.textContent = ev.title;
   if (week) {
+    title.lang = navigator.language || document.documentElement.lang;
     block.setAttribute('type', 'button');
     block.setAttribute(
       'aria-label',

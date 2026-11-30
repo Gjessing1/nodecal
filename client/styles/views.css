@@ -241,7 +241,6 @@
    a lane per stacked bar, then a row per task chip. */
 .week-allday-row {
   display: grid;
-  grid-template-columns: var(--spacing-time-col) repeat(var(--week-day-count), minmax(0, 1fr));
   row-gap: 2px;
   padding: 2px 0;
   border-bottom: 1px solid var(--color-border);

@@ -15,9 +15,10 @@ import { markModifiedBlock } from './occurrenceMark.js';
  * @param {Date[]} days - the visible days, Monday first
  * @param {any[]} events - visible events overlapping the week
  * @param {any[]} tasks - open tasks due inside the week
+ * @param {string} today - current date in the configured timezone
  * @param {any} cb - the week view's callback bag
  */
-export function buildAllDayRow(days, events, tasks, cb) {
+export function buildAllDayRow(days, events, tasks, today, cb) {
   const dayStrs = [];
   for (const day of days) dayStrs.push(localDateStr(day));
   const spans = layoutSpans(events, dayStrs);
@@ -43,7 +44,6 @@ export function buildAllDayRow(days, events, tasks, cb) {
   row.style.gridTemplateRows = `repeat(${Math.max(1, laneCount + taskRows)}, auto)`;
 
   const spacer = document.createElement('div');
-  spacer.className = 'w-time-col shrink-0';
   spacer.style.gridRow = '1 / -1';
   row.appendChild(spacer);
 
@@ -53,7 +53,7 @@ export function buildAllDayRow(days, events, tasks, cb) {
   for (let i = 0; i < days.length; i++) {
     const openPopup = popupOpener(days[i], dayStrs[i], cb);
     openers.push(openPopup);
-    row.appendChild(buildDayColumn(i, openPopup));
+    row.appendChild(buildDayColumn(i, dayStrs[i] === today, openPopup));
   }
   for (const span of spans) {
     row.appendChild(buildSpanBar(span, cb.onEventClick));
@@ -77,11 +77,12 @@ function popupOpener(day, dayStr, cb) {
 
 /**
  * @param {number} colIdx - 0 = Monday
+ * @param {boolean} isToday
  * @param {() => void} openPopup
  */
-function buildDayColumn(colIdx, openPopup) {
+function buildDayColumn(colIdx, isToday, openPopup) {
   const cell = document.createElement('div');
-  cell.className = 'week-allday-cell';
+  cell.className = isToday ? 'week-allday-cell is-today' : 'week-allday-cell';
   cell.style.gridColumn = String(colIdx + 2);
   cell.style.gridRow = '1 / -1';
   cell.addEventListener('click', openPopup);

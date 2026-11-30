@@ -1,126 +1,116 @@
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 /**
- * @param {string} text
+ * @param {string} line
  * @param {(line: string) => boolean} fits
  */
-function fitPrefix(text, fits) {
+function fitPrefix(line, fits) {
   let end = 0;
-  for (const { segment, index } of graphemes.segment(text)) {
+  for (const { segment, index } of graphemes.segment(line)) {
     const next = index + segment.length;
-    if (!fits(text.slice(0, next).trimEnd())) break;
+    if (!fits(line.slice(0, next).trimEnd())) break;
     end = next;
   }
-  return text.slice(0, end).trimEnd();
+  return line.slice(0, end).trimEnd();
 }
 
-/**
- * Prefer whole words on wrapped lines, and fill the final line before truncating.
- * @param {string} title
- * @param {number} maxLines
- * @param {(line: string) => boolean} fits
- */
-export function fitWeekEventTitle(title, maxLines, fits) {
-  let remaining = title.trim().replace(/\s+/g, ' ');
-  const lines = [];
-  while (remaining && lines.length < maxLines) {
-    if (fits(remaining)) {
-      lines.push(remaining);
-      break;
-    }
-    if (lines.length + 1 === maxLines) {
-      const prefix = fitPrefix(remaining, (text) => fits(`${text}…`));
-      const last = prefix ? `${prefix}…` : fitPrefix(remaining, fits);
-      if (last) lines.push(last);
-      break;
-    }
-
-    let line = '';
-    for (
-      let space = remaining.indexOf(' ');
-      space !== -1;
-      space = remaining.indexOf(' ', space + 1)
-    ) {
-      const possibleLine = remaining.slice(0, space);
-      if (!fits(possibleLine)) break;
-      line = possibleLine;
-    }
-    if (!line) line = fitPrefix(remaining, fits);
-    if (!line) break;
-    lines.push(line);
-    remaining = remaining.slice(line.length).trimStart();
-  }
-  return lines.join('\n');
-}
-
-/** @param {HTMLElement} element */
-function labelStyle(element) {
-  const style = getComputedStyle(element);
-  return {
-    font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
-    lineHeight: parseFloat(style.lineHeight),
-  };
+/** @param {string} text @param {(line: string) => boolean} fits */
+export function truncateWeekLabel(text, fits) {
+  const line = text.trim().replace(/\s+/g, ' ');
+  if (fits(line)) return line;
+  const prefix = fitPrefix(line, (value) => fits(`${value}…`));
+  if (prefix) return `${prefix}…`;
+  return fitPrefix(line, fits);
 }
 
 /** Refit after an orientation change, a pinch, or the resize handle appearing. */
 export function observeWeekEventLabels(container) {
   const context = document.createElement('canvas').getContext('2d');
   const labels = new Map();
+  const hourLabel = container.querySelector('.week-grid .hour-label:not(:empty)');
   const observer = new ResizeObserver(function fitLabels(entries) {
-    for (const {
-      target,
-      contentRect: { width, height },
-    } of entries) {
+    const resized = entries.map(({ target }) => target);
+    // Text zoom can change the font without resizing an event card.
+    const targets = resized.includes(hourLabel) ? [...labels.keys()] : resized;
+    // Measure the unclamped title to see whether there is room for details.
+    // Batch reads before applying new clamps so all cards share a layout pass.
+    for (const target of targets) {
+      const { title, time, location } = labels.get(target);
+      if (time || location) title.style.webkitLineClamp = 'none';
+    }
+
+    const updates = [];
+    for (const target of targets) {
+      const { width, height } = target.getBoundingClientRect();
       const { title, time, location, fullTitle, fullLocation } = labels.get(target);
-      const titleStyle = labelStyle(title);
+      if (target === title) {
+        const fitted = fitSingleLine(title, fullTitle, width);
+        updates.push(function updateAllDayTitle() {
+          title.textContent = fitted;
+          title.classList.add('is-fitted');
+        });
+        continue;
+      }
+
       // Percentage heights in the grid can round down by a fraction of a pixel.
       const available = height + 1 / 32;
-      const lineCount = target === title ? 1 : Math.floor(available / titleStyle.lineHeight);
-      context.font = titleStyle.font;
-      const fitted = fitWeekEventTitle(fullTitle, lineCount, fits);
-      const titleLines = fitted ? fitted.split('\n').length : 0;
-      const fullTitleFits =
-        titleLines && fullTitle.replace(/\s/g, '') === fitted.replace(/\s/g, '');
-      let room = fullTitleFits ? available - titleLines * titleStyle.lineHeight : 0;
+      const lineHeight = getLineHeight(title);
+      const lineCount = Math.floor(available / lineHeight);
+      let room = 0;
+      if ((time || location) && title.scrollWidth <= title.clientWidth) {
+        room = available - title.getBoundingClientRect().height;
+      }
+      const timeHeight = time ? getLineHeight(time) : 0;
+      const showTime = time && room >= timeHeight && fitsSingleLine(time, time.textContent, width);
+      if (showTime) room -= timeHeight;
+      const locationText =
+        location && room >= getLineHeight(location)
+          ? fitSingleLine(location, fullLocation, width)
+          : '';
 
-      title.textContent = fitted;
-      if (time) {
-        const timeStyle = labelStyle(time);
-        context.font = timeStyle.font;
-        time.hidden = room < timeStyle.lineHeight || !fits(time.textContent);
-        if (!time.hidden) room -= timeStyle.lineHeight;
-      }
-      if (location) {
-        const locationStyle = labelStyle(location);
-        context.font = locationStyle.font;
-        location.textContent =
-          room >= locationStyle.lineHeight ? fitWeekEventTitle(fullLocation, 1, fits) : '';
-        location.hidden = !location.textContent;
-      }
-      target.classList.add('is-fitted');
-
-      function fits(line) {
-        return context.measureText(line).width <= width;
-      }
+      updates.push(function updateTimedLabels() {
+        title.style.webkitLineClamp = String(Math.max(1, lineCount));
+        if (time) time.hidden = !showTime;
+        if (location) {
+          location.textContent = locationText;
+          location.hidden = !locationText;
+        }
+        target.classList.toggle('is-fitted', lineCount > 0);
+      });
     }
+    for (const update of updates) update();
   });
 
   for (const box of container.querySelectorAll('.week-event-labels')) {
     const title = box.querySelector('.event-block-title');
     const time = box.querySelector('.event-block-time');
     const location = box.querySelector('.event-block-location');
-    labels.set(box, {
-      title,
-      time,
-      location,
-      fullTitle: title.textContent,
-      fullLocation: location?.textContent,
-    });
+    labels.set(box, { title, time, location, fullLocation: location?.textContent });
     observer.observe(box);
   }
   for (const title of container.querySelectorAll('.allday-span-title')) {
     labels.set(title, { title, fullTitle: title.textContent });
     observer.observe(title);
   }
+  if (hourLabel) observer.observe(hourLabel);
   return observer;
+
+  function setFont(label) {
+    const style = getComputedStyle(label);
+    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  }
+
+  function fitsSingleLine(label, text, width) {
+    setFont(label);
+    return context.measureText(text).width <= width;
+  }
+
+  function fitSingleLine(label, text, width) {
+    setFont(label);
+    return truncateWeekLabel(text, (line) => context.measureText(line).width <= width);
+  }
+}
+
+function getLineHeight(label) {
+  return parseFloat(getComputedStyle(label).lineHeight);
 }
