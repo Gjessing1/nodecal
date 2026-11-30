@@ -26,12 +26,15 @@ const COLORS = {
 
 // 108×108 viewport. The calendar (bindings to body bottom) stays inside the
 // adaptive-icon safe zone so circular and squircle launcher masks never clip it.
-const BODY = { x: 27, y: 33, width: 54, height: 52, radius: 12 };
-const BINDING = { width: 6.4, top: 23, bottom: 41, centers: [41, 67] };
+// Bindings rise 7 units above the body; together they are centred on the canvas.
+const BODY = { x: 30, y: 35, width: 48, height: 45, radius: 11 };
+const BINDING = { width: 5.8, top: 28, bottom: 41.5, centers: [41.5, 66.5] };
 const GLYPH_HEIGHT = 24;
-const DIGIT_GAP = 3;
+const NUMBER_SCALE = 0.85;
+// Measured in glyph units, so it shrinks along with the digits.
+const DIGIT_GAP = 2.5;
 // Sits a touch below the body's centre because the bindings visually weigh down the top.
-const NUMBER_TOP = BODY.y + BODY.height / 2 - GLYPH_HEIGHT / 2 + 1;
+const NUMBER_TOP = BODY.y + BODY.height / 2 - (GLYPH_HEIGHT * NUMBER_SCALE) / 2 + 0.7;
 
 function num(value) {
   return String(Number(value.toFixed(3)));
@@ -65,7 +68,7 @@ function bindingsPath() {
   return parts.join(' ');
 }
 
-/** @typedef {{ color: string, path: string, translateX?: number, translateY?: number }} Shape */
+/** @typedef {{ color: string, path: string, translateX?: number, translateY?: number, scale?: number }} Shape */
 
 // Launchers mask adaptive icons down to the middle 72 units; the web icon is cropped
 // to that same window so the calendar reads at the same size everywhere.
@@ -89,10 +92,16 @@ function numberShapes(day) {
   for (const glyph of digits) totalWidth += glyph.width;
 
   const shapes = [];
-  let x = 54 - totalWidth / 2;
+  let x = 54 - (totalWidth * NUMBER_SCALE) / 2;
   for (const glyph of digits) {
-    shapes.push({ color: COLORS.date, path: glyph.path, translateX: x, translateY: NUMBER_TOP });
-    x += glyph.width + DIGIT_GAP;
+    shapes.push({
+      color: COLORS.date,
+      path: glyph.path,
+      translateX: x,
+      translateY: NUMBER_TOP,
+      scale: NUMBER_SCALE,
+    });
+    x += (glyph.width + DIGIT_GAP) * NUMBER_SCALE;
   }
   return shapes;
 }
@@ -101,9 +110,9 @@ function numberShapes(day) {
 // applied and wherever a single static icon is needed (web, notifications).
 /** @returns {Shape[]} */
 function gridShapes() {
-  const size = 7;
-  const columns = [41, 54, 67];
-  const rows = [57, 70];
+  const size = 6.5;
+  const columns = [42.5, 54, 65.5];
+  const rows = [55.5, 67.5];
   const parts = [];
   for (const row of rows) {
     for (const column of columns) {
@@ -122,7 +131,7 @@ function vectorDrawable(shapes) {
       body.push(path);
     } else {
       body.push(
-        `    <group android:translateX="${num(shape.translateX)}" android:translateY="${num(shape.translateY ?? 0)}">\n${path}\n    </group>`,
+        `    <group android:translateX="${num(shape.translateX)}" android:translateY="${num(shape.translateY ?? 0)}" android:scaleX="${num(shape.scale ?? 1)}" android:scaleY="${num(shape.scale ?? 1)}">\n${path}\n    </group>`,
       );
     }
   }
@@ -147,7 +156,7 @@ function svgDocument(shapes) {
       body.push(`  ${path}`);
     } else {
       body.push(
-        `  <g transform="translate(${num(shape.translateX)} ${num(shape.translateY ?? 0)})">${path}</g>`,
+        `  <g transform="translate(${num(shape.translateX)} ${num(shape.translateY ?? 0)}) scale(${num(shape.scale ?? 1)})">${path}</g>`,
       );
     }
   }
