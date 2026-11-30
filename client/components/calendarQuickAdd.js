@@ -4,9 +4,12 @@ import { effectiveTaskSource, resolveEventCalendar } from '../app/profileTargets
 import { parseTagsFromTitle } from '../app/taskUtils.js';
 import { nlpEventEnd } from './eventTimes.js';
 import { renderQuickAddTarget } from './quickAddTarget.js';
+import { keepInputFocus, toggleKeepFocusMenu } from './keepFocusMenu.js';
 
-/** @type {HTMLSelectElement} */
+/** @type {HTMLButtonElement} */
 let kind;
+/** @type {'event'|'task'} */
+let kindValue = 'event';
 /** @type {HTMLInputElement} */
 let input;
 /** @type {HTMLButtonElement} */
@@ -14,8 +17,9 @@ let submit;
 
 export function renderCalendarQuickAdd() {
   kind.hidden = !state.config.enableTasksView;
-  if (kind.hidden) kind.value = 'event';
-  const isTask = kind.value === 'task';
+  if (kind.hidden) kindValue = 'event';
+  const isTask = kindValue === 'task';
+  document.getElementById('cal-quickadd-kind-label').textContent = isTask ? 'Task' : 'Event';
   const label = kind.hidden ? 'Add an event' : 'Add an event or task';
   input.placeholder = `${label}...`;
   input.setAttribute('aria-label', label);
@@ -37,7 +41,7 @@ async function parseText(text, isTask) {
 /** @param {{onAddEvent: (data: any) => Promise<void>, onEditEvent: (title: string) => void,
  * onAddTask: (data: Partial<import('../app/state.js').Task>) => Promise<void>}} callbacks */
 export function initCalendarQuickAdd({ onAddEvent, onEditEvent, onAddTask }) {
-  kind = /** @type {HTMLSelectElement} */ (document.getElementById('cal-quickadd-kind'));
+  kind = /** @type {HTMLButtonElement} */ (document.getElementById('cal-quickadd-kind'));
   input = /** @type {HTMLInputElement} */ (document.getElementById('cal-quickadd-input'));
   submit = /** @type {HTMLButtonElement} */ (document.getElementById('cal-quickadd-submit'));
   const feedback = document.getElementById('cal-quickadd-nlp-fb');
@@ -55,7 +59,7 @@ export function initCalendarQuickAdd({ onAddEvent, onEditEvent, onAddTask }) {
     const raw = input.value;
     const text = raw.trim();
     submit.disabled = !text;
-    if (!text || kind.value === 'task') return;
+    if (!text || kindValue === 'task') return;
     const version = previewVersion;
     pendingPreview = setTimeout(async function previewEvent() {
       try {
@@ -95,7 +99,7 @@ export function initCalendarQuickAdd({ onAddEvent, onEditEvent, onAddTask }) {
     event.preventDefault();
     if (state.isOffline || submit.disabled) return;
     const text = input.value.trim();
-    const isTask = kind.value === 'task';
+    const isTask = kindValue === 'task';
     const { title, tags } = isTask ? parseTagsFromTitle(text) : { title: text, tags: [] };
     if (!title) {
       input.value = '';
@@ -132,10 +136,26 @@ export function initCalendarQuickAdd({ onAddEvent, onEditEvent, onAddTask }) {
     }
   }
 
-  kind.addEventListener('change', function changeKind() {
+  /** @param {'event'|'task'} value */
+  function chooseKind(value) {
+    kindValue = value;
     renderCalendarQuickAdd();
     handleInput();
+  }
+  // Menu and submit taps keep focus in the input so the keyboard stays open
+  // and the bar does not drop and rise again under the finger.
+  kind.addEventListener('mousedown', keepInputFocus);
+  kind.addEventListener('click', function openKindMenu() {
+    toggleKeepFocusMenu(
+      kind,
+      [
+        { label: 'Event', checked: kindValue === 'event', onSelect: () => chooseKind('event') },
+        { label: 'Task', checked: kindValue === 'task', onSelect: () => chooseKind('task') },
+      ],
+      { label: 'Quick-add type', input },
+    );
   });
+  submit.addEventListener('mousedown', keepInputFocus);
   input.addEventListener('input', handleInput);
   input.form.addEventListener('submit', submitQuickAdd);
   renderCalendarQuickAdd();

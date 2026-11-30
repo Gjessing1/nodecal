@@ -124,7 +124,7 @@
   content: '';
 }
 
-.calendar-quickadd-field select,
+.calendar-quickadd-field button,
 .calendar-quickadd-field input {
   position: relative;
   min-height: var(--spacing-touch);
@@ -138,13 +138,18 @@
   padding: 0 var(--spacing-sm) 0 var(--spacing-control);
   text-overflow: ellipsis;
 }
-.calendar-quickadd-field select {
+.calendar-quickadd-field button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+}
+.calendar-quickadd-field button {
   min-width: var(--spacing-touch);
   margin-right: var(--spacing-xs);
   padding: 0 var(--spacing-xs) 0 var(--spacing-sm);
   color: var(--color-text-muted);
 }
-.calendar-quickadd-field select:not([hidden]) + input {
+.calendar-quickadd-field button:not([hidden]) + input {
   background-image: linear-gradient(var(--color-chip-outline), var(--color-chip-outline));
   background-repeat: no-repeat;
   background-position: left center;

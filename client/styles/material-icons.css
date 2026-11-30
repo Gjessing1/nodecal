@@ -48,7 +48,7 @@
   .quickadd-submit,
   .event-card,
   .agenda-gap,
-  .calendar-quickadd-field :is(input, select)
+  .calendar-quickadd-field :is(input, button)
 ):focus-visible {
   outline: 2px solid var(--color-primary-action);
   outline-offset: -2px;

@@ -1,10 +1,23 @@
 import { icon } from './icons.js';
+import { buildMenuChip, toggleKeepFocusMenu } from './keepFocusMenu.js';
+
+/**
+ * @typedef {object} SourceOptions
+ * @property {import('../app/state.js').TaskSource[]} sources
+ * @property {string|null} source
+ * @property {boolean} inlineSource - show the source as a chip beside the due chip
+ * @property {HTMLInputElement} input - the title input that keeps focus
+ * @property {(url: string) => void} onSourceChange
+ */
+
+const SOURCE_CHIP_CLASSES =
+  'task-quickadd-source inline-flex h-filter-chip min-w-0 flex-1 items-center justify-between gap-2xs rounded-chip border-0 bg-surface-high pr-xs pl-sm text-sm text-text-muted';
 import { PRIORITY_LEVELS, PRIORITY_VALUES } from '../app/taskUtils.js';
 
 /**
  * Less-used quick-add fields stay behind one disclosure beside the title.
  * @param {() => void} onFullEditor
- * @param {{sources: import('../app/state.js').TaskSource[], source: string|null, inlineSource: boolean, onSourceChange: (url: string) => void}} sourceOptions
+ * @param {SourceOptions} sourceOptions
  */
 export function buildTaskQuickAddDetails(onFullEditor, sourceOptions) {
   const trigger = document.createElement('button');
@@ -43,22 +56,23 @@ export function buildTaskQuickAddDetails(onFullEditor, sourceOptions) {
 
   /** @type {HTMLSelectElement|null} */
   let source = null;
-  if (sourceOptions.sources.length > 1) {
+  /** @type {ReturnType<typeof buildSourceChip>|null} */
+  let sourceChip = null;
+  if (sourceOptions.inlineSource) {
+    sourceChip = buildSourceChip(sourceOptions);
+  } else if (sourceOptions.sources.length > 1) {
     source = document.createElement('select');
     source.setAttribute('aria-label', 'New task source');
     for (const item of sourceOptions.sources) {
-      const name = item.name || item.url;
-      source.appendChild(new Option(sourceOptions.inlineSource ? `To: ${name}` : name, item.url));
+      source.appendChild(new Option(item.name || item.url, item.url));
     }
     source.value = sourceOptions.source || '';
     source.addEventListener('change', function changeSource() {
       sourceOptions.onSourceChange(source.value);
     });
-    if (!sourceOptions.inlineSource) {
-      const sourceField = labelled('Source', source);
-      sourceField.classList.add('col-span-2');
-      fields.appendChild(sourceField);
-    }
+    const sourceField = labelled('Source', source);
+    sourceField.classList.add('col-span-2');
+    fields.appendChild(sourceField);
   }
   panel.appendChild(fields);
 
@@ -86,9 +100,10 @@ export function buildTaskQuickAddDetails(onFullEditor, sourceOptions) {
   return {
     trigger,
     panel,
-    sourceControl: sourceOptions.inlineSource ? source : null,
+    sourceControl: sourceChip ? sourceChip.chip : null,
     setSource(url) {
       if (source) source.value = url || '';
+      if (sourceChip) sourceChip.setSource(url);
     },
     read() {
       return {
@@ -112,4 +127,39 @@ function labelled(name, control) {
   control.classList.add('min-w-0', 'text-sm');
   label.append(caption, control);
   return label;
+}
+
+/**
+ * "To: <source>" chip in the composer's choice row. Its menu keeps the
+ * keyboard open, unlike a native select.
+ * @param {SourceOptions} sourceOptions
+ */
+function buildSourceChip(sourceOptions) {
+  let current = sourceOptions.source;
+  const { chip, setLabel } = buildMenuChip('New task source', SOURCE_CHIP_CLASSES);
+
+  /** @param {string|null} url */
+  function setSource(url) {
+    current = url;
+    const match = sourceOptions.sources.find((item) => item.url === url);
+    setLabel(`To: ${match?.name || match?.url || ''}`);
+  }
+
+  chip.addEventListener('click', function openSourceMenu() {
+    const items = [];
+    for (const item of sourceOptions.sources) {
+      items.push({
+        label: item.name || item.url,
+        checked: item.url === current,
+        onSelect() {
+          setSource(item.url);
+          sourceOptions.onSourceChange(item.url);
+        },
+      });
+    }
+    toggleKeepFocusMenu(chip, items, { label: 'Add to', input: sourceOptions.input });
+  });
+
+  setSource(current);
+  return { chip, setSource };
 }

@@ -3,6 +3,7 @@ import {
   resolveEventCalendar,
   targetCalendars,
 } from '../app/profileTargets.js';
+import { keepInputFocus } from './keepFocusMenu.js';
 
 const TARGET_CHIP_CLASSES =
   'rounded-lg border border-border px-chip-x py-xs text-sm text-text-muted transition-colors duration-100 aria-pressed:border-primary-action/50 aria-pressed:bg-nav-indicator aria-pressed:text-primary-action';
@@ -36,9 +37,14 @@ export function renderQuickAddTarget() {
     btn.className = TARGET_CHIP_CLASSES;
     btn.setAttribute('aria-pressed', String(cal.id === current));
     btn.textContent = cal.name;
-    btn.addEventListener('click', () => {
+    // Keep focus (and the keyboard) in the input, and flip the pressed state in
+    // place: rebuilding the row would drop the tapped chip and reflow the bar.
+    btn.addEventListener('mousedown', keepInputFocus);
+    btn.addEventListener('click', function chooseTarget() {
       rememberEventCalendar(cal.id);
-      renderQuickAddTarget();
+      for (const chip of row.querySelectorAll('button')) {
+        chip.setAttribute('aria-pressed', String(chip === btn));
+      }
     });
     row.appendChild(btn);
   }

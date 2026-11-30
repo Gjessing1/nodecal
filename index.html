@@ -178,15 +178,19 @@
         <div id="cal-quickadd-target" class="mb-xs flex flex-wrap items-center gap-sm" hidden></div>
         <div class="flex items-center gap-sm">
           <div class="calendar-quickadd-field">
-            <select
+            <button
+              type="button"
               id="cal-quickadd-kind"
               class="text-label-large"
               aria-label="Quick-add type"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              data-kind="event"
               hidden
             >
-              <option value="event">Event</option>
-              <option value="task">Task</option>
-            </select>
+              <span id="cal-quickadd-kind-label">Event</span>
+              <span class="material-symbol symbol-small" aria-hidden="true">expand_more</span>
+            </button>
             <input
               type="text"
               id="cal-quickadd-input"

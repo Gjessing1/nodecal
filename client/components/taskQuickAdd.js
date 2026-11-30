@@ -4,10 +4,9 @@ import { localDateStr } from '../app/utils.js';
 import { effectiveTaskSource, rememberTaskSource } from '../app/profileTargets.js';
 import { openTaskModal } from './taskModal.js';
 import { buildTaskQuickAddDetails } from './taskQuickAddDetails.js';
+import { QUICK_CHIP_CLASSES, buildDueChip } from './taskQuickAddDue.js';
+import { buildMenuChip, keepInputFocus, toggleKeepFocusMenu } from './keepFocusMenu.js';
 import { icon } from './icons.js';
-
-const QUICK_SELECT_CLASSES =
-  'h-filter-chip shrink-0 rounded-chip border-0 bg-surface-high px-sm text-sm text-text-muted';
 
 let _quickAddEl = null;
 let _syncBoardFilters = null;
@@ -116,7 +115,7 @@ function buildQuickAdd(callbacks, boardOptions) {
   let nlpTimer = null;
   function updateNlpFeedback() {
     const raw = input.value.trim();
-    if (!raw || raw.startsWith('#') || selectedDue) {
+    if (!raw || raw.startsWith('#') || due.value()) {
       nlpFb.classList.add('hidden');
       return;
     }
@@ -188,78 +187,37 @@ function buildQuickAdd(callbacks, boardOptions) {
   // the resting bar is a single row above the navigation.
   choices.className = 'task-quickadd-extra mb-xs flex items-center gap-xs';
 
-  let selectedDue = null;
-  const today = localDateStr(new Date());
-  const tomorrow = localDateStr(new Date(Date.now() + 86400000));
-  const dueSelect = document.createElement('select');
-  dueSelect.className = QUICK_SELECT_CLASSES;
-  dueSelect.setAttribute('aria-label', 'New task due date');
-  dueSelect.append(
-    new Option('Due', ''),
-    new Option('Today', today),
-    new Option('Tomorrow', tomorrow),
-    new Option('Pick date…', 'pick'),
-  );
-
-  const datePicker = document.createElement('input');
-  datePicker.type = 'date';
-  datePicker.className = 'pointer-events-none absolute size-px opacity-0';
-  datePicker.addEventListener('change', () => {
-    if (datePicker.value) {
-      selectedDue = datePicker.value;
-      updateDueSelect();
-      nlpFb.classList.add('hidden');
-      input.focus();
-    }
-  });
-  dueSelect.addEventListener('change', function chooseDue() {
-    if (dueSelect.value === 'pick') {
-      updateDueSelect();
-      try {
-        if (datePicker.showPicker) datePicker.showPicker();
-        else datePicker.click();
-      } catch {
-        datePicker.click();
-      }
-      return;
-    }
-    selectedDue = dueSelect.value || null;
-    updateDueSelect();
+  const due = buildDueChip(input, function onDuePicked() {
     nlpFb.classList.add('hidden');
-    input.focus();
   });
-
-  function updateDueSelect() {
-    const custom = dueSelect.querySelector('option[data-custom]');
-    if (custom) custom.remove();
-    if (selectedDue && selectedDue !== today && selectedDue !== tomorrow) {
-      const date = new Date(selectedDue + 'T00:00:00');
-      const label = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      const option = new Option(label, selectedDue);
-      option.dataset.custom = '';
-      dueSelect.add(option, dueSelect.querySelector('option[value="pick"]'));
-    }
-    dueSelect.value = selectedDue || '';
-  }
-
-  choices.append(dueSelect, datePicker);
+  choices.append(due.chip);
 
   // One compact choice keeps quick-add usable on the status board without
   // adding a separate action button for every status.
   let selectedStatus = 'NEEDS-ACTION';
   if (boardOptions.statusBoardId) {
     selectedStatus = statusByBoard.get(boardOptions.statusBoardId) || selectedStatus;
-    const statusSelect = document.createElement('select');
-    statusSelect.className = QUICK_SELECT_CLASSES;
-    statusSelect.setAttribute('aria-label', 'New task status');
-    statusSelect.append(new Option('To do', 'NEEDS-ACTION'), new Option('Doing', 'IN-PROCESS'));
-    statusSelect.value = selectedStatus;
-    statusSelect.addEventListener('change', function chooseStatus() {
-      selectedStatus = statusSelect.value;
-      statusByBoard.set(boardOptions.statusBoardId, selectedStatus);
-      input.focus();
+    const statusLabels = { 'NEEDS-ACTION': 'To do', 'IN-PROCESS': 'Doing' };
+    const status = buildMenuChip('New task status', QUICK_CHIP_CLASSES);
+    status.setLabel(statusLabels[selectedStatus]);
+    /** @param {string} value */
+    function chooseStatus(value) {
+      selectedStatus = value;
+      statusByBoard.set(boardOptions.statusBoardId, value);
+      status.setLabel(statusLabels[value]);
+    }
+    status.chip.addEventListener('click', function openStatusMenu() {
+      const items = [];
+      for (const [value, label] of Object.entries(statusLabels)) {
+        items.push({
+          label,
+          checked: value === selectedStatus,
+          onSelect: () => chooseStatus(value),
+        });
+      }
+      toggleKeepFocusMenu(status.chip, items, { label: 'Status', input });
     });
-    choices.prepend(statusSelect);
+    choices.prepend(status.chip);
   }
 
   // Boards can narrow the source; keep that as the add target until the user
@@ -292,7 +250,7 @@ function buildQuickAdd(callbacks, boardOptions) {
     function openFullEditor() {
       const { title, tags } = parseTagsFromTitle(input.value.trim());
       openTaskModal(
-        { title, due: selectedDue, ...currentFields(tags) },
+        { title, due: due.value(), ...currentFields(tags) },
         { onSave: (data) => callbacks.onAdd(data), onDelete: () => {} },
       );
     },
@@ -300,6 +258,7 @@ function buildQuickAdd(callbacks, boardOptions) {
       sources,
       source: selectedSource,
       inlineSource,
+      input,
       onSourceChange(url) {
         sourceExplicit = true;
         selectedSource = url;
@@ -308,9 +267,7 @@ function buildQuickAdd(callbacks, boardOptions) {
     },
   );
   if (details.sourceControl) {
-    details.sourceControl.className =
-      'task-quickadd-source h-filter-chip min-w-0 flex-1 truncate rounded-chip border-0 bg-surface-high px-sm text-sm text-text-muted';
-    choices.insertBefore(details.sourceControl, dueSelect);
+    choices.insertBefore(details.sourceControl, due.chip);
   }
   _syncBoardFilters = function syncBoardFilters() {
     const nextSource = boardOptions.getFilters?.().source || '';
@@ -334,19 +291,16 @@ function buildQuickAdd(callbacks, boardOptions) {
     const taskFields = currentFields(tags);
 
     // If user has selected a specific due date, use it and skip NLP date parsing
-    if (selectedDue) {
-      const due = selectedDue;
-      selectedDue = null;
-      updateDueSelect();
+    const pickedDue = due.value();
+    if (pickedDue) {
+      due.clear();
       await callbacks.onAdd({
         title: rawTitle,
-        due,
+        due: pickedDue,
         ...taskFields,
       });
       return;
     }
-    selectedDue = null;
-    updateDueSelect();
 
     // Run NLP to extract date and recurrence from the title
     try {
@@ -385,6 +339,8 @@ function buildQuickAdd(callbacks, boardOptions) {
   submitBtn.className = 'quickadd-submit ripple-target';
   submitBtn.innerHTML = icon('arrow_upward');
   submitBtn.setAttribute('aria-label', 'Quick add task');
+  // Keeps the keyboard up so several tasks can be added in a row.
+  submitBtn.addEventListener('mousedown', keepInputFocus);
   submitBtn.addEventListener('click', submit);
 
   const row = document.createElement('div');

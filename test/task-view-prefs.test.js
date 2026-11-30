@@ -91,6 +91,25 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     item.click();
   }
 
+  /** Choose an item from a quick-add chip's menu, which never takes focus. */
+  function pickFromQuickMenu(chipSelector, label) {
+    /** @type {HTMLButtonElement} */ (globalThis.document.querySelector(chipSelector)).click();
+    const menu = globalThis.document.querySelector('#keep-focus-menu');
+    assert.ok(menu, `menu opened by ${chipSelector}`);
+    const item = /** @type {HTMLButtonElement[]} */ ([
+      ...menu.querySelectorAll('[role^="menuitem"]'),
+    ]).find((button) => button.querySelector('.menu-item-label')?.textContent === label);
+    assert.ok(item, `menu item ${label}`);
+    item.click();
+  }
+
+  /** @param {Date} date */
+  function localDate(date) {
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${date.getFullYear()}-${month}-${day}`;
+  }
+
   /** Labels of the checked items in a toolbar menu, which is closed again afterwards. */
   function checkedInMenu(view, buttonSelector) {
     /** @type {HTMLButtonElement} */ (view.querySelector(buttonSelector)).click();
@@ -157,18 +176,17 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     assert.deepEqual(added.categories, ['work']);
     assert.equal(added.status, 'IN-PROCESS');
 
-    const status = /** @type {HTMLSelectElement} */ (
-      globalThis.document.querySelector('[aria-label="New task status"]')
+    const quickInput = /** @type {HTMLInputElement} */ (
+      globalThis.document.querySelector('#task-quick-add-input')
     );
-    assert.equal(status.options[1].textContent, 'Doing');
-    status.value = 'IN-PROCESS';
-    status.dispatchEvent(new Event('change'));
+    quickInput.focus();
+    pickFromQuickMenu('[aria-label="New task status"]', 'Doing');
+    assert.equal(globalThis.document.activeElement, quickInput, 'status menu keeps focus');
     assert.equal(globalThis.document.querySelector('[aria-label="New task (full form)"]'), null);
-    const source = /** @type {HTMLSelectElement} */ (
+    const source = /** @type {HTMLButtonElement} */ (
       globalThis.document.querySelector('[aria-label="New task source"]')
     );
-    assert.equal(source.value, '/work/');
-    assert.equal(source.selectedOptions[0].textContent, 'To: Work');
+    assert.equal(source.textContent, 'To: Workexpand_more');
     assert.ok(source.closest('.task-quickadd-extra'));
     assert.equal(source.closest('#task-quick-add-details'), null);
     const more = /** @type {HTMLButtonElement} */ (
@@ -186,45 +204,42 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     /** @type {HTMLTextAreaElement} */ (
       globalThis.document.querySelector('[aria-label="New task notes"]')
     ).value = 'Draft by Friday';
-    const quickInput = /** @type {HTMLInputElement} */ (
-      globalThis.document.querySelector('#task-quick-add-input')
-    );
     quickInput.value = 'Build report';
-    const due = /** @type {HTMLSelectElement} */ (
+    const due = /** @type {HTMLButtonElement} */ (
       globalThis.document.querySelector('[aria-label="New task due date"]')
     );
-    due.value = [...due.options].find((option) => option.textContent === 'Today').value;
-    due.dispatchEvent(new Event('change'));
+    pickFromQuickMenu('[aria-label="New task due date"]', 'Today');
+    assert.match(due.textContent, /^Today/);
     /** @type {HTMLButtonElement} */ (
       globalThis.document.querySelector('[aria-label="Quick add task"]')
     ).click();
     assert.equal(quickAdded.status, 'IN-PROCESS');
-    assert.equal(quickAdded.due, due.options[1].value);
+    assert.equal(quickAdded.due, localDate(new Date()));
     assert.equal(quickAdded.priority, 1);
     assert.equal(quickAdded.taskReminder, 'on-due');
     assert.equal(quickAdded.description, 'Draft by Friday');
     assert.equal(quickAdded.source, '/work/');
     assert.deepEqual(quickAdded.categories, ['work']);
-    assert.equal(due.value, '');
+    assert.match(due.textContent, /^Due/);
 
-    const datePicker = /** @type {HTMLInputElement} */ (
-      globalThis.document.querySelector('.task-quickadd input[type="date"]')
-    );
-    due.value = 'pick';
-    due.dispatchEvent(new Event('change'));
-    assert.equal(due.value, '', 'canceling the picker leaves the previous due choice');
-    datePicker.value = '2030-04-12';
-    datePicker.dispatchEvent(new Event('change'));
-    assert.equal(due.value, '2030-04-12');
-    source.value = '/home/';
-    source.dispatchEvent(new Event('change'));
+    pickFromQuickMenu('[aria-label="New task due date"]', 'Pick date…');
+    let picker = globalThis.document.querySelector('#mini-cal-overlay');
+    assert.ok(picker, 'pick date opens the calendar picker');
+    picker.remove();
+    assert.match(due.textContent, /^Due/, 'canceling the picker leaves the previous due choice');
+    pickFromQuickMenu('[aria-label="New task due date"]', 'Pick date…');
+    picker = globalThis.document.querySelector('#mini-cal-overlay');
+    /** @type {HTMLButtonElement} */ (picker.querySelector('[data-day="12"]')).click();
+    const now = new Date();
+    const picked = localDate(new Date(now.getFullYear(), now.getMonth(), 12));
+    pickFromQuickMenu('[aria-label="New task source"]', 'Home');
     quickInput.value = 'Plan next report';
     /** @type {HTMLButtonElement} */ (
       globalThis.document.querySelector('[aria-label="Quick add task"]')
     ).click();
-    assert.equal(quickAdded.due, '2030-04-12');
+    assert.equal(quickAdded.due, picked);
     assert.equal(quickAdded.source, '/home/');
-    assert.equal(due.value, '');
+    assert.match(due.textContent, /^Due/);
 
     pickFromMenu(view, VIEW, 'Agenda');
     assert.equal(view.querySelector('.tasks-view.is-board'), null);
@@ -234,11 +249,9 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
 
     pickFromMenu(view, VIEW, 'Status');
     assert.deepEqual(checkedInMenu(view, SORT), ['Manual']);
-    assert.equal(
-      /** @type {HTMLSelectElement} */ (
-        globalThis.document.querySelector('[aria-label="New task status"]')
-      ).value,
-      'IN-PROCESS',
+    assert.match(
+      globalThis.document.querySelector('[aria-label="New task status"]').textContent,
+      /^Doing/,
     );
     assert.deepEqual(
       [...view.querySelectorAll('.task-card')].map(
