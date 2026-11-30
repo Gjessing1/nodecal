@@ -118,7 +118,7 @@ export const state = {
     icsFeeds: [],
     /** @type {string} id of the active profile preset */
     activeProfile: 'personal',
-    /** @type {Object<string, {name, hiddenCalendars, accentColor, defaultTaskSource, defaultEventCalendar, defaultView, showWeekends?: boolean}>} */
+    /** @type {Object<string, {name, hiddenCalendars, accentColor, defaultTaskSource, defaultEventCalendar, defaultView, showWeekends?: boolean, weekStartHour?: number, weekEndHour?: number}>} */
     profiles: {
       single: {
         name: 'Single',

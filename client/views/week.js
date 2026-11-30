@@ -1,7 +1,7 @@
 import { state } from '../app/state.js';
 import { profileShowsWeekends } from '../app/profiles.js';
 import { localDateStr } from '../app/utils.js';
-import { updateCurrentTimeLine, timeToTop } from '../components/timeGrid.js';
+import { HOUR_HEIGHT, updateCurrentTimeLine, timeToTop } from '../components/timeGrid.js';
 import { taskSourceVisible } from '../app/taskUtils.js';
 import { buildAllDayRow } from './weekAllDay.js';
 import { shiftLabel, todayStr } from '../app/dayWindow.js';
@@ -90,14 +90,10 @@ export function renderWeek(container, callbacks) {
   // Day-column headers (date numbers open the day popup on tap)
   container.appendChild(buildWeekDayHeaders(days, todayDateStr, callbacks));
 
-  const { scroll, grid, getDayFromX, timeLine, timeColumn } = buildWeekGrid(
-    days,
-    todayDateStr,
-    tz,
-    callbacks,
-  );
+  const view = buildWeekGrid(days, todayDateStr, tz, callbacks);
+  const { scroll, timeLine, timeColumn, hours } = view;
   container.appendChild(scroll);
-  cancelGestures = initWeekGridInteractions(scroll, grid, getDayFromX, navigate, callbacks);
+  cancelGestures = initWeekGridInteractions(view, navigate, callbacks);
   labelObserver = observeWeekEventLabels(container);
   // The scroll grid sizes the gutter to its hour labels. Keep the frozen rows aligned with it.
   gutterObserver = new ResizeObserver(function alignWeekRows([entry]) {
@@ -116,7 +112,8 @@ export function renderWeek(container, callbacks) {
       scroll.scrollTop = scrollTop;
       return;
     }
-    const offset = Math.max(0, (timeToTop(new Date(), tz) - 128) * state.weekZoom);
+    const fromWindowTop = timeToTop(new Date(), tz) - hours.start * HOUR_HEIGHT;
+    const offset = Math.max(0, (fromWindowTop - 128) * state.weekZoom);
     scroll.scrollTop = offset;
   });
 

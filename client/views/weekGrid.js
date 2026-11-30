@@ -1,12 +1,14 @@
 import { state, calendarById } from '../app/state.js';
 import { localDateStr } from '../app/utils.js';
 import { dayWindow } from '../app/dayWindow.js';
+import { profileWeekHours } from '../app/profiles.js';
 import {
+  HOUR_HEIGHT,
   buildTimeColumn,
   buildHourLines,
   buildCurrentTimeLine,
-  getTotalHeight,
   buildNightOverlay,
+  timeToTop,
 } from '../components/timeGrid.js';
 import { buildEventBlock } from '../components/eventBlock.js';
 import { clipEventToDay } from './eventSegment.js';
@@ -16,9 +18,13 @@ export function buildWeekGrid(days, todayDateStr, tz, callbacks) {
   const { onEventClick, onEventMove, onEventResize } = callbacks;
   const scroll = document.createElement('div');
   scroll.className = 'grid-scroll week-grid-scroll';
+  // The grid itself stays a full 24h day so every block, the now-line and the
+  // drag maths keep their midnight-based positions. The window only clips it to
+  // the profile's hours, shifting it up so the first visible hour sits on top.
+  const frame = document.createElement('div');
+  frame.className = 'week-grid-window';
   const grid = document.createElement('div');
   grid.className = 'week-grid';
-  grid.style.height = `${getTotalHeight() * state.weekZoom}px`;
 
   const timeColumn = buildTimeColumn();
   grid.appendChild(timeColumn);
@@ -31,8 +37,13 @@ export function buildWeekGrid(days, todayDateStr, tz, callbacks) {
     return days[index];
   }
 
+  const daySegmentsByDay = days.map(function segmentsForDay(day) {
+    return collectDaySegments(localDateStr(day), tz);
+  });
+  const hours = visibleHours(daySegmentsByDay, tz);
+
   let timeLine = null;
-  for (const day of days) {
+  for (const [index, day] of days.entries()) {
     const dow = day.getDay();
     const isWeekend = (dow === 0 || dow === 6) && state.config.showWeekendBg !== false;
     const col = document.createElement('div');
@@ -41,25 +52,13 @@ export function buildWeekGrid(days, todayDateStr, tz, callbacks) {
     col.appendChild(buildNightOverlay());
 
     const dayStr = localDateStr(day);
-    const isToday = dayStr === todayDateStr;
-    if (isToday) {
+    if (dayStr === todayDateStr) {
       col.classList.add('is-today');
       timeLine = buildCurrentTimeLine(tz);
       col.appendChild(timeLine);
     }
 
-    // Blocks are clipped to their own column, so an event running past midnight
-    // continues at the top of the next day instead of being redrawn there at
-    // the clock time it started at.
-    const { start: windowStart, end: windowEnd } = dayWindow(dayStr, tz);
-    const daySegments = [];
-    for (const ev of state.events) {
-      if (ev.allDay || state.hiddenCalendars.has(ev.calendarId)) continue;
-      const segment = clipEventToDay(ev, windowStart, windowEnd);
-      if (!segment) continue;
-      daySegments.push({ ev, segment });
-    }
-    for (const { ev, segment, layout } of layoutTimeGridSegments(daySegments)) {
+    for (const { ev, segment, layout } of layoutTimeGridSegments(daySegmentsByDay[index])) {
       const cal = calendarById(ev.calendarId);
       const canResize = !!(onEventMove && onEventResize && !cal?.readOnly && !state.isOffline);
       const block = buildEventBlock(ev, {
@@ -78,6 +77,57 @@ export function buildWeekGrid(days, todayDateStr, tz, callbacks) {
     grid.appendChild(col);
   }
 
-  scroll.appendChild(grid);
-  return { scroll, grid, getDayFromX, timeLine, timeColumn };
+  /** Size the window and the 24h grid behind it for a zoom level. */
+  function applyZoom(zoom) {
+    const hourHeight = HOUR_HEIGHT * zoom;
+    grid.style.height = `${24 * hourHeight}px`;
+    grid.style.marginTop = `${-hours.start * hourHeight}px`;
+    frame.style.height = `calc(${(hours.end - hours.start) * hourHeight}px + 2 * var(--spacing-sm))`;
+  }
+  applyZoom(state.weekZoom);
+
+  frame.appendChild(grid);
+  scroll.appendChild(frame);
+  return { scroll, grid, frame, hours, applyZoom, getDayFromX, timeLine, timeColumn };
+}
+
+/**
+ * Timed events for one column, clipped to the day so an event running past
+ * midnight continues at the top of the next column instead of being redrawn
+ * there at the clock time it started at.
+ */
+function collectDaySegments(dayStr, tz) {
+  const { start: windowStart, end: windowEnd } = dayWindow(dayStr, tz);
+  const daySegments = [];
+  for (const ev of state.events) {
+    if (ev.allDay || state.hiddenCalendars.has(ev.calendarId)) continue;
+    const segment = clipEventToDay(ev, windowStart, windowEnd);
+    if (!segment) continue;
+    daySegments.push({ ev, segment, windowEnd });
+  }
+  return daySegments;
+}
+
+/**
+ * The profile's hours, widened to whole hours around any event this week that
+ * falls outside them — a limited window must never hide an appointment.
+ */
+function visibleHours(daySegmentsByDay, tz) {
+  let { start, end } = profileWeekHours();
+  for (const daySegments of daySegmentsByDay) {
+    for (const { segment, windowEnd } of daySegments) {
+      const startMinutes = segment.continuesBefore ? 0 : minutesIntoDay(segment.start, tz);
+      let endMinutes = 1440;
+      if (!segment.continuesAfter && segment.end.getTime() < windowEnd.getTime()) {
+        endMinutes = Math.max(startMinutes, minutesIntoDay(segment.end, tz));
+      }
+      start = Math.min(start, Math.floor(startMinutes / 60));
+      end = Math.max(end, Math.ceil(endMinutes / 60));
+    }
+  }
+  return { start, end };
+}
+
+function minutesIntoDay(date, tz) {
+  return (timeToTop(date, tz) / HOUR_HEIGHT) * 60;
 }

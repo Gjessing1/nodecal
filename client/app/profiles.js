@@ -97,6 +97,27 @@ export function profileShowsWeekends(id = activeProfileId(), config = state.conf
   return typeof preference === 'boolean' ? preference : id !== 'work';
 }
 
+/**
+ * The wall-clock hours the week grid shows for a profile. Work defaults to an
+ * office day; every other profile keeps the early morning through midnight.
+ * Stored values win when they make a non-empty range.
+ * @returns {{ start: number, end: number }}
+ */
+export function profileWeekHours(id = activeProfileId(), config = state.config) {
+  const profile = getProfiles(config)[id];
+  const fallback = id === 'work' ? { start: 7, end: 21 } : { start: 6, end: 24 };
+  const start = profile?.weekStartHour;
+  const end = profile?.weekEndHour;
+  const validStart = Number.isInteger(start) && start >= 0 && start <= 23;
+  const validEnd = Number.isInteger(end) && end >= 1 && end <= 24;
+  const resolved = {
+    start: validStart ? start : fallback.start,
+    end: validEnd ? end : fallback.end,
+  };
+  if (resolved.end <= resolved.start) return fallback;
+  return resolved;
+}
+
 // Apply a profile's stored view onto live state: which calendars are hidden,
 // the accent colour, and any per-profile defaults. Missing calendar ids in
 // hiddenCalendars are harmless — they simply match nothing.

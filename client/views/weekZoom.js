@@ -1,11 +1,16 @@
 import { state } from '../app/state.js';
-import { getTotalHeight } from '../components/timeGrid.js';
 
 const MIN_ZOOM = 0.625;
 const MAX_ZOOM = 2;
 
-/** Pinch the time grid while keeping the time under the fingers in place. */
-export function initWeekZoom(scroll, grid, cancelGestures) {
+/**
+ * Pinch the time grid while keeping the time under the fingers in place.
+ * @param {HTMLElement} scroll
+ * @param {HTMLElement} frame - the clipped window around the grid; its height is what scrolls
+ * @param {(zoom: number) => void} applyZoom
+ * @param {() => void} cancelGestures
+ */
+export function initWeekZoom(scroll, frame, applyZoom, cancelGestures) {
   let pinch = null;
 
   function geometry(touches) {
@@ -27,7 +32,7 @@ export function initWeekZoom(scroll, grid, cancelGestures) {
       pinch = {
         distance: Math.max(1, distance),
         zoom: state.weekZoom,
-        anchor: (scroll.scrollTop + y) / (getTotalHeight() * state.weekZoom),
+        anchor: (scroll.scrollTop + y) / frame.offsetHeight,
       };
     },
     { passive: false },
@@ -44,9 +49,8 @@ export function initWeekZoom(scroll, grid, cancelGestures) {
         MIN_ZOOM,
         Math.min(MAX_ZOOM, (pinch.zoom * distance) / pinch.distance),
       );
-      const height = getTotalHeight() * state.weekZoom;
-      grid.style.height = `${height}px`;
-      scroll.scrollTop = pinch.anchor * height - y;
+      applyZoom(state.weekZoom);
+      scroll.scrollTop = pinch.anchor * frame.offsetHeight - y;
     },
     { passive: false },
   );

@@ -6,7 +6,8 @@ import { HOUR_HEIGHT } from '../components/timeGrid.js';
 import { initTimeGridDnd } from '../components/timeGridDnd.js';
 import { initWeekZoom } from './weekZoom.js';
 
-export function initWeekGridInteractions(scroll, grid, getDayFromX, navigate, callbacks) {
+export function initWeekGridInteractions(view, navigate, callbacks) {
+  const { scroll, grid, frame, applyZoom, getDayFromX } = view;
   const { onEventMove, onEventResize, onLongPress } = callbacks;
   const previousSelection = grid.querySelector(
     `.week-event[data-id="${CSS.escape(state.selectedWeekEventId ?? '')}"]`,
@@ -62,7 +63,7 @@ export function initWeekGridInteractions(scroll, grid, getDayFromX, navigate, ca
     });
   }
 
-  initWeekZoom(scroll, grid, cancelGestures);
+  initWeekZoom(scroll, frame, applyZoom, cancelGestures);
   return cancelGestures;
 
   function selectEvent(block) {

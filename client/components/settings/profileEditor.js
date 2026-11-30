@@ -1,6 +1,7 @@
 import { icon } from '../icons.js';
 import { state } from '../../app/state.js';
 import { field, groupLabel, help, select, toggle } from './fields.js';
+import { buildWeekHoursField } from './weekHours.js';
 import { ALL_VIEWS } from './sections.js';
 import { eventCalendars } from '../../app/profileTargets.js';
 import { profileShowsWeekends } from '../../app/profiles.js';
@@ -50,6 +51,7 @@ export function buildProfileEditor(id, profile, draft) {
   );
   weekends.classList.add('min-h-touch');
   body.appendChild(weekends);
+  body.appendChild(buildWeekHoursField(id, profile, draft));
 
   wrap.append(header, body);
   return wrap;
