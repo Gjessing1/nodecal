@@ -35,12 +35,13 @@
   background: var(--color-bg);
   box-shadow: var(--shadow-popup);
 }
-/* Checkbox */
+/* Checkbox — drawn small, but ::before keeps a full touch target around it. */
 .task-check {
-  width: 24px;
-  height: 24px;
+  position: relative;
+  width: var(--spacing-task-check);
+  height: var(--spacing-task-check);
   border-radius: 50%;
-  border: 2px solid var(--color-border);
+  border: 2px solid var(--color-chip-outline);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -48,6 +49,11 @@
   transition:
     border-color 0.15s,
     background 0.15s;
+}
+.task-check::before {
+  position: absolute;
+  inset: calc((var(--spacing-task-check) - var(--spacing-touch)) / 2);
+  content: '';
 }
 
 .task-check:active,
@@ -63,7 +69,7 @@
 .task-check.checked::after {
   content: '✓';
   color: #fff;
-  font-size: 13px;
+  font-size: var(--text-caption);
 }
 
 /* ── Category chips on task items ────────────────────────── */
@@ -214,92 +220,4 @@
   margin-bottom: 0 !important;
   padding-bottom: 2px;
   white-space: nowrap;
-}
-
-.tasks-inline-search {
-  display: none;
-}
-
-/* ── Compact board controls on portrait phones ───────────── */
-@media (max-width: 640px) and (orientation: portrait) {
-  .tasks-view.is-board .tasks-controls {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto;
-    row-gap: var(--spacing-xs);
-  }
-  .tasks-view.is-board .tasks-controls.search-open {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
-  }
-  .tasks-view.is-board .tasks-left-filters,
-  .tasks-view.is-board .tasks-right-controls {
-    display: contents;
-  }
-  .tasks-view.is-board .tasks-layout-control {
-    grid-column: 1;
-    grid-row: 1;
-    width: 100%;
-    min-width: 0;
-  }
-  .tasks-view.is-board .tasks-inline-search {
-    display: block;
-    grid-column: 2;
-    grid-row: 1;
-    width: 100%;
-    min-width: 0;
-  }
-  .tasks-view.is-board .tasks-inline-search:focus {
-    border-color: var(--color-accent);
-    outline-color: var(--color-accent);
-  }
-  .tasks-view.is-board .tasks-filters-toggle {
-    display: inline-flex;
-    grid-column: 3;
-    grid-row: 1;
-  }
-  .tasks-view.is-board .tasks-search-row {
-    display: none;
-  }
-  .tasks-view.is-board .tasks-starred-only,
-  .tasks-view.is-board .tasks-sort-control,
-  .tasks-view.is-board:not(.filters-open) .tasks-filter-row {
-    display: none;
-  }
-  .tasks-view.is-board.filters-open .tasks-starred-only {
-    display: flex;
-    grid-column: 1;
-    grid-row: 2;
-  }
-  .tasks-view.is-board.filters-open .tasks-sort-control {
-    display: block;
-    grid-column: 2 / 4;
-    grid-row: 2;
-    width: 100%;
-    min-width: 0;
-  }
-}
-
-/* ── Landscape phones ────────────────────────────────────── */
-/* About 270px separate the header from the bottom nav, and the toolbar rows
-   plus the quick-add bar used to take all of it. The search and filter rows
-   fold behind an Options button, and the quick-add bar shows only its input
-   until it has focus. Same query as the landscape rules in main.css. */
-.tasks-filters-toggle {
-  display: none;
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  :root {
-    --tasks-quickadd-h: 61px;
-  }
-  .tasks-quickadd-visible #view-container {
-    padding-bottom: var(--tasks-quickadd-h);
-  }
-  .tasks-filters-toggle {
-    display: inline-flex;
-  }
-  .tasks-view:not(.filters-open) .tasks-filter-row {
-    display: none;
-  }
-  .task-quickadd:not(:focus-within) .task-quickadd-extra {
-    display: none;
-  }
 }

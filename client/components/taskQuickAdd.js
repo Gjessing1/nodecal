@@ -7,7 +7,7 @@ import { buildTaskQuickAddDetails } from './taskQuickAddDetails.js';
 import { icon } from './icons.js';
 
 const QUICK_SELECT_CLASSES =
-  'shrink-0 rounded-lg border border-border bg-bg px-sm py-xs text-sm text-text-muted';
+  'h-filter-chip shrink-0 rounded-chip border-0 bg-surface-high px-sm text-sm text-text-muted';
 
 let _quickAddEl = null;
 let _syncBoardFilters = null;
@@ -59,7 +59,9 @@ function buildQuickAdd(callbacks, boardOptions) {
   input.id = 'task-quick-add-input';
   input.className =
     'min-h-touch w-full rounded-fab border-0 bg-surface-high px-md py-sm text-body-large';
-  input.placeholder = 'Add a task… e.g. "buy milk tomorrow #groceries"';
+  input.placeholder = 'Add a task…';
+  input.title =
+    'Dates and #categories are picked up as you type, e.g. "buy milk tomorrow #groceries"';
 
   const autocompleteList = document.createElement('ul');
   autocompleteList.className = 'tasks-autocomplete';
@@ -182,7 +184,9 @@ function buildQuickAdd(callbacks, boardOptions) {
   inputWrap.appendChild(nlpFb);
 
   const choices = document.createElement('div');
-  choices.className = 'task-quickadd-extra mt-xs flex items-center gap-xs';
+  // Due, status and source choices only show while the composer has focus, so
+  // the resting bar is a single row above the navigation.
+  choices.className = 'task-quickadd-extra mb-xs flex items-center gap-xs';
 
   let selectedDue = null;
   const today = localDateStr(new Date());
@@ -305,7 +309,7 @@ function buildQuickAdd(callbacks, boardOptions) {
   );
   if (details.sourceControl) {
     details.sourceControl.className =
-      'task-quickadd-source min-w-0 flex-1 truncate rounded-lg border border-border bg-bg px-sm py-xs text-sm text-text-muted';
+      'task-quickadd-source h-filter-chip min-w-0 flex-1 truncate rounded-chip border-0 bg-surface-high px-sm text-sm text-text-muted';
     choices.insertBefore(details.sourceControl, dueSelect);
   }
   _syncBoardFilters = function syncBoardFilters() {
@@ -384,7 +388,7 @@ function buildQuickAdd(callbacks, boardOptions) {
   submitBtn.addEventListener('click', submit);
 
   const row = document.createElement('div');
-  row.className = 'mt-xs flex gap-sm';
+  row.className = 'flex gap-sm';
   row.appendChild(inputWrap);
   row.appendChild(submitBtn);
 

@@ -27,22 +27,20 @@
     align-items: center;
     gap: var(--spacing-xs);
     min-height: var(--spacing-touch);
-    padding: 0 var(--spacing-sm);
-    border: var(--spacing-hairline) solid var(--color-border);
-    border-radius: var(--radius-lg);
+    padding: 0 var(--spacing-chip-x);
+    border-radius: var(--radius-chip);
+    background: var(--color-surface-container);
     color: var(--color-text-muted);
     font-size: var(--text-sm);
     white-space: nowrap;
   }
   .task-board-jump-button[aria-current='true'] {
-    border-color: var(--color-accent);
     background: var(--color-accent-light);
-    color: var(--color-accent);
+    color: var(--color-primary-action);
   }
   .task-board-jump-button.is-drop-target {
-    border-color: var(--color-accent);
     background: var(--color-accent-light);
-    color: var(--color-accent);
+    color: var(--color-primary-action);
   }
   .task-board-jump-button.is-drop-blocked {
     color: var(--color-text-muted);
@@ -55,22 +53,28 @@
     overflow: hidden;
     padding: 0 var(--spacing-sm);
   }
+  /* Status tabs: the selected one is marked by an underline and its label
+     colour only, so the tabs read as navigation rather than as chips. */
   .task-board-jump-status .task-board-jump-button {
     min-width: 0;
     justify-content: center;
     padding: 0 var(--spacing-xs);
-    border: 0;
     border-bottom: var(--spacing-2xs) solid transparent;
     border-radius: 0;
+    background: transparent;
+    transition:
+      color 0.15s,
+      border-color 0.15s;
   }
   .task-board-jump-status .task-board-jump-button[aria-current='true'] {
-    border-bottom-color: var(--color-accent);
-    background: var(--color-accent-light);
+    border-bottom-color: var(--color-primary-action);
+    background: transparent;
+    color: var(--color-primary-action);
     font-weight: 600;
   }
   .task-board-jump-status .task-board-jump-button.is-drop-target {
-    border-bottom-color: var(--color-accent);
-    background: var(--color-accent-light);
+    border-bottom-color: var(--color-primary-action);
+    background: var(--color-accent-tint);
   }
   .task-board-jump-status .task-board-jump-button span:first-child {
     overflow: hidden;
@@ -78,6 +82,7 @@
   }
   .task-board-jump-count {
     font-weight: normal;
+    opacity: 0.8;
   }
   /* Keep each header's horizontal position for the jump bar, while letting
      the cards begin directly below the status navigation. */
@@ -127,8 +132,7 @@
   margin-bottom: var(--spacing-sm);
   padding: var(--spacing-xs);
   border: 2px dashed transparent;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  border-radius: var(--radius-md);
   transition:
     background 0.1s,
     border-color 0.1s;
@@ -142,13 +146,62 @@
   cursor: not-allowed;
 }
 
-/* A long press lifts a card; without these it selects the title or opens the
-   iOS callout instead. */
+/* Tonal cards: a filled surface instead of an outline. A long press lifts a
+   card; without the user-select rules it selects the title or opens the iOS
+   callout instead. */
 .task-card {
   position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-field-y) var(--spacing-2xs) var(--spacing-field-y) var(--spacing-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
+}
+.task-card:hover {
+  background: var(--color-surface-high);
+}
+.task-card:focus-visible {
+  outline: var(--spacing-2xs) solid var(--color-accent);
+  outline-offset: calc(-1 * var(--spacing-2xs));
+}
+.task-card > .task-check {
+  margin-top: calc((var(--text-body-medium--line-height) - var(--spacing-task-check)) / 2);
+}
+.task-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-body-medium);
+  line-height: var(--text-body-medium--line-height);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+/* Small glyphs with a taller invisible target; the negative margin keeps the
+   target from adding to the card's height. */
+.task-card-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--spacing-filter-chip);
+  height: var(--spacing-filter-chip);
+  margin-block: calc(-1 * var(--spacing-field-y));
+  border-radius: var(--radius-full);
+  transition: color 0.1s;
+}
+.task-card-icon::before {
+  position: absolute;
+  inset: calc((var(--spacing-filter-chip) - var(--spacing-touch)) / 2) 0;
+  content: '';
+}
+.task-card-icon .material-symbol {
+  font-size: var(--text-lg);
 }
 
 .task-card.is-dragging {

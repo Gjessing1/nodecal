@@ -12,7 +12,11 @@ export function buildBoardJumpBar(board, columns, statusColumns = false) {
   bar.setAttribute('aria-label', 'Board columns');
 
   const buttons = [];
-  for (const column of columns) {
+  // A tapped tab is marked at once; while the smooth scroll passes the columns
+  // in between, update() leaves the mark alone until the board arrives.
+  let pending = -1;
+  let pendingTimer = 0;
+  for (const [index, column] of columns.entries()) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'task-board-jump-button';
@@ -25,6 +29,13 @@ export function buildBoardJumpBar(board, columns, statusColumns = false) {
     count.textContent = String(column.count);
     button.append(label, count);
     button.addEventListener('click', function jumpToColumn() {
+      pending = index;
+      clearTimeout(pendingTimer);
+      pendingTimer = window.setTimeout(function releasePending() {
+        pending = -1;
+        update();
+      }, 1000);
+      mark(index);
       board.scrollTo({
         left: column.head.offsetLeft - columns[0].head.offsetLeft,
         behavior: 'smooth',
@@ -50,6 +61,16 @@ export function buildBoardJumpBar(board, columns, statusColumns = false) {
         distance = gap;
       }
     }
+    if (pending !== -1) {
+      if (closest !== pending) return;
+      pending = -1;
+      clearTimeout(pendingTimer);
+    }
+    mark(closest);
+  }
+
+  /** @param {number} closest */
+  function mark(closest) {
     if (closest === selected) return;
     selected = closest;
     for (let i = 0; i < buttons.length; i += 1) {

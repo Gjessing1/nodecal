@@ -79,6 +79,33 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     delete globalThis.cancelAnimationFrame;
   });
 
+  /** Open a toolbar menu and pick the item with this exact label. */
+  function pickFromMenu(view, buttonSelector, label) {
+    /** @type {HTMLButtonElement} */ (view.querySelector(buttonSelector)).click();
+    const menu = globalThis.document.querySelector('#dropdown-menu');
+    assert.ok(menu, `menu opened by ${buttonSelector}`);
+    const item = /** @type {HTMLButtonElement[]} */ ([
+      ...menu.querySelectorAll('[role^="menuitem"]'),
+    ]).find((button) => button.querySelector('.menu-item-label')?.textContent === label);
+    assert.ok(item, `menu item ${label}`);
+    item.click();
+  }
+
+  /** Labels of the checked items in a toolbar menu, which is closed again afterwards. */
+  function checkedInMenu(view, buttonSelector) {
+    /** @type {HTMLButtonElement} */ (view.querySelector(buttonSelector)).click();
+    const menu = globalThis.document.querySelector('#dropdown-menu');
+    const checked = [...menu.querySelectorAll('[aria-checked="true"] .menu-item-label')].map(
+      (label) => label.textContent,
+    );
+    menu.remove();
+    return checked;
+  }
+
+  const VIEW = '.tasks-view-select';
+  const FILTER = '.tasks-tool-button[aria-label^="Filter tasks"]';
+  const SORT = '.tasks-tool-button[aria-label^="Sort tasks"]';
+
   test('a Status board remembers Work filters and sort without filtering the list', () => {
     const view = /** @type {HTMLElement} */ (globalThis.document.querySelector('#view'));
     /** @type {any} */
@@ -89,49 +116,33 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
       onBoardAdd: (draft) => (added = draft),
       onAdd: (draft) => (quickAdded = draft),
     });
-    const layout = /** @type {HTMLSelectElement} */ (
-      view.querySelector('select[aria-label="Layout"]')
-    );
-    const sort = /** @type {HTMLSelectElement} */ (view.querySelectorAll('.tasks-view select')[1]);
+    // No permanent search field: the app bar search covers tasks.
+    assert.equal(view.querySelector('input[type="search"]'), null);
+    assert.equal(view.querySelector(VIEW).getAttribute('aria-label'), 'View: Agenda');
 
-    layout.value = 'board:status';
-    layout.dispatchEvent(new Event('change'));
+    pickFromMenu(view, VIEW, 'Status');
     assert.ok(view.querySelector('.tasks-view.is-board'));
     assert.ok(view.querySelector('.task-board-jump-status'));
     assert.ok(view.querySelector('.task-board-status'));
-    const options = /** @type {HTMLButtonElement} */ (view.querySelector('.tasks-filters-toggle'));
-    assert.equal(options.textContent, 'Options');
-    const inlineSearch = /** @type {HTMLInputElement} */ (
-      view.querySelector('.tasks-inline-search')
-    );
-    const searchRowInput = /** @type {HTMLInputElement} */ (
-      view.querySelector('.tasks-search-row input')
-    );
-    inlineSearch.focus();
-    assert.ok(view.querySelector('.tasks-controls.search-open'));
-    inlineSearch.value = 'Home';
-    inlineSearch.dispatchEvent(new Event('input'));
-    assert.equal(searchRowInput.value, 'Home');
-    assert.equal(view.querySelectorAll('.task-card').length, 1);
-    inlineSearch.value = '';
-    inlineSearch.dispatchEvent(new Event('input'));
-    inlineSearch.blur();
-    assert.equal(view.querySelector('.tasks-controls.search-open'), null);
-    assert.equal(view.querySelectorAll('.task-card').length, 2);
-    const sourceButtons = /** @type {HTMLButtonElement[]} */ ([
-      ...view.querySelectorAll('.tasks-filter-row button'),
-    ]);
-    sourceButtons.find((button) => button.textContent === 'Work')?.click();
+    assert.match(view.querySelector(VIEW).getAttribute('aria-label'), /Status/);
+    const filter = /** @type {HTMLButtonElement} */ (view.querySelector(FILTER));
+    assert.equal(filter.classList.contains('is-active'), false);
+    // A board has its own Done column, so the filter menu leaves Done out.
+    filter.click();
+    const filterMenu = globalThis.document.querySelector('#dropdown-menu');
+    assert.ok(filterMenu.textContent.includes('Starred only'));
+    assert.equal(filterMenu.textContent.includes('Done'), false);
+    filterMenu.remove();
+
+    pickFromMenu(view, FILTER, 'Work');
     const categoryButtons = /** @type {HTMLButtonElement[]} */ ([
-      ...view.querySelectorAll('.tasks-filter-row button'),
+      ...view.querySelectorAll('.tasks-chip-row button'),
     ]);
+    assert.equal(view.querySelector('.tasks-chip-row').textContent.includes('Filter:'), false);
     categoryButtons.find((button) => button.textContent === 'work')?.click();
-    sort.value = 'manual';
-    sort.dispatchEvent(new Event('change'));
-    assert.equal(options.textContent, 'Options · 3');
-    options.click();
-    assert.equal(options.getAttribute('aria-expanded'), 'true');
-    assert.ok(view.querySelector('.tasks-view.filters-open'));
+    pickFromMenu(view, SORT, 'Manual');
+    assert.ok(view.querySelector(FILTER).classList.contains('is-active'));
+    assert.ok(view.querySelector(SORT).classList.contains('is-active'));
 
     assert.deepEqual(
       [...view.querySelectorAll('.task-card')].map(
@@ -215,16 +226,14 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     assert.equal(quickAdded.source, '/home/');
     assert.equal(due.value, '');
 
-    layout.value = 'date';
-    layout.dispatchEvent(new Event('change'));
+    pickFromMenu(view, VIEW, 'Agenda');
     assert.equal(view.querySelector('.tasks-view.is-board'), null);
-    assert.equal(sort.value, 'due');
+    assert.deepEqual(checkedInMenu(view, SORT), ['Due date']);
     assert.equal(view.querySelectorAll('.tasks-list li').length, 2);
     assert.equal(globalThis.document.querySelector('[aria-label="New task status"]'), null);
 
-    layout.value = 'board:status';
-    layout.dispatchEvent(new Event('change'));
-    assert.equal(sort.value, 'manual');
+    pickFromMenu(view, VIEW, 'Status');
+    assert.deepEqual(checkedInMenu(view, SORT), ['Manual']);
     assert.equal(
       /** @type {HTMLSelectElement} */ (
         globalThis.document.querySelector('[aria-label="New task status"]')
@@ -237,9 +246,10 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
       ),
       ['work'],
     );
+    assert.deepEqual(checkedInMenu(view, FILTER), ['Work']);
     assert.equal(
-      view.querySelector('.tasks-filter-row button[aria-pressed="true"]')?.textContent,
-      'Work',
+      view.querySelector('.tasks-chip-row button[aria-pressed="true"]')?.textContent,
+      'work',
     );
   });
 
@@ -264,14 +274,8 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
         moved = { task, changes, shifts };
       },
     });
-    const layout = /** @type {HTMLSelectElement} */ (
-      view.querySelector('select[aria-label="Layout"]')
-    );
-    layout.value = 'date';
-    layout.dispatchEvent(new Event('change'));
-    const sort = /** @type {HTMLSelectElement} */ (view.querySelector('.tasks-sort-control'));
-    sort.value = 'manual';
-    sort.dispatchEvent(new Event('change'));
+    pickFromMenu(view, VIEW, 'Agenda');
+    pickFromMenu(view, SORT, 'Manual');
 
     assert.deepEqual(
       [...view.querySelectorAll('.task-list-group')].map((section) =>

@@ -94,9 +94,15 @@
   background: var(--color-surface-container);
 }
 
-.calendar-quickadd {
+.calendar-quickadd,
+.task-quickadd {
   padding: var(--spacing-xs) calc(var(--spacing-sm) + var(--app-safe-area-right)) var(--spacing-xs)
     var(--spacing-sm);
+}
+
+/* The task composer rests as one row; its choices appear once it has focus. */
+.task-quickadd:not(:focus-within) .task-quickadd-extra {
+  display: none;
 }
 
 .calendar-quickadd-field {

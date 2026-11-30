@@ -73,22 +73,37 @@ export function renderTaskBoard(
   el.style.setProperty('--board-columns', String(layout.columns.length));
 
   /**
+   * The card's overflow: star or unstar, then every place it can move to.
    * @param {Task} task
-   * @param {BoardPlace} from
+   * @param {import('../app/boardActions.js').MoveGroup[]} groups
    */
-  function openMoveMenu(task, from) {
-    const groups = moveGroups(board, layout, task, ctx, ordered, from);
-    showBoardMoveMenu(task, groups, async function moveTo(target) {
-      refocusTaskId = task.id;
-      try {
-        await callbacks.onBoardMove(task, target.changes, target.shifts || []);
-      } finally {
-        // The last re-render restores focus on its next frame; clear after that.
-        requestAnimationFrame(function stopRefocusing() {
-          refocusTaskId = '';
-        });
-      }
-    });
+  function openCardMenu(task, groups) {
+    const actions = [];
+    if (callbacks.onStar) {
+      actions.push({
+        label: task.important ? 'Remove star' : 'Star',
+        symbol: 'star',
+        onPick() {
+          callbacks.onStar(task);
+        },
+      });
+    }
+    showBoardMoveMenu(
+      task,
+      groups,
+      async function moveTo(target) {
+        refocusTaskId = task.id;
+        try {
+          await callbacks.onBoardMove(task, target.changes, target.shifts || []);
+        } finally {
+          // The last re-render restores focus on its next frame; clear after that.
+          requestAnimationFrame(function stopRefocusing() {
+            refocusTaskId = '';
+          });
+        }
+      },
+      actions,
+    );
   }
 
   const jumpColumns = [];
@@ -131,10 +146,12 @@ export function renderTaskBoard(
       /** @type {BoardPlace} */
       const place = { lane: lane.key, column: column.key };
       for (const task of layout.cells.get(lane.key).get(column.key)) {
-        let onMove = null;
-        if (callbacks.onBoardMove && moveGroups(board, layout, task, ctx, ordered, place).length) {
-          onMove = function openMoveMenuHere() {
-            openMoveMenu(task, place);
+        let groups = [];
+        if (callbacks.onBoardMove) groups = moveGroups(board, layout, task, ctx, ordered, place);
+        let onMore = null;
+        if (callbacks.onStar || groups.length) {
+          onMore = function openCardMenuHere() {
+            openCardMenu(task, groups);
           };
         }
         cell.appendChild(
@@ -142,7 +159,7 @@ export function renderTaskBoard(
             onComplete: callbacks.onComplete,
             onStar: callbacks.onStar,
             onClick: callbacks.onEdit,
-            onMove,
+            onMore,
             hiddenFields,
           }),
         );

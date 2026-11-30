@@ -13,17 +13,16 @@ import { compareManual } from '../app/manualOrder.js';
 import { placedMove, taskOrderGroup } from '../app/boardOrder.js';
 import { showBoardMoveMenu } from '../components/boardMoveMenu.js';
 import { clearListDnd, initListDnd } from '../components/listDnd.js';
-import { boardForLayout, buildLayoutSelect, readStoredLayout, storeLayout } from './taskLayout.js';
+import { boardForLayout, readStoredLayout, storeLayout } from './taskLayout.js';
+import { buildTaskToolbar } from './taskToolbar.js';
 import { readTaskViewPrefs, storeTaskViewPrefs } from './taskViewPrefs.js';
 
-// tasks-filter-row: folded behind Options on landscape phones and portrait boards (tasks.css).
-const FILTER_ROW_CLASSES =
-  'tasks-filter-row flex shrink-0 items-center gap-xs overflow-x-auto border-b border-border px-md py-xs [scrollbar-width:none] empty:hidden';
+// Category chips sit under the toolbar; the row disappears when there are none.
+const CHIP_ROW_CLASSES =
+  'tasks-chip-row flex shrink-0 items-center gap-xs overflow-x-auto px-md pb-xs [scrollbar-width:none] empty:hidden';
 const LIST_CLASSES = 'tasks-list min-h-0 flex-1 overflow-y-auto pb-sm';
 // The board scrolls itself in both directions; the list around it must not.
 const BOARD_LIST_CLASSES = 'tasks-list min-h-0 flex-1 overflow-hidden';
-const FILTER_CHIP_CLASSES =
-  'shrink-0 whitespace-nowrap rounded-lg border border-border px-control py-pill-y text-sm text-text-muted transition-colors duration-100 aria-pressed:border-accent aria-pressed:bg-accent-light aria-pressed:text-accent';
 
 // Persist filter state across renders so toggling a task doesn't reset UI state
 const initialLayout = readStoredLayout();
@@ -31,8 +30,6 @@ const _persist = {
   showDone: false,
   groupBy: initialLayout,
   ...readTaskViewPrefs(initialLayout),
-  query: '',
-  filtersOpen: false,
 };
 let refocusListTaskId = '';
 
@@ -57,27 +54,26 @@ export function renderTasks(container, callbacks) {
 
   const wrap = document.createElement('div');
   wrap.className = 'tasks-view flex h-full flex-col overflow-hidden';
-  wrap.classList.toggle('filters-open', _persist.filtersOpen);
   wrap.classList.toggle('is-board', !!boardForLayout(_persist.groupBy));
 
-  const filterState = { showDone: _persist.showDone, starredOnly: _persist.starredOnly };
-  let currentGroupBy = _persist.groupBy;
-  let currentFilterCat = _persist.filterCat;
+  function currentSort() {
+    return _persist.sortOrder || state.config.taskSortOrder || 'due';
+  }
 
   function rememberPrefs() {
-    storeTaskViewPrefs(currentGroupBy, {
-      filterCat: currentFilterCat,
-      filterSource: currentSourceFilter,
-      starredOnly: filterState.starredOnly,
+    storeTaskViewPrefs(_persist.groupBy, {
+      filterCat: _persist.filterCat,
+      filterSource: _persist.filterSource,
+      starredOnly: _persist.starredOnly,
       sortOrder: _persist.sortOrder,
     });
   }
 
   function quickAddOptions() {
-    const board = boardForLayout(currentGroupBy);
+    const board = boardForLayout(_persist.groupBy);
     if (!board) return {};
     const options = {
-      getFilters: () => ({ source: currentSourceFilter, category: currentFilterCat }),
+      getFilters: () => ({ source: _persist.filterSource, category: _persist.filterCat }),
     };
     if (board.columns === 'status' || board.lanes === 'status') {
       return { ...options, statusBoardId: board.id };
@@ -85,288 +81,100 @@ export function renderTasks(container, callbacks) {
     return options;
   }
 
-  // ── Controls row ───────────────────────────────────────────
-  const controls = document.createElement('div');
-  controls.className =
-    'tasks-controls flex shrink-0 items-center justify-between gap-sm border-b border-border px-md py-sm';
-
-  const leftFilters = document.createElement('div');
-  leftFilters.className = 'tasks-left-filters flex items-center gap-md';
-
-  const showDoneLabel = document.createElement('label');
-  showDoneLabel.className = 'flex cursor-pointer items-center gap-sm text-sm text-text-muted';
-  const showDoneCheck = document.createElement('input');
-  showDoneCheck.type = 'checkbox';
-  showDoneCheck.checked = _persist.showDone;
-  showDoneCheck.addEventListener('change', () => {
-    filterState.showDone = _persist.showDone = showDoneCheck.checked;
-    rerender();
-  });
-  showDoneLabel.appendChild(showDoneCheck);
-  showDoneLabel.appendChild(document.createTextNode(' Done'));
-
-  const starredOnlyLabel = document.createElement('label');
-  starredOnlyLabel.className =
-    'tasks-starred-only flex cursor-pointer items-center gap-sm text-sm text-text-muted';
-  const starredOnlyCheck = document.createElement('input');
-  starredOnlyCheck.type = 'checkbox';
-  starredOnlyCheck.checked = _persist.starredOnly;
-  starredOnlyCheck.addEventListener('change', () => {
-    filterState.starredOnly = _persist.starredOnly = starredOnlyCheck.checked;
-    rememberPrefs();
-    rerender();
-  });
-  starredOnlyLabel.appendChild(starredOnlyCheck);
-  starredOnlyLabel.appendChild(document.createTextNode(' ★'));
-  starredOnlyLabel.title = 'Show starred tasks from all sources';
-
-  leftFilters.appendChild(showDoneLabel);
-  leftFilters.appendChild(starredOnlyLabel);
-
-  // Shown where the search and filter rows are folded away.
-  const filtersToggle = document.createElement('button');
-  filtersToggle.type = 'button';
-  filtersToggle.className =
-    'tasks-filters-toggle shrink-0 whitespace-nowrap rounded-lg border border-border px-control py-pill-y text-sm text-text-muted transition-colors duration-100 aria-expanded:border-accent aria-expanded:bg-accent-light aria-expanded:text-accent';
-  filtersToggle.addEventListener('click', function toggleFilterRows() {
-    _persist.filtersOpen = !_persist.filtersOpen;
-    wrap.classList.toggle('filters-open', _persist.filtersOpen);
-    updateFiltersToggle();
-  });
-  leftFilters.appendChild(filtersToggle);
-
-  // Hidden choices can still change the board, so the button counts them.
-  function updateFiltersToggle() {
-    let active = 0;
-    if (_persist.query.trim()) active += 1;
-    if (currentSourceFilter) active += 1;
-    if (currentFilterCat) active += 1;
-    if (filterState.starredOnly) active += 1;
-    if (sortSel.value !== (state.config.taskSortOrder || 'due')) active += 1;
-    let label = 'Options';
-    if (active) label = `Options · ${active}`;
-    filtersToggle.textContent = label;
-    filtersToggle.setAttribute('aria-expanded', String(_persist.filtersOpen));
-  }
-
-  const rightControls = document.createElement('div');
-  rightControls.className = 'tasks-right-controls flex items-center gap-sm';
-
-  const groupSel = buildLayoutSelect();
-  groupSel.classList.add('tasks-layout-control');
-  groupSel.addEventListener('change', () => {
-    currentGroupBy = _persist.groupBy = groupSel.value;
-    storeLayout(groupSel.value);
-    Object.assign(_persist, readTaskViewPrefs(currentGroupBy));
-    filterState.starredOnly = starredOnlyCheck.checked = _persist.starredOnly;
-    currentFilterCat = _persist.filterCat;
-    currentSourceFilter = _persist.filterSource;
-    sortSel.value = _persist.sortOrder || state.config.taskSortOrder || 'due';
-    showDoneLabel.hidden = !!boardForLayout(currentGroupBy);
-    wrap.classList.toggle('is-board', !!boardForLayout(currentGroupBy));
-    rerender();
-    if (callbacks.onAdd) mountTaskQuickAdd(callbacks, quickAddOptions());
-  });
-
-  const sortSel = document.createElement('select');
-  sortSel.className = 'tasks-sort-control rounded-sm px-sm py-xs text-sm';
-  sortSel.innerHTML = `
-    <option value="due">Sort: Due</option>
-    <option value="starred">Sort: Starred</option>
-    <option value="priority">Sort: Priority</option>
-    <option value="alpha">Sort: A–Z</option>
-    <option value="created">Sort: Created</option>
-    <option value="manual">Sort: Manual</option>
-  `;
-  groupSel.value = currentGroupBy;
-  // A board has its own Done column; the list's done-only mode does not apply.
-  showDoneLabel.hidden = !!boardForLayout(currentGroupBy);
-  sortSel.value = _persist.sortOrder || state.config.taskSortOrder || 'due';
-  sortSel.addEventListener('change', () => {
-    _persist.sortOrder = sortSel.value;
-    rememberPrefs();
-    rerender();
-  });
-
-  rightControls.appendChild(groupSel);
-  rightControls.appendChild(sortSel);
-  controls.appendChild(leftFilters);
-  controls.appendChild(rightControls);
-
-  // ── Search box ──────────────────────────────────────────────
-  // Searches title + description across the source-visible tasks (i.e. the
-  // calendars currently checked in the drawer). Created once so typing keeps
-  // focus — rerender() never rebuilds this input.
-  const searchRow = document.createElement('div');
-  searchRow.className =
-    'tasks-search-row tasks-filter-row shrink-0 border-b border-border px-md py-xs';
-  const searchInput = document.createElement('input');
-  searchInput.type = 'search';
-  searchInput.className = 'w-full rounded-sm border border-border px-control py-field-y text-sm';
-  searchInput.placeholder = 'Search tasks…';
-  searchInput.value = _persist.query;
-
-  const inlineSearchInput = document.createElement('input');
-  inlineSearchInput.type = 'search';
-  inlineSearchInput.className =
-    'tasks-inline-search rounded-sm border border-border px-control py-field-y text-sm';
-  inlineSearchInput.setAttribute('aria-label', 'Search tasks');
-  inlineSearchInput.placeholder = 'Search…';
-  inlineSearchInput.value = _persist.query;
-  controls.classList.toggle('search-open', !!_persist.query.trim());
-  inlineSearchInput.addEventListener('focus', () => controls.classList.add('search-open'));
-  inlineSearchInput.addEventListener('blur', () => {
-    if (!_persist.query.trim()) controls.classList.remove('search-open');
-  });
-
-  function setQuery(value) {
-    _persist.query = value;
-    searchInput.value = value;
-    inlineSearchInput.value = value;
-    controls.classList.toggle(
-      'search-open',
-      !!value.trim() || document.activeElement === inlineSearchInput,
-    );
-    updateFiltersToggle();
-    renderList(
-      list,
-      filterState,
-      sortSel.value,
-      currentGroupBy,
-      currentFilterCat,
-      currentSourceFilter,
-      callbacks,
-    );
-  }
-  searchInput.addEventListener('input', () => setQuery(searchInput.value));
-  inlineSearchInput.addEventListener('input', () => setQuery(inlineSearchInput.value));
-  controls.appendChild(inlineSearchInput);
-  searchRow.appendChild(searchInput);
-
-  // ── Source filter (only when multiple sources) ──────────────
-  let currentSourceFilter = _persist.filterSource;
-  const sourceFilterRow = document.createElement('div');
-  sourceFilterRow.className = FILTER_ROW_CLASSES;
-
-  function buildSourceFilter() {
-    sourceFilterRow.innerHTML = '';
-    // Only offer sources whose calendar is active in the current profile —
-    // a deactivated calendar (hidden via drawer/profile) hides its tasks too.
-    const sources = (state.taskSources || []).filter((s) => !state.hiddenCalendars.has(s.url));
-    if (sources.length < 2 && !currentSourceFilter) return;
-
-    const label = document.createElement('span');
-    label.className = 'shrink-0 text-sm text-text-muted';
-    label.textContent = 'Source:';
-    sourceFilterRow.appendChild(label);
-
-    const allChip = document.createElement('button');
-    allChip.className = FILTER_CHIP_CLASSES;
-    allChip.setAttribute('aria-pressed', String(!currentSourceFilter));
-    allChip.textContent = 'All';
-    allChip.addEventListener('click', () => {
-      currentSourceFilter = _persist.filterSource = '';
-      rememberPrefs();
-      buildSourceFilter();
+  const toolbar = buildTaskToolbar({
+    getState() {
+      return {
+        layout: _persist.groupBy,
+        sortOrder: currentSort(),
+        defaultSort: state.config.taskSortOrder || 'due',
+        showDone: _persist.showDone,
+        starredOnly: _persist.starredOnly,
+        source: _persist.filterSource,
+        isBoard: !!boardForLayout(_persist.groupBy),
+      };
+    },
+    onLayout(layout) {
+      _persist.groupBy = layout;
+      storeLayout(layout);
+      Object.assign(_persist, readTaskViewPrefs(layout));
+      wrap.classList.toggle('is-board', !!boardForLayout(layout));
       rerender();
-    });
-    sourceFilterRow.appendChild(allChip);
+      if (callbacks.onAdd) mountTaskQuickAdd(callbacks, quickAddOptions());
+    },
+    onSort(order) {
+      _persist.sortOrder = order;
+      rememberPrefs();
+      rerender();
+    },
+    onFilter(patch) {
+      if (patch.showDone !== undefined) _persist.showDone = patch.showDone;
+      if (patch.starredOnly !== undefined) _persist.starredOnly = patch.starredOnly;
+      if (patch.source !== undefined) _persist.filterSource = patch.source;
+      rememberPrefs();
+      rerender();
+    },
+  });
 
-    for (const src of sources) {
-      const chip = document.createElement('button');
-      chip.className = FILTER_CHIP_CLASSES;
-      chip.setAttribute('aria-pressed', String(currentSourceFilter === src.url));
-      chip.textContent = src.name || src.url;
-      chip.addEventListener('click', () => {
-        currentSourceFilter = _persist.filterSource =
-          currentSourceFilter === src.url ? '' : src.url;
-        rememberPrefs();
-        buildSourceFilter();
-        rerender();
-      });
-      sourceFilterRow.appendChild(chip);
-    }
-  }
-  buildSourceFilter();
-
-  // ── Category filter row ─────────────────────────────────────
+  // ── Category chips ──────────────────────────────────────────
   const catFilterRow = document.createElement('div');
-  catFilterRow.className = FILTER_ROW_CLASSES;
+  catFilterRow.className = CHIP_ROW_CLASSES;
+  catFilterRow.setAttribute('role', 'group');
+  catFilterRow.setAttribute('aria-label', 'Category');
 
   function buildCatFilter() {
     catFilterRow.innerHTML = '';
     const hidden = state.config.hiddenCategories || [];
     const sourceVisible = state.tasks.filter((t) => taskSourceVisible(t, state.hiddenCalendars));
     const allCats = getAllCategories(sourceVisible).filter((c) => !hidden.includes(c));
-    if (!allCats.length && !currentFilterCat) return;
+    if (!allCats.length && !_persist.filterCat) return;
 
-    const label = document.createElement('span');
-    label.className = 'shrink-0 text-sm text-text-muted';
-    label.textContent = 'Filter:';
-    catFilterRow.appendChild(label);
-
-    const allChip = document.createElement('button');
-    allChip.className = FILTER_CHIP_CLASSES;
-    allChip.setAttribute('aria-pressed', String(!currentFilterCat));
-    allChip.textContent = 'All';
-    allChip.addEventListener('click', () => {
-      currentFilterCat = _persist.filterCat = '';
-      rememberPrefs();
-      buildCatFilter();
-      rerender();
-    });
-    catFilterRow.appendChild(allChip);
-
+    catFilterRow.appendChild(buildCategoryChip('All', !_persist.filterCat, ''));
     for (const cat of allCats) {
-      const chip = document.createElement('button');
-      chip.className = FILTER_CHIP_CLASSES;
-      chip.setAttribute('aria-pressed', String(currentFilterCat === cat));
-      chip.textContent = cat;
-      chip.addEventListener('click', () => {
-        currentFilterCat = _persist.filterCat = currentFilterCat === cat ? '' : cat;
-        rememberPrefs();
-        buildCatFilter();
-        rerender();
-      });
-      catFilterRow.appendChild(chip);
+      catFilterRow.appendChild(buildCategoryChip(cat, _persist.filterCat === cat, cat));
     }
   }
-  buildCatFilter();
+
+  function buildCategoryChip(label, pressed, value) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'tasks-filter-chip';
+    chip.setAttribute('aria-pressed', String(pressed));
+    chip.textContent = label;
+    chip.addEventListener('click', function pickCategory() {
+      _persist.filterCat = _persist.filterCat === value ? '' : value;
+      rememberPrefs();
+      rerender();
+    });
+    return chip;
+  }
 
   // ── Task list ───────────────────────────────────────────────
   const list = document.createElement('div');
   list.className = LIST_CLASSES;
 
-  function rerender() {
-    buildSourceFilter();
-    buildCatFilter();
-    updateFiltersToggle();
-    syncTaskQuickAddBoardFilters();
+  function refreshList() {
     renderList(
       list,
-      filterState,
-      sortSel.value,
-      currentGroupBy,
-      currentFilterCat,
-      currentSourceFilter,
+      { showDone: _persist.showDone, starredOnly: _persist.starredOnly },
+      currentSort(),
+      _persist.groupBy,
+      _persist.filterCat,
+      _persist.filterSource,
       callbacks,
     );
   }
 
-  updateFiltersToggle();
-  renderList(
-    list,
-    filterState,
-    sortSel.value,
-    currentGroupBy,
-    currentFilterCat,
-    currentSourceFilter,
-    callbacks,
-  );
+  function rerender() {
+    buildCatFilter();
+    toolbar.update();
+    syncTaskQuickAddBoardFilters();
+    refreshList();
+  }
 
-  wrap.appendChild(controls);
-  wrap.appendChild(searchRow);
-  wrap.appendChild(sourceFilterRow);
+  buildCatFilter();
+  refreshList();
+
+  wrap.appendChild(toolbar.element);
   wrap.appendChild(catFilterRow);
   wrap.appendChild(list);
   container.appendChild(wrap);
@@ -400,15 +208,6 @@ function renderList(
   // Tasks from calendars deactivated in the current profile are not surfaced.
   const sourceVisibleTasks = state.tasks.filter((t) => taskSourceVisible(t, state.hiddenCalendars));
   let visibleTasks = sourceVisibleTasks;
-  // Free-text search over the source-visible set: title + description.
-  const query = (_persist.query || '').trim().toLowerCase();
-  if (query) {
-    visibleTasks = visibleTasks.filter(
-      (t) =>
-        (t.title || '').toLowerCase().includes(query) ||
-        (t.description || '').toLowerCase().includes(query),
-    );
-  }
   // Starred, category and source chips narrow every layout alike (AND).
   if (filterState.starredOnly) visibleTasks = visibleTasks.filter((t) => t.important);
   if (filterCat)
@@ -531,12 +330,10 @@ function renderGroups(container, groups, callbacks, totalCount, showDue = false,
     if (!group.items.length) continue;
     isEmpty = false;
     const section = document.createElement('section');
-    section.className = 'mt-md';
+    section.className = 'tasks-section';
 
     const heading = document.createElement('h3');
-    heading.className =
-      'px-md pb-xs text-sm font-semibold tracking-wider uppercase ' +
-      (group.overdue ? 'text-danger' : 'text-text-muted');
+    heading.className = 'tasks-section-heading' + (group.overdue ? ' is-overdue' : '');
     heading.textContent = group.label;
     section.appendChild(heading);
 
@@ -574,11 +371,7 @@ function renderGroups(container, groups, callbacks, totalCount, showDue = false,
   if (isEmpty) {
     const empty = document.createElement('p');
     empty.className = 'px-md py-xl text-center text-md text-text-muted';
-    if (_persist.query.trim()) {
-      empty.textContent = 'No search results for your query.';
-    } else {
-      empty.textContent = totalCount ? 'All done! ✓' : 'No tasks yet — add one below.';
-    }
+    empty.textContent = totalCount ? 'All done! ✓' : 'No tasks yet — add one below.';
     container.appendChild(empty);
   }
   if (canMove) {

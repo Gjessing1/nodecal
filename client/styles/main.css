@@ -102,10 +102,11 @@
 }
 :root {
   --cal-quickadd-h: calc(var(--spacing-touch) + 2 * var(--spacing-xs));
-  --tasks-quickadd-h: 96px;
+  --tasks-quickadd-h: calc(var(--spacing-touch) + 2 * var(--spacing-xs));
 }
+/* The tasks list scrolls inside the view, so it only needs to clear the bar. */
 .tasks-quickadd-visible #view-container {
-  padding-bottom: calc(var(--tasks-quickadd-h) + var(--spacing-xl));
+  padding-bottom: var(--tasks-quickadd-h);
 }
 
 /* ── Modal ──────────────────────────────────────────────── */

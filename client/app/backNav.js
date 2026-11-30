@@ -12,6 +12,8 @@ const POPOVER_IDS = [
   'time-picker-overlay',
   'mini-cal-overlay',
   'month-day-popup',
+  'dropdown-menu',
+  'board-move-menu',
 ];
 
 /** Overlays that live in index.html and are toggled with the `hidden` class. */
