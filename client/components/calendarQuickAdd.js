@@ -1,6 +1,6 @@
 import { state } from '../app/state.js';
 import { formatTime } from '../app/utils.js';
-import { effectiveTaskSource, resolveEventCalendar } from '../app/profileTargets.js';
+import { resolveEventCalendar, resolveTaskSource } from '../app/profileTargets.js';
 import { parseTagsFromTitle } from '../app/taskUtils.js';
 import { nlpEventEnd } from './eventTimes.js';
 import { renderQuickAddTarget } from './quickAddTarget.js';
@@ -24,8 +24,7 @@ export function renderCalendarQuickAdd() {
   input.placeholder = `${label}...`;
   input.setAttribute('aria-label', label);
   submit.setAttribute('aria-label', isTask ? 'Add task' : 'Add event');
-  if (isTask) document.getElementById('cal-quickadd-target').hidden = true;
-  else renderQuickAddTarget();
+  renderQuickAddTarget(kindValue);
 }
 
 async function parseText(text, isTask) {
@@ -106,7 +105,7 @@ export function initCalendarQuickAdd({ onAddEvent, onEditEvent, onAddTask }) {
       handleInput();
       return;
     }
-    const target = isTask ? effectiveTaskSource() : resolveEventCalendar();
+    const target = isTask ? resolveTaskSource() : resolveEventCalendar();
     input.value = '';
     handleInput();
     const data = await parseText(title, isTask).catch(() => null);

@@ -60,6 +60,29 @@ export function resolveEventCalendar() {
 }
 
 /**
+ * Task lists a quick-add can target in the current profile: the ones the
+ * profile shows, or every list when it hides them all.
+ * @returns {import('./state.js').TaskSource[]}
+ */
+export function targetTaskSources() {
+  const sources = state.taskSources || [];
+  const visible = sources.filter((s) => !state.hiddenCalendars.has(s.url));
+  return visible.length ? visible : sources;
+}
+
+/**
+ * The task list a calendar-bar quick-add task lands in. Same contract as
+ * resolveEventCalendar(): the chip shown as active is the one written to.
+ * @returns {string | undefined}
+ */
+export function resolveTaskSource() {
+  const offered = targetTaskSources();
+  const wanted = effectiveTaskSource();
+  if (wanted && offered.some((s) => s.url === wanted)) return wanted;
+  return offered[0]?.url;
+}
+
+/**
  * Resolve the full event editor's default. Unlike quick-add, the editor offers
  * calendars hidden from the active profile, so a deliberately configured
  * default must not be replaced merely because that calendar is not visible in

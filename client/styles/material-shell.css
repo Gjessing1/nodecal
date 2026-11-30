@@ -100,8 +100,9 @@
     var(--spacing-sm);
 }
 
-/* The task composer rests as one row; its choices appear once it has focus. */
-.task-quickadd:not(:focus-within) .task-quickadd-extra {
+/* Both composers rest as one row; their choices appear once they have focus. */
+.task-quickadd:not(:focus-within) .task-quickadd-extra,
+.calendar-quickadd:not(:focus-within) #cal-quickadd-target {
   display: none;
 }
 
