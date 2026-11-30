@@ -27,7 +27,7 @@ test(
       assert.match(manifest, new RegExp(`android:icon="@mipmap/ic_launcher_day_${value}"`));
       assert.ok(fs.existsSync(artworkPath));
       const artwork = fs.readFileSync(artworkPath, 'utf8');
-      assert.match(artwork, /android:fillColor="#1F2937"/);
+      assert.match(artwork, /android:fillColor="#233F3D"/);
       assert.doesNotMatch(artwork, /android:strokeColor=/);
       assert.ok(
         fs.existsSync(
