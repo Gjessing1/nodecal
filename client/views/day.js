@@ -13,7 +13,8 @@ import {
   buildNightOverlay,
 } from '../components/timeGrid.js';
 import { buildEventBlock } from '../components/eventBlock.js';
-import { initDnd, initSwipe, initLongPressCreate } from '../components/dnd.js';
+import { initSwipe, initLongPressCreate } from '../components/dnd.js';
+import { initTimeGridDnd } from '../components/timeGridDnd.js';
 import { HOUR_HEIGHT } from '../components/timeGrid.js';
 import { taskSourceVisible } from '../app/taskUtils.js';
 import { clipEventToDay } from './eventSegment.js';
@@ -129,7 +130,7 @@ export function renderDay(container, callbacks) {
 
   // Drag-and-drop
   if (onEventMove && onEventResize) {
-    initDnd(wrapper, scroll, {
+    initTimeGridDnd(wrapper, {
       getDayFromX: () => dayLabel,
       onMove: onEventMove,
       onResize: onEventResize,

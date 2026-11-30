@@ -91,8 +91,8 @@ export function renderAgenda(
   const earlierBtn = document.createElement('button');
   earlierBtn.type = 'button';
   earlierBtn.className =
-    'mx-auto mb-xs flex items-center gap-xs rounded-lg border border-border bg-surface px-md py-xs text-sm text-text-muted';
-  earlierBtn.innerHTML = `${icon('arrow_upward', 'symbol-small')} Earlier`;
+    'mx-auto block min-w-touch rounded-sm px-md py-xs text-label-large text-primary-action hover:bg-surface-low';
+  earlierBtn.textContent = 'Earlier';
   earlierBtn.addEventListener('click', loadEarlier);
   container.appendChild(earlierBtn);
 

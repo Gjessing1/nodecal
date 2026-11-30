@@ -110,10 +110,12 @@
 
 /* ── Event block (time grid) ────────────────────────────── */
 .event-block {
+  --time-grid-event-min: var(--spacing-lg);
   position: absolute;
   left: calc(var(--event-left, 0%) + var(--spacing-2xs));
   right: auto;
   width: calc(var(--event-width, 100%) - var(--spacing-xs));
+  background: var(--event-color);
   border-radius: var(--radius-sm);
   padding: 2px var(--spacing-xs);
   cursor: pointer;

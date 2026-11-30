@@ -1,0 +1,157 @@
+.week-nav {
+  gap: var(--spacing-xs);
+  padding: 0 var(--spacing-xs);
+  border-bottom: 0;
+}
+
+.week-day-header {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: var(--spacing-touch);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2xs);
+}
+
+.week-day-date {
+  font-size: var(--text-xs);
+  font-weight: var(--text-label-medium--font-weight);
+  line-height: var(--text-label-medium--line-height);
+  white-space: nowrap;
+}
+
+.week-day-header[aria-current='date'] .week-day-date {
+  color: var(--color-primary-action);
+  box-shadow: 0 var(--spacing-2xs) var(--color-accent);
+  font-weight: 600;
+}
+
+.week-day-weather {
+  color: var(--color-text-muted);
+  font-size: var(--text-2xs);
+  line-height: 1;
+}
+
+.week-grid-scroll,
+.week-event[data-read-only] {
+  touch-action: pan-y;
+}
+
+.week-event,
+.week-allday-row .allday-span {
+  background: color-mix(in srgb, var(--event-color) 18%, var(--color-bg));
+  border-inline-start: var(--spacing-2xs) solid var(--event-color);
+  color: var(--color-text);
+}
+
+.week-allday-row .allday-span {
+  font-size: var(--text-xs);
+  font-weight: var(--text-label-medium--font-weight);
+}
+
+.week-event {
+  opacity: 1;
+  padding: 0;
+  text-align: start;
+  z-index: 2;
+}
+
+.week-grid .current-time-line {
+  z-index: 1;
+}
+
+.week-event.is-selected {
+  outline: var(--spacing-hairline) solid var(--event-color);
+  outline-offset: calc(-1 * var(--spacing-hairline));
+  z-index: 3;
+}
+
+.week-event.has-conflict {
+  box-shadow: none;
+}
+
+.week-event .event-conflict-mark {
+  inset-inline-end: var(--spacing-hairline);
+  width: var(--spacing-control);
+  height: var(--spacing-control);
+  font-size: var(--text-3xs);
+}
+
+.week-event.occurrence-modified::after,
+.week-allday-row .allday-span.occurrence-modified::after {
+  border-top-color: var(--event-color);
+}
+
+.week-event.occurrence-modified .event-conflict-mark {
+  inset-inline-end: var(--spacing-sm);
+}
+
+.week-event-labels {
+  position: absolute;
+  inset: var(--spacing-2xs) var(--spacing-2xs) var(--spacing-2xs) var(--spacing-xs);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.week-event-labels.is-fitted {
+  visibility: visible;
+}
+
+.week-event.resize-preview .week-event-labels {
+  visibility: hidden;
+}
+
+.week-event.is-selected .week-event-labels {
+  bottom: calc(var(--spacing-xs) + var(--spacing-hairline));
+}
+
+.week-event.occurrence-modified .week-event-labels {
+  inset-inline-end: var(--spacing-sm);
+}
+
+.week-event.has-conflict .week-event-labels {
+  inset-inline-end: var(--spacing-chip-x);
+}
+
+.week-event.occurrence-modified.has-conflict .week-event-labels {
+  inset-inline-end: var(--spacing-icon);
+}
+
+.week-event .event-block-title,
+.week-event .event-block-time {
+  display: block;
+  line-height: var(--text-label-medium--line-height);
+  white-space: pre;
+}
+
+.week-event .event-block-title {
+  color: var(--color-text);
+  font-size: var(--text-caption);
+  font-weight: var(--text-label-medium--font-weight);
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.week-event .event-block-time {
+  color: color-mix(in srgb, var(--color-text) 78%, var(--color-bg));
+  font-size: var(--text-xs);
+}
+
+.week-event .resize-handle {
+  display: none;
+}
+
+.week-event.is-selected .resize-handle {
+  display: block;
+}
+
+.week-event .resize-handle::after {
+  position: absolute;
+  inset: auto 25% var(--spacing-hairline);
+  width: auto;
+  height: var(--spacing-2xs);
+  margin: 0;
+  background: color-mix(in srgb, var(--event-color) 60%, var(--color-text));
+}

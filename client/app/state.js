@@ -81,6 +81,9 @@ export const state = {
    * @type {Date}
    */
   selectedDate: new Date(),
+  weekZoom: 1,
+  /** @type {string | null} */
+  selectedWeekEventId: null,
   /** @type {Set<string>} - calendarIds currently hidden */
   hiddenCalendars: new Set(),
   /**

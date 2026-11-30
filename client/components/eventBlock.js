@@ -1,6 +1,6 @@
 import { state } from '../app/state.js';
 import { markModifiedBlock } from '../views/occurrenceMark.js';
-import { getTotalHeight, HOUR_HEIGHT, timeToTop } from './timeGrid.js';
+import { getTotalHeight, timeToTop } from './timeGrid.js';
 
 const CONFLICT_LABEL = 'Conflicts with another event';
 
@@ -13,39 +13,58 @@ const CONFLICT_LABEL = 'Conflicts with another event';
  * @param {string} [opts.timezone] - IANA timezone for vertical positioning
  * @param {import('../views/eventSegment.js').EventSegment} opts.segment
  * @param {import('../views/timeGridLayout.js').TimeGridLayout} opts.layout
+ * @param {boolean} [opts.week]
+ * @param {boolean} [opts.canResize]
  * @returns {HTMLElement}
  */
-export function buildEventBlock(ev, { color, onClick, timezone = 'UTC', segment, layout }) {
+export function buildEventBlock(
+  ev,
+  { color, onClick, timezone = 'UTC', segment, layout, week = false, canResize = true },
+) {
   const { start, end, continuesBefore, continuesAfter } = segment;
-  const top = continuesBefore ? 0 : timeToTop(start, timezone);
-  const rawHeight = ((end.getTime() - start.getTime()) / 60000) * (HOUR_HEIGHT / 60);
-  const height = Math.min(Math.max(rawHeight, 24), getTotalHeight() - top);
+  const top = continuesBefore ? 0 : (timeToTop(start, timezone) / getTotalHeight()) * 100;
+  const duration = ((end.getTime() - start.getTime()) / 86400000) * 100;
   const left = (layout.lane / layout.columns) * 100;
   const width = 100 / layout.columns;
 
-  const block = document.createElement('div');
+  const block = document.createElement(week ? 'button' : 'div');
   block.className =
     'event-block ripple-target' +
+    (week ? ' week-event' : '') +
     (continuesBefore ? ' continues-before' : '') +
     (continuesAfter ? ' continues-after' : '') +
     (layout.conflict ? ' has-conflict' : '');
-  block.style.cssText =
-    `--event-left:${left}%;--event-width:${width}%;` +
-    `top:${top}px;height:${height}px;background:${color};`;
+  block.style.setProperty('--event-left', `${left}%`);
+  block.style.setProperty('--event-width', `${width}%`);
+  block.style.setProperty('--event-color', color);
+  block.style.top = `${top}%`;
+  block.style.height = `min(max(${duration}%, var(--time-grid-event-min)), ${100 - top}%)`;
   block.dataset.id = ev.id;
   if (continuesBefore) block.dataset.continuation = 'true';
 
-  if (height >= 40) block.appendChild(buildTimeLabel(ev, start, continuesBefore));
-
+  const time = buildTimeLabel(ev, start, continuesBefore, timezone);
   const title = document.createElement('span');
   title.className = 'event-block-title';
   title.textContent = ev.title;
-  block.appendChild(title);
+  if (week) {
+    block.setAttribute('type', 'button');
+    block.setAttribute('aria-label', `${ev.title}, ${time.textContent}`);
+    block.title = ev.title;
+    const labels = document.createElement('span');
+    labels.className = 'week-event-labels';
+    labels.setAttribute('aria-hidden', 'true');
+    labels.append(title, time);
+    block.appendChild(labels);
+  } else {
+    const height = (Math.min(duration, 100 - top) / 100) * getTotalHeight();
+    if (height >= 40) block.appendChild(time);
+    block.appendChild(title);
+  }
 
   if (layout.conflict) markConflict(block, ev.title);
 
-  if (!continuesBefore && !continuesAfter) {
-    const handle = document.createElement('div');
+  if (canResize && !continuesBefore && !continuesAfter) {
+    const handle = document.createElement('span');
     handle.className = 'resize-handle';
     block.appendChild(handle);
   }
@@ -58,9 +77,8 @@ export function buildEventBlock(ev, { color, onClick, timezone = 'UTC', segment,
   return block;
 }
 
-/** @param {any} ev @param {Date} start @param {boolean} continuesBefore */
-function buildTimeLabel(ev, start, continuesBefore) {
-  const tz = state.config?.timezone || 'UTC';
+/** @param {any} ev @param {Date} start @param {boolean} continuesBefore @param {string} tz */
+function buildTimeLabel(ev, start, continuesBefore, tz) {
   const is12h = state.config?.timeFormat === '12h';
   const label = document.createElement('span');
   label.className = 'event-block-time';
@@ -78,8 +96,9 @@ function buildTimeLabel(ev, start, continuesBefore) {
 
 /** @param {HTMLElement} block @param {string} title */
 function markConflict(block, title) {
-  block.title = CONFLICT_LABEL;
-  block.setAttribute('aria-label', `${title}. ${CONFLICT_LABEL}`);
+  block.title = `${title} · ${CONFLICT_LABEL}`;
+  const label = block.getAttribute('aria-label') || title;
+  block.setAttribute('aria-label', `${label}. ${CONFLICT_LABEL}`);
   const mark = document.createElement('span');
   mark.className = 'event-conflict-mark';
   mark.setAttribute('aria-hidden', 'true');

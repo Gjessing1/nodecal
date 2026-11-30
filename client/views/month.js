@@ -137,7 +137,7 @@ function fillGrid(grid, rows, month, todayDateStr, monthEvents, cb, metrics, row
     if (showWN) {
       const wn = document.createElement('div');
       wn.className =
-        'flex items-start justify-center border-r border-b border-border-subtle bg-surface pt-xs text-3xs font-semibold text-accent';
+        'flex items-start justify-center border-r border-b border-border-subtle bg-surface-low pt-xs text-xs font-semibold text-text-muted';
       wn.textContent = 'W' + getISOWeek(days[0]);
       cells.push(wn);
     }

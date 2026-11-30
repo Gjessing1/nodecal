@@ -30,7 +30,7 @@ export function buildTimeColumn() {
   for (let h = 0; h < 24; h++) {
     const label = document.createElement('div');
     label.className = 'hour-label';
-    label.style.top = `${h * HOUR_HEIGHT}px`;
+    label.style.top = `${(h / 24) * 100}%`;
     label.textContent = h === 0 ? '' : String(h).padStart(2, '0') + ':00';
     col.appendChild(label);
   }
@@ -44,11 +44,10 @@ export function buildTimeColumn() {
 export function buildHourLines() {
   const lines = document.createElement('div');
   lines.className = 'hour-lines';
-  lines.style.height = `${TOTAL_HEIGHT}px`;
   for (let h = 0; h < 24; h++) {
     const line = document.createElement('div');
     line.className = 'hour-line';
-    line.style.top = `${h * HOUR_HEIGHT}px`;
+    line.style.top = `${(h / 24) * 100}%`;
     lines.appendChild(line);
   }
   return lines;
@@ -67,7 +66,7 @@ export function buildCurrentTimeLine(timezone = 'UTC') {
 }
 
 export function updateCurrentTimeLine(el, timezone = 'UTC') {
-  el.style.top = `${timeToTop(new Date(), timezone)}px`;
+  el.style.top = `${(timeToTop(new Date(), timezone) / TOTAL_HEIGHT) * 100}%`;
 }
 
 export function getTotalHeight() {
@@ -78,6 +77,6 @@ export function getTotalHeight() {
 export function buildNightOverlay() {
   const el = document.createElement('div');
   el.className = 'night-overlay';
-  el.style.height = `${5 * HOUR_HEIGHT}px`;
+  el.style.height = `${(5 / 24) * 100}%`;
   return el;
 }

@@ -99,7 +99,7 @@ function buildSpanBar(span, onEventClick) {
     'allday-chip allday-span ripple-target relative' +
     (span.continuesBefore ? ' continues-before' : '') +
     (span.continuesAfter ? ' continues-after' : '');
-  bar.style.background = calendarById(ev.calendarId)?.color || '#4a90d9';
+  bar.style.setProperty('--event-color', calendarById(ev.calendarId)?.color || '#4a90d9');
   bar.style.gridColumn = `${span.startIdx + 2} / ${span.endIdx + 3}`;
   bar.style.gridRow = String(span.lane + 1);
   bar.title = ev.title;
