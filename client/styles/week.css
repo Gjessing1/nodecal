@@ -51,6 +51,10 @@
   font-weight: var(--text-label-medium--font-weight);
 }
 
+.allday-span-title:not(.is-fitted) {
+  visibility: hidden;
+}
+
 .week-event {
   opacity: 1;
   padding: 0;

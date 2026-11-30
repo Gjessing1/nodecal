@@ -91,7 +91,7 @@ export function renderWeek(container, callbacks) {
   const { scroll, grid, getDayFromX, timeLine } = buildWeekGrid(days, todayDateStr, tz, callbacks);
   container.appendChild(scroll);
   cancelGestures = initWeekGridInteractions(scroll, grid, getDayFromX, navigate, callbacks);
-  labelObserver = observeWeekEventLabels(grid);
+  labelObserver = observeWeekEventLabels(container);
 
   function navigate(offset) {
     state.selectedDate = shiftLabel(wStart, offset);

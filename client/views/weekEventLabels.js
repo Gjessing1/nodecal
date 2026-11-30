@@ -26,7 +26,7 @@ export function fitWeekEventTitle(title, maxLines, fits) {
 }
 
 /** Refit after an orientation change, a pinch, or the resize handle appearing. */
-export function observeWeekEventLabels(grid) {
+export function observeWeekEventLabels(container) {
   const context = document.createElement('canvas').getContext('2d');
   const labels = new Map();
   const observer = new ResizeObserver(function fitLabels(entries) {
@@ -34,24 +34,28 @@ export function observeWeekEventLabels(grid) {
       const { title, time, fullTitle } = labels.get(target);
       const width = contentRect.width;
       const titleStyle = getComputedStyle(title);
-      const timeStyle = getComputedStyle(time);
-      const titleHeight = parseFloat(titleStyle.lineHeight);
-      const timeHeight = parseFloat(timeStyle.lineHeight);
-      measureWith(timeStyle);
-      const showTime =
-        contentRect.height >= titleHeight + timeHeight &&
-        context.measureText(time.textContent).width <= width;
-      const lineCount = Math.floor(
-        (contentRect.height - (showTime ? timeHeight : 0)) / titleHeight,
-      );
+      let lineCount = 1;
+      let showTime = false;
+      if (time) {
+        const timeStyle = getComputedStyle(time);
+        const titleHeight = parseFloat(titleStyle.lineHeight);
+        const timeHeight = parseFloat(timeStyle.lineHeight);
+        measureWith(timeStyle);
+        showTime =
+          contentRect.height >= titleHeight + timeHeight &&
+          context.measureText(time.textContent).width <= width;
+        lineCount = Math.floor((contentRect.height - (showTime ? timeHeight : 0)) / titleHeight);
+      }
       measureWith(titleStyle);
       title.textContent = fitWeekEventTitle(
         fullTitle,
         lineCount,
         (line) => context.measureText(line).width <= width,
       );
-      title.hidden = !title.textContent;
-      time.hidden = !showTime || title.hidden;
+      if (time) {
+        title.hidden = !title.textContent;
+        time.hidden = !showTime || title.hidden;
+      }
       target.classList.add('is-fitted');
     }
   });
@@ -60,10 +64,14 @@ export function observeWeekEventLabels(grid) {
     context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   }
 
-  for (const box of grid.querySelectorAll('.week-event-labels')) {
+  for (const box of container.querySelectorAll('.week-event-labels')) {
     const [title, time] = /** @type {HTMLCollectionOf<HTMLElement>} */ (box.children);
     labels.set(box, { title, time, fullTitle: title.textContent });
     observer.observe(box);
+  }
+  for (const title of container.querySelectorAll('.allday-span-title')) {
+    labels.set(title, { title, time: null, fullTitle: title.textContent });
+    observer.observe(title);
   }
   return observer;
 }
