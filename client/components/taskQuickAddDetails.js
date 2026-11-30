@@ -1,17 +1,15 @@
 import { icon } from './icons.js';
-import { buildMenuChip, toggleKeepFocusMenu } from './keepFocusMenu.js';
+import { appendTargetChips } from './quickAddTarget.js';
 
 /**
  * @typedef {object} SourceOptions
  * @property {import('../app/state.js').TaskSource[]} sources
  * @property {string|null} source
- * @property {boolean} inlineSource - show the source as a chip beside the due chip
+ * @property {boolean} inlineSource - show the sources as chips beside the due chip
  * @property {HTMLInputElement} input - the title input that keeps focus
  * @property {(url: string) => void} onSourceChange
  */
 
-const SOURCE_CHIP_CLASSES =
-  'task-quickadd-source inline-flex h-filter-chip min-w-0 flex-1 items-center justify-between gap-2xs rounded-chip border-0 bg-surface-high pr-xs pl-sm text-sm text-text-muted';
 import { PRIORITY_LEVELS, PRIORITY_VALUES } from '../app/taskUtils.js';
 
 /**
@@ -56,10 +54,10 @@ export function buildTaskQuickAddDetails(onFullEditor, sourceOptions) {
 
   /** @type {HTMLSelectElement|null} */
   let source = null;
-  /** @type {ReturnType<typeof buildSourceChip>|null} */
+  /** @type {ReturnType<typeof buildSourceChips>|null} */
   let sourceChip = null;
   if (sourceOptions.inlineSource) {
-    sourceChip = buildSourceChip(sourceOptions);
+    sourceChip = buildSourceChips(sourceOptions);
   } else if (sourceOptions.sources.length > 1) {
     source = document.createElement('select');
     source.setAttribute('aria-label', 'New task source');
@@ -100,7 +98,7 @@ export function buildTaskQuickAddDetails(onFullEditor, sourceOptions) {
   return {
     trigger,
     panel,
-    sourceControl: sourceChip ? sourceChip.chip : null,
+    sourceControl: sourceChip ? sourceChip.row : null,
     setSource(url) {
       if (source) source.value = url || '';
       if (sourceChip) sourceChip.setSource(url);
@@ -130,36 +128,24 @@ function labelled(name, control) {
 }
 
 /**
- * "To: <source>" chip in the composer's choice row. Its menu keeps the
- * keyboard open, unlike a native select.
+ * Source chips in the composer's choice row, the same pressable chips the
+ * calendar bar uses for its destination. Taps keep the keyboard open.
  * @param {SourceOptions} sourceOptions
  */
-function buildSourceChip(sourceOptions) {
-  let current = sourceOptions.source;
-  const { chip, setLabel } = buildMenuChip('New task source', SOURCE_CHIP_CLASSES);
-
-  /** @param {string|null} url */
-  function setSource(url) {
-    current = url;
-    const match = sourceOptions.sources.find((item) => item.url === url);
-    setLabel(`To: ${match?.name || match?.url || ''}`);
+function buildSourceChips(sourceOptions) {
+  const row = document.createElement('div');
+  row.className = 'flex min-w-0 flex-1 items-center gap-xs overflow-x-auto';
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', 'New task source');
+  const items = [];
+  for (const item of sourceOptions.sources) {
+    items.push({ id: item.url, name: item.name || item.url });
   }
-
-  chip.addEventListener('click', function openSourceMenu() {
-    const items = [];
-    for (const item of sourceOptions.sources) {
-      items.push({
-        label: item.name || item.url,
-        checked: item.url === current,
-        onSelect() {
-          setSource(item.url);
-          sourceOptions.onSourceChange(item.url);
-        },
-      });
-    }
-    toggleKeepFocusMenu(chip, items, { label: 'Add to', input: sourceOptions.input });
-  });
-
-  setSource(current);
-  return { chip, setSource };
+  const setSource = appendTargetChips(
+    row,
+    items,
+    sourceOptions.source,
+    sourceOptions.onSourceChange,
+  );
+  return { row, setSource };
 }

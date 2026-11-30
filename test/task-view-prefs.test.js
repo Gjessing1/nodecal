@@ -183,10 +183,10 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     pickFromQuickMenu('[aria-label="New task status"]', 'Doing');
     assert.equal(globalThis.document.activeElement, quickInput, 'status menu keeps focus');
     assert.equal(globalThis.document.querySelector('[aria-label="New task (full form)"]'), null);
-    const source = /** @type {HTMLButtonElement} */ (
+    const source = /** @type {HTMLElement} */ (
       globalThis.document.querySelector('[aria-label="New task source"]')
     );
-    assert.equal(source.textContent, 'To: Workexpand_more');
+    assert.equal(source.querySelector('[aria-pressed="true"]')?.textContent, 'Work');
     assert.ok(source.closest('.task-quickadd-extra'));
     assert.equal(source.closest('#task-quick-add-details'), null);
     const more = /** @type {HTMLButtonElement} */ (
@@ -232,7 +232,11 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     /** @type {HTMLButtonElement} */ (picker.querySelector('[data-day="12"]')).click();
     const now = new Date();
     const picked = localDate(new Date(now.getFullYear(), now.getMonth(), 12));
-    pickFromQuickMenu('[aria-label="New task source"]', 'Home');
+    const homeChip = /** @type {HTMLButtonElement} */ (
+      globalThis.document.querySelector('[aria-label="New task source"] [data-target-id="/home/"]')
+    );
+    homeChip.click();
+    assert.equal(homeChip.getAttribute('aria-pressed'), 'true');
     quickInput.value = 'Plan next report';
     /** @type {HTMLButtonElement} */ (
       globalThis.document.querySelector('[aria-label="Quick add task"]')
