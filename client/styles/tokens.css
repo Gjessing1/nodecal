@@ -32,6 +32,8 @@
   --color-border-subtle: #eeeeee;
   --color-week-hour-line: color-mix(in srgb, var(--color-border) 75%, transparent);
   --color-week-day-divider: color-mix(in srgb, var(--color-week-hour-line) 75%, transparent);
+  /* Desktop only: a fainter line at each half hour, under the hour lines. */
+  --color-week-half-hour-line: color-mix(in srgb, var(--color-border) 45%, transparent);
   /* Today's wash in every view — Week's column, Month's cell, Agenda's day —
      see-through so it follows the profile accent and the weekend tint beneath. */
   --color-today-wash: color-mix(in srgb, var(--color-accent) 5%, transparent);
@@ -256,6 +258,11 @@
     --text-week-hour: 0.75rem;
     --text-month-event: 0.8125rem;
     --text-board-heading: 0.875rem;
+    /* Week day headers: a small weekday over a large date number. */
+    --text-week-day-num: 1.25rem;
+    --text-week-day-num--line-height: 1.75rem;
+    /* Hour lines carry the grid; half-hour lines (week.css) sit a step lighter. */
+    --color-week-hour-line: var(--color-border);
     /* Task titles match Agenda's event titles; secondary text bottoms out at 12px. */
     --text-task-title: 0.875rem;
     --text-task-title--font-weight: 500;

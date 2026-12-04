@@ -153,4 +153,22 @@
   .week-event {
     border-radius: var(--radius-sm);
   }
+  /* Drawn across events in the today column, so a meeting at the current time
+     never hides it; a selected event (appended later) still sits on top. */
+  .week-grid .current-time-line {
+    z-index: 3;
+  }
+}
+
+/* A card too short for two lines (a 15-minute event): one line of title,
+   centred in the card and ended with an ellipsis, never a clipped second line. */
+@container week-event-labels (block-size < 1.25rem) {
+  .week-event .event-block-title {
+    display: block;
+    overflow: hidden;
+    font-size: clamp(var(--text-3xs), 100cqh - var(--spacing-2xs), var(--text-week-event));
+    line-height: 100cqh;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

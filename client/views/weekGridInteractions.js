@@ -2,12 +2,11 @@ import { state } from '../app/state.js';
 import { localDateStr } from '../app/utils.js';
 import { timeOnDay } from '../app/dayWindow.js';
 import { initLongPressCreate, initSwipe } from '../components/dnd.js';
-import { HOUR_HEIGHT } from '../components/timeGrid.js';
 import { initTimeGridDnd } from '../components/timeGridDnd.js';
 import { initWeekZoom } from './weekZoom.js';
 
 export function initWeekGridInteractions(view, navigate, callbacks) {
-  const { scroll, grid, frame, applyZoom, getDayFromX } = view;
+  const { scroll, grid, frame, applyZoom, currentZoom, getDayFromX } = view;
   const { onEventMove, onEventResize, onLongPress } = callbacks;
   const previousSelection = grid.querySelector(
     `.week-event[data-id="${CSS.escape(state.selectedWeekEventId ?? '')}"]`,
@@ -53,7 +52,8 @@ export function initWeekGridInteractions(view, navigate, callbacks) {
       skipSelector: '.event-block',
       onLongPress(clientX, clientY) {
         const gridRect = grid.getBoundingClientRect();
-        const hour = (clientY - gridRect.top) / (HOUR_HEIGHT * state.weekZoom);
+        // The grid is a whole day tall at whatever height it is drawn.
+        const hour = (clientY - gridRect.top) / (gridRect.height / 24);
         const totalMinutes = Math.floor(hour * 2) * 30;
         const dayStr = localDateStr(getDayFromX(clientX, gridRect));
         onLongPress(
@@ -63,7 +63,7 @@ export function initWeekGridInteractions(view, navigate, callbacks) {
     });
   }
 
-  initWeekZoom(scroll, frame, applyZoom, cancelGestures);
+  initWeekZoom(scroll, frame, applyZoom, currentZoom, cancelGestures);
   return cancelGestures;
 
   function selectEvent(block) {

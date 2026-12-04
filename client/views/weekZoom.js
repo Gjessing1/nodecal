@@ -8,9 +8,10 @@ const MAX_ZOOM = 2;
  * @param {HTMLElement} scroll
  * @param {HTMLElement} frame - the clipped window around the grid; its height is what scrolls
  * @param {(zoom: number) => void} applyZoom
+ * @param {() => number} currentZoom - the zoom on screen, which a desktop fill can raise
  * @param {() => void} cancelGestures
  */
-export function initWeekZoom(scroll, frame, applyZoom, cancelGestures) {
+export function initWeekZoom(scroll, frame, applyZoom, currentZoom, cancelGestures) {
   let pinch = null;
 
   function geometry(touches) {
@@ -31,7 +32,8 @@ export function initWeekZoom(scroll, frame, applyZoom, cancelGestures) {
       const { distance, y } = geometry(event.touches);
       pinch = {
         distance: Math.max(1, distance),
-        zoom: state.weekZoom,
+        // Start from what is drawn, so a pinch on a filled grid moves at once.
+        zoom: currentZoom(),
         anchor: (scroll.scrollTop + y) / frame.offsetHeight,
       };
     },

@@ -14,6 +14,9 @@ import { buildEventBlock } from '../components/eventBlock.js';
 import { clipEventToDay } from './eventSegment.js';
 import { layoutTimeGridSegments } from './timeGridLayout.js';
 
+// The navigation-rail breakpoint (tokens.css, the `rail:` variant in app.css).
+const RAIL_QUERY = '(min-width: 600px) and (min-height: 500px)';
+
 export function buildWeekGrid(days, todayDateStr, tz, callbacks) {
   const { onEventClick, onEventMove, onEventResize } = callbacks;
   const scroll = document.createElement('div');
@@ -77,18 +80,69 @@ export function buildWeekGrid(days, todayDateStr, tz, callbacks) {
     grid.appendChild(col);
   }
 
+  // HOUR_HEIGHT is the smallest hour. On desktop, when the visible hours fit
+  // on screen, the hours stretch so the grid fills the surface instead of
+  // leaving a blank band under the last hour.
+  let fillZoom = 0;
+  const railQuery = window.matchMedia(RAIL_QUERY);
+
+  /** The zoom actually drawn: the reader's zoom, or the fill if that is larger. */
+  function currentZoom() {
+    return Math.max(state.weekZoom, fillZoom);
+  }
+
   /** Size the window and the 24h grid behind it for a zoom level. */
   function applyZoom(zoom) {
-    const hourHeight = HOUR_HEIGHT * zoom;
+    const hourHeight = HOUR_HEIGHT * Math.max(zoom, fillZoom);
     grid.style.height = `${24 * hourHeight}px`;
     grid.style.marginTop = `${-hours.start * hourHeight}px`;
     frame.style.height = `calc(${(hours.end - hours.start) * hourHeight}px + 2 * var(--spacing-sm))`;
   }
   applyZoom(state.weekZoom);
 
+  const fillObserver = new ResizeObserver(function fillHeight() {
+    const next = railQuery.matches ? measureFillZoom(scroll, frame, hours) : 0;
+    if (Math.abs(next - fillZoom) < 0.001) return;
+    fillZoom = next;
+    applyZoom(state.weekZoom);
+  });
+  fillObserver.observe(scroll);
+
   frame.appendChild(grid);
   scroll.appendChild(frame);
-  return { scroll, grid, frame, hours, applyZoom, getDayFromX, timeLine, timeColumn };
+  return {
+    scroll,
+    grid,
+    frame,
+    hours,
+    applyZoom,
+    currentZoom,
+    fillObserver,
+    getDayFromX,
+    timeLine,
+    timeColumn,
+  };
+}
+
+/**
+ * The zoom at which the visible hours exactly fill the scroll box, or 0 when
+ * they would not fit at the default height anyway (the grid then scrolls).
+ * @param {HTMLElement} scroll
+ * @param {HTMLElement} frame
+ * @param {{start: number, end: number}} hours
+ */
+function measureFillZoom(scroll, frame, hours) {
+  const scrollStyle = getComputedStyle(scroll);
+  const frameStyle = getComputedStyle(frame);
+  const available =
+    scroll.clientHeight -
+    parseFloat(scrollStyle.paddingTop) -
+    parseFloat(scrollStyle.paddingBottom) -
+    parseFloat(frameStyle.paddingTop) -
+    parseFloat(frameStyle.paddingBottom);
+  const zoom = available / ((hours.end - hours.start) * HOUR_HEIGHT);
+  if (zoom <= 1) return 0;
+  return zoom;
 }
 
 /**

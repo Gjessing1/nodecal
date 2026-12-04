@@ -15,6 +15,7 @@ let _container = null;
 let _lastRenderedWeek = null;
 let labelObserver = null;
 let gutterObserver = null;
+let fillObserver = null;
 let cancelGestures = null;
 
 /** Return the Monday of the week containing `date`. */
@@ -36,6 +37,7 @@ export function renderWeek(container, callbacks) {
   }
   labelObserver?.disconnect();
   gutterObserver?.disconnect();
+  fillObserver?.disconnect();
   cancelGestures?.();
 
   const wStart = weekStart(state.selectedDate);
@@ -92,6 +94,7 @@ export function renderWeek(container, callbacks) {
 
   const view = buildWeekGrid(days, todayDateStr, tz, callbacks);
   const { scroll, timeLine, timeColumn, hours } = view;
+  fillObserver = view.fillObserver;
   container.appendChild(scroll);
   cancelGestures = initWeekGridInteractions(view, navigate, callbacks);
   labelObserver = observeWeekEventLabels(container);
@@ -113,7 +116,7 @@ export function renderWeek(container, callbacks) {
       return;
     }
     const fromWindowTop = timeToTop(new Date(), tz) - hours.start * HOUR_HEIGHT;
-    const offset = Math.max(0, (fromWindowTop - 128) * state.weekZoom);
+    const offset = Math.max(0, (fromWindowTop - 128) * view.currentZoom());
     scroll.scrollTop = offset;
   });
 
@@ -132,6 +135,8 @@ export function destroyWeek() {
   labelObserver = null;
   gutterObserver?.disconnect();
   gutterObserver = null;
+  fillObserver?.disconnect();
+  fillObserver = null;
   cancelGestures?.();
   cancelGestures = null;
   if (state.activeView !== 'week') state.selectedWeekEventId = null;

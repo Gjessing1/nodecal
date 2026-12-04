@@ -61,9 +61,17 @@ export function buildWeekDayHeaders(days, today, callbacks) {
       showDayPopup(day, dayStr, callbacks);
     });
 
+    // Inline "Mon 30" on a phone; desktop stacks a small weekday over a large
+    // date number (week.css).
     const date = document.createElement('span');
     date.className = 'week-day-date';
-    date.textContent = `${weekday.format(day)} ${day.getDate()}`;
+    const name = document.createElement('span');
+    name.className = 'week-day-name';
+    name.textContent = weekday.format(day);
+    const number = document.createElement('span');
+    number.className = 'week-day-num';
+    number.textContent = String(day.getDate());
+    date.append(name, ' ', number);
     cell.appendChild(date);
 
     const weather = buildWeather(
