@@ -7,12 +7,14 @@ import { taskSourceVisible } from '../app/taskUtils.js';
 import { buildDayHeader, buildEventRow, buildFreeTimeRow, buildTaskRow } from './agendaRows.js';
 import { freeTimeBeforeEvents } from './agendaFreeTime.js';
 import { icon } from '../components/icons.js';
+import { initPullToLoad } from '../components/pullToLoad.js';
 
 const PAST_CHUNK_DAYS = 7;
 
 // The scroll listener lives on the view container, which survives re-renders —
 // keep a handle so each render can detach the previous one.
 let scrollHandler = null;
+let detachPull = null;
 
 /**
  * Render the agenda view into the given container element.
@@ -36,11 +38,16 @@ export function renderAgenda(
     container.removeEventListener('scroll', scrollHandler);
     scrollHandler = null;
   }
+  if (detachPull) {
+    detachPull();
+    detachPull = null;
+  }
 
   const tz = state.config.timezone;
   const today = todayLabel(tz);
   const agendaDays = state.config.agendaDays ?? 90;
-  // How many days before today are shown; grows in chunks via the "Earlier" button.
+  // How many days before today are shown; grows in chunks via the "Earlier"
+  // button or by pulling down at the top of the list.
   let pastDays = 0;
 
   // ── Category filter ──────────────────────────────────────
@@ -93,9 +100,9 @@ export function renderAgenda(
   // Understated on a phone: loading past days is occasional, the days ahead are
   // the point. On desktop muted text read as disabled, so it is a tonal button.
   earlierBtn.className =
-    'mx-auto flex min-h-agenda-earlier items-center gap-2xs rounded-full px-md text-label-medium text-text-secondary hover:bg-surface-low hover:text-text rail:my-sm rail:min-h-xl rail:bg-surface-high rail:pr-lg rail:pl-md rail:text-label-large rail:text-text rail:hover:bg-nav-indicator';
+    'group mx-auto flex min-h-agenda-earlier items-center gap-2xs rounded-full px-md text-label-medium text-text-secondary hover:bg-surface-low hover:text-text data-armed:bg-surface-high data-armed:text-text rail:my-sm rail:min-h-xl rail:bg-surface-high rail:pr-lg rail:pl-md rail:text-label-large rail:text-text rail:hover:bg-nav-indicator';
   // The bundled icon subset has expand_more only, so it is turned to point up.
-  earlierBtn.innerHTML = `${icon('expand_more', 'symbol-small rotate-180')}<span>Earlier</span>`;
+  earlierBtn.innerHTML = `${icon('expand_more', 'symbol-small rotate-180')}<span class="group-data-armed:hidden">Earlier</span><span class="hidden group-data-armed:inline">Release for earlier</span>`;
   earlierBtn.addEventListener('click', loadEarlier);
   container.appendChild(earlierBtn);
 
@@ -151,6 +158,7 @@ export function renderAgenda(
 
   scrollHandler = updateTodayChip;
   container.addEventListener('scroll', scrollHandler, { passive: true });
+  detachPull = initPullToLoad(container, earlierBtn, loadEarlier);
 
   function renderDays() {
     const fragments = [];
