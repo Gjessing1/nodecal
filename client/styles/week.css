@@ -62,7 +62,6 @@
   position: static;
   padding-inline: var(--spacing-2xs) var(--spacing-xs);
   font-size: var(--text-week-hour);
-  font-variant-numeric: tabular-nums;
 }
 
 .week-day-headers .week-time-spacer {
@@ -100,7 +99,7 @@
 
 .week-allday-row .allday-span {
   font-size: var(--text-week-event);
-  font-weight: var(--text-body-medium--font-weight);
+  font-weight: var(--text-week-event--font-weight);
   line-height: var(--text-week-event--line-height);
 }
 

@@ -100,7 +100,7 @@
 .month-event-chip {
   display: block;
   height: var(--month-chip-h);
-  font-size: var(--text-xs);
+  font-size: var(--text-month-event);
   font-weight: var(--text-body-large--font-weight);
   line-height: var(--month-chip-h);
   padding: 0 var(--spacing-xs);

@@ -26,8 +26,9 @@ export function buildDayHeader(date, dayOffset) {
     'sticky top-[var(--agenda-sticky-top,0px)] z-[4] flex items-center gap-sm border-t border-border bg-bg px-sm pt-xs pb-2xs';
 
   const title = document.createElement('span');
-  title.className = 'min-w-0 flex-1 truncate text-title-medium leading-tight';
-  if (dayOffset === 0) title.classList.add('text-today-text');
+  title.className = 'min-w-0 flex-1 truncate text-agenda-day';
+  // Today follows the profile accent, like today in Week and Month.
+  if (dayOffset === 0) title.classList.add('text-primary-action');
   title.textContent = dayTitle(date, dayOffset);
   head.appendChild(title);
 
@@ -111,9 +112,9 @@ export function buildEventRow(ev, window, onClick) {
 
   const [top, bottom] = timeLines(ev, window);
   const times = document.createElement('span');
-  times.className = `${timeColumnClass()} shrink-0 tabular-nums`;
+  times.className = `${timeColumnClass()} shrink-0`;
   times.appendChild(buildTimeLine(top, 'text-label-large'));
-  if (bottom) times.appendChild(buildTimeLine(bottom, 'text-caption text-text-muted'));
+  if (bottom) times.appendChild(buildTimeLine(bottom, 'text-caption text-text-secondary'));
 
   const bar = document.createElement('span');
   bar.className = 'my-xs w-agenda-bar shrink-0 self-stretch rounded-full';
@@ -122,7 +123,7 @@ export function buildEventRow(ev, window, onClick) {
   const info = document.createElement('span');
   info.className = 'min-w-0 flex-1';
   const title = document.createElement('span');
-  title.className = 'line-clamp-2 text-md leading-tight';
+  title.className = 'line-clamp-2 text-agenda-title';
   title.textContent = ev.title;
   const edited = modifiedTag(ev);
   if (edited) title.append(' ', edited);
@@ -132,7 +133,7 @@ export function buildEventRow(ev, window, onClick) {
   const loc = (ev.location || '').replace(/\s*;\s*/g, ', ').trim();
   if (loc) {
     const locEl = document.createElement('span');
-    locEl.className = 'block truncate text-sm leading-tight text-text-muted';
+    locEl.className = 'block truncate text-agenda-meta text-text-secondary';
     locEl.textContent = loc;
     locEl.title = ev.location;
     info.appendChild(locEl);

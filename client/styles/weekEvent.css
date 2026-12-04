@@ -104,7 +104,7 @@
   color: var(--color-text);
   font-size: clamp(var(--text-3xs), min(100cqh, 100cqw), var(--text-week-event));
   line-height: clamp(var(--text-3xs), 100cqh, var(--text-week-event--line-height));
-  font-weight: var(--text-body-medium--font-weight);
+  font-weight: var(--text-week-event--font-weight);
   white-space: normal;
   hyphens: auto;
   hyphenate-limit-chars: auto 3 3;
@@ -122,8 +122,8 @@
 .week-event .event-block-time,
 .week-event .event-block-location {
   color: color-mix(in srgb, var(--color-text) 78%, var(--color-bg));
-  font-size: var(--text-week-event);
-  line-height: var(--text-week-event--line-height);
+  font-size: var(--text-week-event-time);
+  line-height: var(--text-week-event-time--line-height);
   white-space: nowrap;
 }
 

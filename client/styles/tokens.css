@@ -11,6 +11,9 @@
   /* Base surfaces stay neutral across profiles; only interactive and selected
      elements carry the profile accent, so switching never re-themes the app. */
   --color-surface-container: var(--color-surface);
+  /* The frame behind the content surface (header, rail, quick-add). Equal to
+     the container on a phone; the rail breakpoint gives it its own tint. */
+  --color-app-bg: var(--color-surface-container);
   --color-surface-high: color-mix(in srgb, var(--color-text) 7%, var(--color-surface-container));
   --color-primary-action: color-mix(in srgb, var(--color-accent) 82%, var(--color-text));
   --color-on-primary-action: #fff;
@@ -27,6 +30,10 @@
   --color-week-day-divider: color-mix(in srgb, var(--color-week-hour-line) 75%, transparent);
   --color-week-today-tint: color-mix(in srgb, var(--color-accent) 6%, transparent);
   --color-text: #1a1a1a;
+  /* Secondary text (locations, end times, hour labels, rail labels) must hold
+     WCAG AA on the content surface and on the app frame; muted is kept for
+     truly tertiary text. */
+  --color-text-secondary: #5f6368;
   --color-text-muted: #757575;
   --color-icon-muted: var(--color-text-muted);
   --color-accent: #2563eb;
@@ -39,8 +46,6 @@
   --color-overlay-soft: rgba(0, 0, 0, 0.35);
   --color-danger: #dc2626;
   --color-star: #f59e0b;
-  --color-today-bg: #eff6ff;
-  --color-today-text: #1d4ed8;
   --color-weekend-bg: #f4f5f7;
   --color-info-bg: #eff6ff;
   --color-info-text: #1e40af;
@@ -87,18 +92,45 @@
   --text-2xs: 10px;
   --text-sm: 13px;
   --text-xs: 11px;
+  /* These names are shared with Tailwind's defaults, which would otherwise
+     supply a tighter line-height than the 1.5 the component CSS inherits. */
+  --text-xs--line-height: 1.5;
+  --text-sm--line-height: 1.5;
   --text-caption: 12px;
   --text-caption--line-height: 14px;
+  /* Per-element sizes for the calendar views. The phone values are the current
+     ones; the rail breakpoint below raises them to the desktop scale. */
   --text-week-event: 0.6875rem;
   --text-week-event--line-height: 0.875rem;
+  --text-week-event--font-weight: 400;
+  --text-week-event-time: 0.6875rem;
+  --text-week-event-time--line-height: 0.875rem;
   --text-week-hour: 0.625rem;
+  --text-month-event: 0.6875rem;
+  --text-view-title: 1rem;
+  --text-view-title--line-height: 1.5rem;
+  --text-view-title--font-weight: 500;
+  --text-agenda-day: 1rem;
+  --text-agenda-day--line-height: 1.25;
+  --text-agenda-day--font-weight: 400;
+  --text-agenda-title: 0.9375rem;
+  --text-agenda-title--line-height: 1.25;
+  --text-agenda-title--font-weight: 400;
+  --text-agenda-meta: 0.8125rem;
+  --text-agenda-meta--line-height: 1.25;
+  --text-board-heading: 0.8125rem;
+  --text-board-heading--line-height: 1.25rem;
+  --text-board-heading--font-weight: 600;
   --text-icon: 20px;
   --text-md: 15px;
   --text-lg: 18px;
+  --text-lg--line-height: 1.5;
   --text-xl: 22px;
+  --text-xl--line-height: 1.5;
   --text-symbol: 24px;
   --text-app-title: 1.25rem;
   --text-app-title--line-height: 1.5rem;
+  --text-app-title--font-weight: 400;
 
   --text-title-large: 1.375rem;
   --text-title-large--line-height: 1.75rem;
@@ -187,6 +219,27 @@
   :root {
     --nav-height: 0px;
     --app-content-left: calc(var(--app-safe-area-left) + var(--nav-rail-width));
+
+    /* Desktop type scale: Week and Month most of all, whose text was far
+       smaller than Agenda's even with room to spare. */
+    --text-app-title--font-weight: 500;
+    --text-view-title: 1.125rem;
+    --text-view-title--line-height: 1.75rem;
+    --text-view-title--font-weight: 600;
+    --text-agenda-day--font-weight: 600;
+    --text-agenda-title: 0.875rem;
+    --text-agenda-title--font-weight: 500;
+    --text-week-event: 0.75rem;
+    --text-week-event--line-height: 1rem;
+    --text-week-event--font-weight: 500;
+    --text-week-event-time: 0.6875rem;
+    --text-week-event-time--line-height: 0.9375rem;
+    --text-week-hour: 0.6875rem;
+    --text-month-event: 0.75rem;
+    --text-board-heading: 0.875rem;
+
+    /* A neutral frame the content surface sits on; it never follows the accent. */
+    --color-app-bg: #eef0f3;
   }
 }
 
@@ -201,6 +254,7 @@
     --color-border: #303236;
     --color-border-subtle: #222427;
     --color-text: #e5e7eb;
+    --color-text-secondary: #b4b8bf;
     --color-text-muted: #a3a7ae;
     --color-icon-muted: #92969d;
     --color-accent: #3b82f6;
@@ -209,8 +263,6 @@
     --color-on-primary-action: #171717;
     --color-accent-tint: color-mix(in srgb, var(--color-accent) 12%, transparent);
     --color-danger: #f87171;
-    --color-today-bg: #1e3254;
-    --color-today-text: #93c5fd;
     --color-weekend-bg: #18181b;
     --color-info-bg: #172554;
     --color-info-text: #bfdbfe;
@@ -231,6 +283,7 @@
   --color-border: #303236;
   --color-border-subtle: #222427;
   --color-text: #e5e7eb;
+  --color-text-secondary: #b4b8bf;
   --color-text-muted: #a3a7ae;
   --color-icon-muted: #92969d;
   --color-accent: #3b82f6;
@@ -239,8 +292,6 @@
   --color-on-primary-action: #171717;
   --color-accent-tint: color-mix(in srgb, var(--color-accent) 12%, transparent);
   --color-danger: #f87171;
-  --color-today-bg: #1e3254;
-  --color-today-text: #93c5fd;
   --color-weekend-bg: #18181b;
   --color-info-bg: #172554;
   --color-info-text: #bfdbfe;
@@ -248,4 +299,16 @@
   --color-error-bg: #2d1515;
   --color-error-text: #fca5a5;
   --color-error-border: #450a0a;
+}
+
+/* The dark frame sits below the content surface, so the surface reads as raised. */
+@media (min-width: 600px) and (min-height: 500px) and (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-app-bg: #0c0d0e;
+  }
+}
+@media (min-width: 600px) and (min-height: 500px) {
+  :root[data-theme='dark'] {
+    --color-app-bg: #0c0d0e;
+  }
 }

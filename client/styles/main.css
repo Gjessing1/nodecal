@@ -18,6 +18,9 @@
     color: var(--color-text);
     line-height: 1.5;
     min-height: 100dvh;
+    /* Times, dates, counts and week numbers line up in columns and do not
+       shift as they change; one rule covers every view and picker. */
+    font-variant-numeric: tabular-nums;
   }
   button {
     cursor: pointer;

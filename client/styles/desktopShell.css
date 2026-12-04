@@ -1,0 +1,58 @@
+/*
+ * Desktop shell (rail breakpoint). The views sit on one rounded content
+ * surface inset from the rail, on the tinted frame the header, rail and
+ * quick-add bar share. The phone layout keeps its edge-to-edge content.
+ */
+@media (min-width: 600px) and (min-height: 500px) {
+  :root {
+    --app-surface-inset: var(--spacing-sm);
+    --nav-indicator-height: 32px;
+  }
+
+  #app {
+    background: var(--color-app-bg);
+  }
+
+  #app-content {
+    margin: 0 calc(var(--app-surface-inset) + var(--app-safe-area-right)) var(--app-surface-inset)
+      calc(var(--app-content-left) + var(--app-surface-inset));
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--color-bg);
+  }
+
+  /* The quick-add bar rests below the surface instead of over its last rows.
+     It is still fixed, so the choices it reveals on focus grow up over the
+     surface rather than resizing the view under the pointer. */
+  .cal-quickadd-visible #app-content,
+  .tasks-quickadd-visible #app-content {
+    margin-bottom: var(--cal-quickadd-h);
+  }
+  .cal-quickadd-visible #view-container {
+    padding-bottom: var(--spacing-xl);
+  }
+  .cal-quickadd-visible #view-container:has(.month-grid),
+  .tasks-quickadd-visible #view-container {
+    padding-bottom: 0;
+  }
+  .cal-quickadd-visible .internal-scroll .grid-scroll {
+    padding-bottom: 0;
+  }
+
+  /* Navigation rail: a taller indicator, a filled icon and a heavier label
+     mark the current view; hover previews the indicator. Width is unchanged. */
+  .nav-btn:hover:not([aria-current='page']) .nav-icon::before {
+    background: var(--color-surface-high);
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  .nav-btn:hover:not([aria-current='page']) {
+    color: var(--color-text);
+  }
+  .nav-btn[aria-current='page'] {
+    font-weight: 600;
+  }
+  .nav-btn[aria-current='page'] .material-symbol {
+    font-variation-settings: 'FILL' 1;
+  }
+}
