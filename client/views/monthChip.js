@@ -1,5 +1,5 @@
 import { state, calendarById } from '../app/state.js';
-import { toTimeInputValue } from '../app/utils.js';
+import { formatTime, toTimeInputValue } from '../app/utils.js';
 import { eventDayRange, spanPosition } from './eventSpans.js';
 import { markModifiedBlock } from './occurrenceMark.js';
 import { splitCancelledTitle } from '../app/eventUtils.js';
@@ -35,11 +35,11 @@ export function buildChip(ev, dayStr, colIdx, onClick, onSelectDay) {
   // A run of days only reads as one bar if it is filled, so a timed event that
   // crosses midnight gives up the outlined single-day style.
   chip.style.setProperty('--chip-color', color);
-  if (ev.allDay || spans) {
-    chip.className = 'month-event-chip';
-  } else {
-    // Title only, no time prefix — the cell is too narrow to spend it on that.
+  const timed = !ev.allDay && !spans;
+  if (timed) {
     chip.className = 'month-event-chip month-event-timed';
+  } else {
+    chip.className = 'month-event-chip';
   }
   chip.classList.add('ripple-target', 'relative');
   if (spans) chip.classList.add('span-' + position);
@@ -51,6 +51,16 @@ export function buildChip(ev, dayStr, colIdx, onClick, onSelectDay) {
   const shown = splitCancelledTitle(ev.title);
   chip.textContent = labelled ? shown.title : '';
   if (shown.cancelled) chip.classList.add('event-cancelled', 'is-cancelled-title');
+  // A phone cell is too narrow to spend on the time, so month.css shows the dot
+  // and the time on desktop only, where a timed event is a line, not a fill.
+  if (timed) {
+    const dot = document.createElement('span');
+    dot.className = 'month-chip-dot';
+    const time = document.createElement('span');
+    time.className = 'month-chip-time';
+    time.textContent = formatTime(new Date(ev.start), state.config?.timeFormat, tz);
+    chip.prepend(dot, time);
+  }
 
   markModifiedBlock(chip, ev);
 

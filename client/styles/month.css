@@ -121,6 +121,10 @@
   box-shadow: inset var(--spacing-2xs) 0 var(--chip-color);
   border-radius: 0 3px 3px 0;
 }
+.month-chip-dot,
+.month-chip-time {
+  display: none;
+}
 .month-event-chip.occurrence-modified::after {
   border-top-color: var(--chip-color);
 }
@@ -144,6 +148,10 @@
 
 /* What did not fit, directly under the chips that did. */
 .month-more {
+  display: block;
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
   height: var(--month-more-h);
   line-height: var(--month-more-h);
   padding: 0 4px;
@@ -166,14 +174,15 @@
   padding-bottom: var(--cal-quickadd-h);
 }
 
-/* Desktop: taller strips that fit 13px titles, a 2px gap (sized so a 720px
-   window still fits two strips beside a task and a "+N" line), larger dates, and
-   adjacent-month days that are dimmed but still readable. month.js reads the
-   new sizes from these variables, so the fit stays exact. */
+/* Desktop: taller strips that fit 13px titles, a 2px gap, and a date row with
+   2px of inset over the number (together sized so a 720px window still fits two
+   strips beside a task and a "+N" line), and adjacent-month days that are
+   dimmed but still readable. month.js reads the new sizes from these
+   variables, so the fit stays exact. */
 @media (min-width: 600px) and (min-height: 500px) {
   .month-grid {
     --month-cell-pad-y: var(--spacing-2xs);
-    --month-date-row: 24px;
+    --month-date-row: 26px;
     --month-chip-h: 19px;
     --month-chip-gap: var(--spacing-2xs);
     --month-more-h: 14px;
@@ -187,18 +196,55 @@
     padding: 0 var(--spacing-control) 0 var(--spacing-sm);
     border-radius: var(--radius-week-event);
   }
+  /* Timed events are a coloured dot, the start time and the title on the cell
+     background; only all-day and multi-day events are filled bars. */
   .month-event-timed {
-    border-radius: 0 var(--radius-week-event) var(--radius-week-event) 0;
+    padding-inline-start: var(--spacing-xs);
+    background: none;
+    box-shadow: none;
+  }
+  .month-event-timed:hover {
+    background: var(--color-surface-low);
+  }
+  .month-chip-dot {
+    display: inline-block;
+    width: var(--spacing-sm);
+    height: var(--spacing-sm);
+    margin-inline-end: var(--spacing-xs);
+    border-radius: var(--radius-full);
+    background: var(--chip-color);
+    vertical-align: 0;
+  }
+  .month-chip-time {
+    display: inline;
+    margin-inline-end: var(--spacing-xs);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .month-day-num {
+    padding-inline-end: var(--spacing-2xs);
+    padding-top: var(--spacing-2xs);
+  }
+  .month-day-items {
+    flex-grow: 0;
   }
   .month-more {
     padding: 0 var(--spacing-xs);
+    border-radius: var(--radius-week-event);
+    color: var(--color-primary-action);
     font-size: var(--text-caption);
-    color: var(--color-text-secondary);
+    font-weight: var(--text-label-medium--font-weight);
   }
+  .month-more:hover {
+    background: var(--color-surface-high);
+  }
+  /* Adjacent-month days: a grey ground and a dimmed number (monthCell.js), with
+     the events still readable. */
   .month-day.other-month {
     opacity: 1;
+    background: var(--color-surface-low);
   }
   .month-day.other-month .month-day-items {
-    opacity: 0.7;
+    opacity: 0.75;
   }
 }

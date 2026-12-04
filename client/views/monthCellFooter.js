@@ -9,7 +9,7 @@ export const DATE_ROW_BOX_CLASSES =
   'inline-flex size-month-date shrink-0 items-center justify-center rounded-full';
 
 /**
- * The "+N more" line under the chips.
+ * The "+N more" line under the chips: a button, since it opens the day.
  *
  * @param {number} count - events with no room in this cell
  * @param {() => void} onSelectDay
@@ -17,7 +17,8 @@ export const DATE_ROW_BOX_CLASSES =
  */
 export function buildMoreLine(count, onSelectDay) {
   if (count === 0) return null;
-  const more = document.createElement('div');
+  const more = document.createElement('button');
+  more.type = 'button';
   more.className = 'month-more';
   more.textContent = `+${count} more`;
   more.addEventListener('click', function openDay(e) {

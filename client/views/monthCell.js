@@ -43,7 +43,8 @@ export function buildDayCell(day, curMonth, todayDateStr, layout, dayTaskList, c
   cell.appendChild(buildDayNum(day, dayStr, isOther, isToday, onSelect));
 
   // The only part of the cell allowed to shrink, so a short row loses a chip
-  // rather than cutting the task pill through the middle of a word.
+  // rather than cutting the task pill through the middle of a word. On desktop
+  // it stops growing too, so the task pill sits right under the last chip.
   const items = document.createElement('div');
   items.className = 'month-day-items min-h-0 flex-auto overflow-hidden';
   for (const ev of layout.slots) {
