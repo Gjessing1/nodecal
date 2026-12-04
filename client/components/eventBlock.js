@@ -1,6 +1,7 @@
 import { state } from '../app/state.js';
 import { markModifiedBlock } from '../views/occurrenceMark.js';
 import { getTotalHeight, timeToTop } from './timeGrid.js';
+import { splitCancelledTitle } from '../app/eventUtils.js';
 
 const CONFLICT_LABEL = 'Conflicts with another event';
 
@@ -47,7 +48,12 @@ export function buildEventBlock(
   const time = buildTimeLabel(ev, start, continuesBefore, timezone);
   const title = document.createElement('span');
   title.className = 'event-block-title';
-  title.textContent = ev.title;
+  const shown = splitCancelledTitle(ev.title);
+  title.textContent = shown.title;
+  if (shown.cancelled) {
+    block.classList.add('event-cancelled');
+    title.classList.add('is-cancelled-title');
+  }
   if (week) {
     title.lang = navigator.language || document.documentElement.lang;
     block.setAttribute('type', 'button');

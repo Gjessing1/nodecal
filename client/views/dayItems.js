@@ -1,6 +1,7 @@
 import { state, calendarById } from '../app/state.js';
 import { taskSourceVisible } from '../app/taskUtils.js';
 import { modifiedTag } from './occurrenceMark.js';
+import { splitCancelledTitle } from '../app/eventUtils.js';
 
 // What a single day holds, and how one line of it is drawn. Shared by the month
 // grid cells, the week/desktop day popup and the mobile day sheet — the three
@@ -61,7 +62,12 @@ export function buildEventRow(ev, onClick) {
   info.className = 'min-w-0 flex-1';
   const title = document.createElement('div');
   title.className = 'overflow-hidden text-md text-ellipsis whitespace-nowrap';
-  title.textContent = ev.title;
+  const shown = splitCancelledTitle(ev.title);
+  title.textContent = shown.title;
+  if (shown.cancelled) {
+    row.classList.add('event-cancelled');
+    title.classList.add('is-cancelled-title');
+  }
   info.appendChild(title);
   const meta = document.createElement('div');
   meta.className = 'text-sm text-text-muted';

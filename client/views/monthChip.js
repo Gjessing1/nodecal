@@ -2,6 +2,7 @@ import { state, calendarById } from '../app/state.js';
 import { toTimeInputValue } from '../app/utils.js';
 import { eventDayRange, spanPosition } from './eventSpans.js';
 import { markModifiedBlock } from './occurrenceMark.js';
+import { splitCancelledTitle } from '../app/eventUtils.js';
 
 // One event chip inside a month cell. A multi-day event still gets a chip per
 // day — the grid's drag-and-drop and its day taps work off real cells, and an
@@ -47,7 +48,9 @@ export function buildChip(ev, dayStr, colIdx, onClick, onSelectDay) {
   // Repeating the title in every cell is what made a run look like separate
   // events; the days in between are the bar carrying on.
   const labelled = position === 'single' || position === 'start' || colIdx === 0;
-  chip.textContent = labelled ? ev.title : '';
+  const shown = splitCancelledTitle(ev.title);
+  chip.textContent = labelled ? shown.title : '';
+  if (shown.cancelled) chip.classList.add('event-cancelled', 'is-cancelled-title');
 
   markModifiedBlock(chip, ev);
 

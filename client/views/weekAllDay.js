@@ -5,6 +5,7 @@ import { showDayPopup } from './dayPopup.js';
 import { layoutSpans } from './eventSpans.js';
 import { visibleTasks, taskRowCount, appendTaskChips } from './weekAllDayTasks.js';
 import { markModifiedBlock } from './occurrenceMark.js';
+import { splitCancelledTitle } from '../app/eventUtils.js';
 
 // The all-day strip above the week grid. It is one CSS grid — the time-column
 // spacer plus the visible days — so an event running Monday to Wednesday is a
@@ -108,7 +109,12 @@ function buildSpanBar(span, onEventClick) {
   if (span.continuesBefore) bar.appendChild(edgeMark('chevron_left'));
   const title = document.createElement('span');
   title.className = 'allday-span-title';
-  title.textContent = ev.title;
+  const shown = splitCancelledTitle(ev.title);
+  title.textContent = shown.title;
+  if (shown.cancelled) {
+    bar.classList.add('event-cancelled');
+    title.classList.add('is-cancelled-title');
+  }
   bar.appendChild(title);
   if (span.continuesAfter) bar.appendChild(edgeMark('chevron_right'));
 

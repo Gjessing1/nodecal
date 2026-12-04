@@ -17,6 +17,7 @@ import { initSwipe, initLongPressCreate } from '../components/dnd.js';
 import { initTimeGridDnd } from '../components/timeGridDnd.js';
 import { HOUR_HEIGHT } from '../components/timeGrid.js';
 import { taskSourceVisible } from '../app/taskUtils.js';
+import { splitCancelledTitle } from '../app/eventUtils.js';
 import { clipEventToDay } from './eventSegment.js';
 import { layoutTimeGridSegments } from './timeGridLayout.js';
 import { NAV_TITLE_CLASSES, createNavArrow, createNavBar, createTodayButton } from './viewNav.js';
@@ -233,7 +234,9 @@ function buildAllDayStrip(events, tasks, onEventClick, onTaskClick) {
     const chip = document.createElement('div');
     chip.className = 'allday-chip';
     chip.style.background = cal?.color || '#4a90d9';
-    chip.textContent = ev.title;
+    const shown = splitCancelledTitle(ev.title);
+    chip.textContent = shown.title;
+    if (shown.cancelled) chip.classList.add('event-cancelled', 'is-cancelled-title');
     chip.addEventListener('click', () => onEventClick(ev));
     strip.appendChild(chip);
   }

@@ -11,6 +11,13 @@
   .agenda-group + .agenda-group {
     margin-top: var(--spacing-md);
   }
+  /* A hairline day break between plain days; today's wash is its own break. */
+  .agenda-group:not(.is-today) + .agenda-group:not(.is-today) {
+    margin-top: var(--spacing-sm);
+    padding-top: var(--spacing-xs);
+    border-top: var(--spacing-hairline) solid var(--color-border-subtle);
+    border-radius: 0;
+  }
   .agenda-group.is-today {
     --agenda-day-bg: linear-gradient(var(--color-today-wash), var(--color-today-wash))
       var(--color-bg);

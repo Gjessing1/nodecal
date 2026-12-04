@@ -3,6 +3,7 @@ import { formatTime, localDateStr, getISOWeek } from '../app/utils.js';
 import { buildWeather } from '../components/weatherIcon.js';
 import { modifiedTag } from './occurrenceMark.js';
 import { icon } from '../components/icons.js';
+import { splitCancelledTitle } from '../app/eventUtils.js';
 
 // The pieces of one agenda day: its sticky header and its rows. Every row puts
 // its times in the same left column, so a run of back-to-back meetings reads
@@ -124,7 +125,12 @@ export function buildEventRow(ev, window, onClick) {
   info.className = 'min-w-0 flex-1';
   const title = document.createElement('span');
   title.className = 'line-clamp-2 text-agenda-title';
-  title.textContent = ev.title;
+  const shown = splitCancelledTitle(ev.title);
+  title.textContent = shown.title;
+  if (shown.cancelled) {
+    row.classList.add('event-cancelled');
+    title.classList.add('is-cancelled-title');
+  }
   const edited = modifiedTag(ev);
   if (edited) title.append(' ', edited);
   info.appendChild(title);
@@ -137,6 +143,9 @@ export function buildEventRow(ev, window, onClick) {
     locEl.textContent = loc;
     locEl.title = ev.location;
     info.appendChild(locEl);
+  } else {
+    // A one-line row on desktop: no blank second line under the title.
+    row.classList.add('rail:min-h-agenda-compact');
   }
 
   row.append(times, bar, info);

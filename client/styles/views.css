@@ -366,3 +366,13 @@
 button.agenda-gap:hover {
   background: var(--color-surface-low);
 }
+
+/* An Exchange "Canceled:" meeting (eventUtils.splitCancelledTitle) stays on
+   screen so the freed slot is visible, but muted and struck through in every
+   view. */
+.event-cancelled {
+  opacity: 0.6;
+}
+.is-cancelled-title {
+  text-decoration: line-through;
+}

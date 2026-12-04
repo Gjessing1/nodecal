@@ -90,9 +90,10 @@ export function renderAgenda(
   // ── Past days ────────────────────────────────────────────
   const earlierBtn = document.createElement('button');
   earlierBtn.type = 'button';
-  // Understated: loading past days is occasional, the days ahead are the point.
+  // Understated on a phone: loading past days is occasional, the days ahead are
+  // the point. On desktop muted text read as disabled, so it is a tonal button.
   earlierBtn.className =
-    'mx-auto my-2xs flex min-h-touch items-center gap-2xs rounded-full px-md text-label-medium text-text-secondary hover:bg-surface-low hover:text-text';
+    'mx-auto my-2xs flex min-h-touch items-center gap-2xs rounded-full px-md text-label-medium text-text-secondary hover:bg-surface-low hover:text-text rail:my-sm rail:min-h-xl rail:bg-surface-high rail:pr-lg rail:pl-md rail:text-label-large rail:text-text rail:hover:bg-nav-indicator';
   // The bundled icon subset has expand_more only, so it is turned to point up.
   earlierBtn.innerHTML = `${icon('expand_more', 'symbol-small rotate-180')}<span>Earlier</span>`;
   earlierBtn.addEventListener('click', loadEarlier);

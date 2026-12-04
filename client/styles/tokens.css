@@ -81,6 +81,8 @@
   --spacing-agenda-bar: 2px;
   --spacing-agenda-time: 48px;
   --spacing-agenda-time-12h: 52px;
+  /* A desktop agenda row with no location line (pointer, not touch). */
+  --spacing-agenda-compact: 36px;
   --spacing-profile-pill: 36px;
   --spacing-checkbox: 18px;
   --spacing-task-check: 20px;
