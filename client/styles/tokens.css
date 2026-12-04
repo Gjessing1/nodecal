@@ -265,6 +265,10 @@
     --text-week-hour: 0.75rem;
     --text-month-event: 0.8125rem;
     --text-board-heading: 0.9375rem;
+    /* A taller quick-add bar with a larger submit disc (desktopShell.css);
+       --quickadd-rest-h follows the bar. */
+    --spacing-composer: 48px;
+    --spacing-composer-submit: 36px;
     /* Week day headers: a small weekday over a large date number. */
     --text-week-day-num: 1.25rem;
     --text-week-day-num--line-height: 1.75rem;

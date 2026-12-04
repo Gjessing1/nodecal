@@ -10,6 +10,9 @@
     /* The bar's one-row height. main.js tracks the live height in
        --cal-quickadd-h, which grows on focus; the surface must not. */
     --quickadd-rest-h: calc(var(--spacing-composer) + 2 * var(--spacing-xs));
+    /* The type pill and the submit disc sit as far in from the field's ends
+       as from its top and bottom. */
+    --quickadd-inset: calc((var(--spacing-composer) - var(--spacing-composer-submit)) / 2);
   }
 
   #app {
@@ -62,9 +65,29 @@
   /* Quick-add: a bordered field on the surface colour with an accent ring on
      focus, so it no longer reads as a disabled grey strip. The type picker is
      a tonal pill, which replaces the hairline divider. */
+  .quickadd-field {
+    padding-inline-end: var(--quickadd-inset);
+  }
+  .quickadd-field input {
+    padding-inline-end: var(--spacing-md);
+  }
+  /* With no type picker in front, the text starts clear of the rounded end. */
+  .quickadd-field > input:first-child,
+  .quickadd-kind[hidden] + input {
+    padding-inline-start: var(--spacing-lg);
+  }
   .quickadd-field::before {
     background: var(--color-bg);
     box-shadow: inset 0 0 0 var(--spacing-hairline) var(--color-border);
+  }
+  /* The submit disc fills with the accent only once there is something to
+     send; empty, it is a faint outline so it does not read as a live button. */
+  .quickadd-submit:disabled,
+  .task-quickadd:has(#task-quick-add-input:placeholder-shown) .quickadd-submit {
+    color: var(--color-chip-outline);
+  }
+  .quickadd-submit:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-primary-action) 88%, var(--color-text));
   }
   .quickadd-field:hover::before {
     box-shadow: inset 0 0 0 var(--spacing-hairline) var(--color-chip-outline);
@@ -74,7 +97,7 @@
   }
   .quickadd-kind:not([hidden]) {
     min-height: var(--spacing-composer-submit);
-    margin-inline-start: var(--spacing-xs);
+    margin-inline-start: var(--quickadd-inset);
     padding: 0 var(--spacing-xs) 0 var(--spacing-sm);
     background: var(--color-surface-high);
     color: var(--color-text);
