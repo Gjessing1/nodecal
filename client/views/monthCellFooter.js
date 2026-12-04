@@ -4,8 +4,6 @@
 // The count sits directly under the last chip, where the eye already is when it
 // runs out of events; the week row leaves a line free for it (monthFit.js).
 
-const MAX_TASK_TITLE = 16;
-
 /** The date number and the badges beside it share one box so the row stays level. */
 export const DATE_ROW_BOX_CLASSES =
   'inline-flex size-month-date shrink-0 items-center justify-center rounded-full';
@@ -41,9 +39,10 @@ export function buildTaskPill(tasks, onSelectDay) {
 
   const pill = document.createElement('div');
   pill.className = 'month-task-pill';
+  // The pill's own ellipsis shortens the title to the cell, however wide it is.
   if (tasks.length === 1) {
-    const title = tasks[0].title;
-    pill.textContent = title.length > MAX_TASK_TITLE ? title.slice(0, MAX_TASK_TITLE) + '…' : title;
+    pill.textContent = tasks[0].title;
+    pill.title = tasks[0].title;
   } else {
     pill.textContent = `${tasks.length} tasks`;
   }

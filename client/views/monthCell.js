@@ -78,7 +78,7 @@ function buildDayNum(day, dayStr, isOther, isToday, onSelect) {
   numWrap.className =
     'month-day-num flex shrink-0 cursor-pointer items-center justify-end gap-2xs [-webkit-tap-highlight-color:transparent]';
   const numSpan = document.createElement('span');
-  numSpan.className = `${DATE_ROW_BOX_CLASSES} text-label-large`;
+  numSpan.className = `${DATE_ROW_BOX_CLASSES} text-label-large rail:text-md`;
   if (isToday) {
     numSpan.classList.add('bg-accent', 'font-bold', 'text-on-accent');
   } else if (isOther) {

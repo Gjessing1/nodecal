@@ -12,7 +12,8 @@
     margin-top: var(--spacing-md);
   }
   .agenda-group.is-today {
-    --agenda-day-bg: color-mix(in srgb, var(--color-accent) 7%, var(--color-bg));
+    --agenda-day-bg: linear-gradient(var(--color-today-wash), var(--color-today-wash))
+      var(--color-bg);
     padding-bottom: var(--spacing-xs);
     background: var(--agenda-day-bg);
   }

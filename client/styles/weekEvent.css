@@ -147,3 +147,10 @@
   margin: 0;
   background: color-mix(in srgb, var(--event-color) 60%, var(--color-text));
 }
+
+/* Desktop: rounded on every corner; the colour edge follows the curve. */
+@media (min-width: 600px) and (min-height: 500px) {
+  .week-event {
+    border-radius: var(--radius-sm);
+  }
+}

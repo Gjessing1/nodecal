@@ -31,7 +31,7 @@
 .week-day-header[aria-current='date'],
 .week-day-col.is-today,
 .week-allday-cell.is-today {
-  background-image: linear-gradient(var(--color-week-today-tint), var(--color-week-today-tint));
+  background-image: linear-gradient(var(--color-today-wash), var(--color-today-wash));
 }
 
 .week-day-weather {
@@ -113,4 +113,28 @@
 
 .week-allday-row .allday-span.occurrence-modified::after {
   border-top-color: var(--event-color);
+}
+
+/* Desktop: readable day headings, events inset from the day lines, and a shadow under the frozen rows so the time grid reads
+   as its own scrolling section. */
+@media (min-width: 600px) and (min-height: 500px) {
+  .week-day-date {
+    font-size: var(--text-sm);
+  }
+  .week-day-weather {
+    font-size: var(--text-xs);
+  }
+  .week-allday-row .allday-chip {
+    font-size: var(--text-week-event-time);
+  }
+  .week-day-headers {
+    position: relative;
+    z-index: 3;
+    box-shadow: var(--shadow-frozen);
+  }
+  .week-event {
+    --week-event-inset: 3px;
+    left: calc(var(--event-left, 0%) + var(--week-event-inset));
+    width: calc(var(--event-width, 100%) - 2 * var(--week-event-inset));
+  }
 }

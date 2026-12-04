@@ -79,7 +79,7 @@
 }
 /* A wash over whatever is beneath, so today on a weekend still reads as both. */
 .month-day.today {
-  background-image: linear-gradient(var(--color-accent-tint), var(--color-accent-tint));
+  background-image: linear-gradient(var(--color-today-wash), var(--color-today-wash));
 }
 
 .month-day-num {
@@ -164,4 +164,41 @@
 }
 .cal-quickadd-visible #view-container:has(.month-grid) {
   padding-bottom: var(--cal-quickadd-h);
+}
+
+/* Desktop: taller strips that fit 12px titles, a 2px gap (sized so a 720px
+   window still fits two strips beside a task and a "+N" line), larger dates, and
+   adjacent-month days that are dimmed but still readable. month.js reads the
+   new sizes from these variables, so the fit stays exact. */
+@media (min-width: 600px) and (min-height: 500px) {
+  .month-grid {
+    --month-cell-pad-y: var(--spacing-2xs);
+    --month-date-row: 24px;
+    --month-chip-h: 19px;
+    --month-chip-gap: var(--spacing-2xs);
+    --month-more-h: 14px;
+    --month-task-h: 18px;
+  }
+  .month-day {
+    --spacing-month-date: 24px;
+    --month-day-pad-x: var(--spacing-xs);
+  }
+  .month-event-chip {
+    padding: 0 var(--spacing-control) 0 var(--spacing-sm);
+    border-radius: var(--radius-week-event);
+  }
+  .month-event-timed {
+    border-radius: 0 var(--radius-week-event) var(--radius-week-event) 0;
+  }
+  .month-more {
+    padding: 0 var(--spacing-xs);
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
+  }
+  .month-day.other-month {
+    opacity: 1;
+  }
+  .month-day.other-month .month-day-items {
+    opacity: 0.7;
+  }
 }

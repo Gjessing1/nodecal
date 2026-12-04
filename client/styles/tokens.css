@@ -28,7 +28,9 @@
   --color-border-subtle: #eeeeee;
   --color-week-hour-line: color-mix(in srgb, var(--color-border) 75%, transparent);
   --color-week-day-divider: color-mix(in srgb, var(--color-week-hour-line) 75%, transparent);
-  --color-week-today-tint: color-mix(in srgb, var(--color-accent) 6%, transparent);
+  /* Today's wash in every view — Week's column, Month's cell, Agenda's day —
+     see-through so it follows the profile accent and the weekend tint beneath. */
+  --color-today-wash: color-mix(in srgb, var(--color-accent) 5%, transparent);
   --color-text: #1a1a1a;
   /* Secondary text (locations, end times, hour labels, rail labels) must hold
      WCAG AA on the content surface and on the app frame; muted is kept for
@@ -189,6 +191,8 @@
   --tracking-caps: 0.04em;
 
   --shadow-sheet: 0 20px 60px rgba(0, 0, 0, 0.3);
+  /* Under a frozen header row, so the grid reads as scrolling beneath it. */
+  --shadow-frozen: 0 4px 6px -4px rgba(0, 0, 0, 0.16);
 }
 
 :root {
@@ -263,6 +267,7 @@
     --color-primary-action: color-mix(in srgb, var(--color-accent) 48%, #fff);
     --color-on-primary-action: #171717;
     --color-accent-tint: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    --color-today-wash: color-mix(in srgb, var(--color-accent) 8%, transparent);
     --color-danger: #f87171;
     --color-weekend-bg: #18181b;
     --color-info-bg: #172554;
@@ -292,6 +297,7 @@
   --color-primary-action: color-mix(in srgb, var(--color-accent) 48%, #fff);
   --color-on-primary-action: #171717;
   --color-accent-tint: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --color-today-wash: color-mix(in srgb, var(--color-accent) 8%, transparent);
   --color-danger: #f87171;
   --color-weekend-bg: #18181b;
   --color-info-bg: #172554;
