@@ -147,6 +147,7 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
   presetWrap.className = 'flex flex-wrap items-center gap-xs';
   const presetSel = document.createElement('select');
   presetSel.className = 'min-w-rec-preset flex-1';
+  presetSel.setAttribute('aria-label', 'Repeat');
 
   // Inline extras: interval shown next to the preset select for weekly/custom
   const inlineExtra = document.createElement('span');

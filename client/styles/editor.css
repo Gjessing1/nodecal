@@ -1,0 +1,250 @@
+/* ── Event and task editor ─────────────────────────────────
+   The sheet's own shell (overlay, sizing, animation) stays in main.css; this
+   file holds the editor's sections: date and time, the icon-led property rows,
+   the growing description, the scope hint and the sticky action bar. */
+
+/* ── Sticky action bar ──────────────────────────────────── */
+/* The bar carries the sheet's bottom padding (and safe area) itself, so it can
+   sit flush against the sheet's edge while the form scrolls under it. */
+.modal-sheet:has(.modal-footer) {
+  padding-bottom: 0;
+}
+.modal-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-md) calc(-1 * var(--sheet-pad-end)) 0 calc(-1 * var(--sheet-pad-start));
+  padding: var(--spacing-sm) var(--sheet-pad-end)
+    calc(var(--spacing-md) + var(--app-safe-area-bottom)) var(--sheet-pad-start);
+  /* The sheet's own surface, whichever sheet class supplied it. */
+  background: inherit;
+  border-top: var(--spacing-hairline) solid var(--color-border-subtle);
+}
+.modal-footer .btn-primary {
+  flex: none;
+  min-width: calc(2 * var(--spacing-xl));
+}
+/* Delete is a text button: reachable, but no fill competing with Save. */
+.modal-footer .btn-text-danger {
+  margin-left: calc(-1 * var(--spacing-sm));
+  padding: 0 var(--spacing-md) 0 var(--spacing-sm);
+}
+
+/* ── Date and time ──────────────────────────────────────── */
+.when-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+.when-allday {
+  display: flex;
+  align-items: center;
+  min-height: var(--spacing-touch);
+  font-size: var(--text-body-large);
+  cursor: pointer;
+}
+.when-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+.when-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+.when-label {
+  flex: 0 0 calc(var(--spacing-editor-lead) - var(--spacing-sm));
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+.when-date {
+  flex: 1;
+  min-width: 0;
+}
+/* Date and time controls share one height, so a row never looks ragged. */
+.when-date .date-picker-btn,
+.when-time button,
+.when-time input[type='time'] {
+  height: var(--spacing-xl);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.when-date .date-picker-btn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.when-time .tp-wrap {
+  display: block;
+}
+.when-time button,
+.when-time input[type='time'] {
+  min-width: var(--container-time-field);
+}
+.when-error {
+  padding-left: var(--spacing-editor-lead);
+}
+
+/* Shared leading column for the All-day row and the property rows. */
+/* Doubled with .material-symbol, which sets its own 1em width later. */
+.material-symbol.when-icon,
+.material-symbol.prop-row-icon {
+  width: var(--spacing-editor-lead);
+  flex-shrink: 0;
+  color: var(--color-icon-muted);
+}
+
+/* ── Material 3 switch ──────────────────────────────────── */
+.m3-switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: var(--spacing-switch-w);
+  height: var(--spacing-switch-h);
+  margin: 0;
+  padding: 0;
+  border: var(--spacing-2xs) solid var(--color-chip-outline);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+}
+.m3-switch::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc((var(--spacing-switch-h) - 2 * var(--spacing-2xs) - var(--spacing-switch-thumb)) / 2);
+  width: var(--spacing-switch-thumb);
+  height: var(--spacing-switch-thumb);
+  border-radius: var(--radius-full);
+  background: var(--color-chip-outline);
+  transform: translateY(-50%);
+  transition:
+    left 150ms cubic-bezier(0.2, 0, 0, 1),
+    width 150ms,
+    height 150ms,
+    background-color 150ms;
+}
+.m3-switch:checked {
+  border-color: var(--color-primary-action);
+  background: var(--color-primary-action);
+}
+.m3-switch:checked::before {
+  left: calc(var(--spacing-switch-w) - 3 * var(--spacing-2xs) - var(--spacing-switch-thumb-on));
+  width: var(--spacing-switch-thumb-on);
+  height: var(--spacing-switch-thumb-on);
+  background: var(--color-on-primary-action);
+}
+.m3-switch:focus-visible {
+  outline: var(--spacing-2xs) solid var(--color-accent);
+  outline-offset: var(--spacing-2xs);
+}
+
+/* ── Optional properties as icon-led rows ───────────────── */
+.prop-rows {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--spacing-md);
+}
+.prop-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--spacing-touch);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+.prop-row:hover {
+  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+}
+.prop-row-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-body-large);
+  color: var(--color-text-secondary);
+}
+.prop-row-text.has-value {
+  color: var(--color-text);
+}
+.prop-row-chevron {
+  color: var(--color-icon-muted);
+  transition: transform 150ms;
+}
+.prop-row[aria-expanded='true'] .prop-row-chevron {
+  transform: rotate(180deg);
+}
+.prop-row-body {
+  padding: var(--spacing-xs) 0 var(--spacing-sm) var(--spacing-editor-lead);
+}
+.prop-row-body[hidden] {
+  display: none;
+}
+
+/* ── Description / notes ────────────────────────────────── */
+.field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.field-expand-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-lg);
+  height: var(--spacing-lg);
+  border-radius: var(--radius-full);
+  color: var(--color-icon-muted);
+}
+/* Keep a 48px target around the small icon. */
+.field-expand-btn::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--spacing-lg) - var(--spacing-touch)) / 2);
+}
+.field-expand-btn:hover {
+  background: var(--color-surface);
+}
+/* About two lines empty, growing with the text up to a cap; no drag handle. */
+.modal-field textarea.grow-textarea {
+  resize: none;
+  field-sizing: content;
+  min-height: calc(2lh + 2 * var(--spacing-sm) + 2 * var(--spacing-hairline));
+  max-height: calc(10lh + 2 * var(--spacing-sm) + 2 * var(--spacing-hairline));
+  overflow-y: auto;
+}
+.description-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  max-width: var(--container-sheet);
+  height: 100%;
+}
+.description-editor .btn-primary {
+  flex: none;
+}
+.description-editor-text {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  resize: none;
+  font-size: var(--text-body-large);
+  line-height: 1.5;
+}
+
+/* ── Scope hint ─────────────────────────────────────────── */
+.field-hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}

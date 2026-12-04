@@ -178,6 +178,88 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     assert.equal(field('#modal-overlay').className, '');
   });
 
+  test('optional properties show their values collapsed and still save', () => {
+    openEdit({
+      title: 'Dentist',
+      start: '2026-09-28T08:00:00Z',
+      end: '2026-09-28T09:00:00Z',
+      calendarId: 'personal',
+      location: 'Storgata 1',
+      url: 'https://example.com',
+      alarmMinutes: 15,
+      rrule: 'FREQ=WEEKLY;BYDAY=MO',
+      categories: ['health'],
+    });
+    const rows = [...globalThis.document.querySelectorAll('.prop-row')];
+    const texts = rows.map((row) => row.textContent.replace(/\s+/g, ' ').trim());
+    assert.ok(texts.some((t) => t.includes('Storgata 1 · https://example.com')));
+    assert.ok(texts.some((t) => t.includes('15 min before')));
+    assert.ok(texts.some((t) => t.includes('Every week on Monday')));
+    assert.ok(texts.some((t) => t.includes('health')));
+    for (const row of rows) assert.equal(row.getAttribute('aria-expanded'), 'false');
+    assert.equal(field('#f-location').closest('.prop-row-body').hidden, true);
+    field('#f-save').click();
+    assert.equal(saved.location, 'Storgata 1');
+    assert.equal(saved.url, 'https://example.com');
+    assert.equal(saved.alarmMinutes, 15);
+    assert.equal(saved.rrule, 'FREQ=WEEKLY;BYDAY=MO');
+    assert.deepEqual(saved.categories, ['health']);
+  });
+
+  test('empty properties show their label and expand on tap', () => {
+    openNew('2026-09-28T08:00:00Z');
+    const locRow = field('#f-location').closest('#f-location-url-wrap').querySelector('.prop-row');
+    assert.equal(
+      locRow.textContent.trim().replace(/\s+/g, ' '),
+      'location_on Location / URL expand_more',
+    );
+    locRow.click();
+    assert.equal(locRow.getAttribute('aria-expanded'), 'true');
+    assert.equal(field('#f-location').closest('.prop-row-body').hidden, false);
+    field('#f-location').value = 'Café';
+    locRow.click();
+    assert.match(locRow.textContent, /Café/);
+  });
+
+  test('the footer keeps Save primary and Delete a text button', () => {
+    openEdit({
+      title: 'Dentist',
+      start: '2026-09-28T08:00:00Z',
+      end: '2026-09-28T09:00:00Z',
+      calendarId: 'personal',
+    });
+    const footer = field('.modal-footer');
+    assert.ok(footer.querySelector('#f-save.btn-primary'));
+    assert.ok(footer.querySelector('#f-delete.btn-text-danger'));
+    assert.equal(footer.querySelector('.btn-danger'), null);
+    assert.equal(field('#f-allday').getAttribute('role'), 'switch');
+    assert.ok(field('#f-allday').closest('.when-group'));
+    assert.equal(field('#f-desc').getAttribute('rows'), '2');
+  });
+
+  test('a recurring event keeps the scope visible and explains it', () => {
+    openEdit({
+      title: 'Standup',
+      start: '2026-09-28T08:00:00Z',
+      end: '2026-09-28T08:15:00Z',
+      calendarId: 'personal',
+      recurring: true,
+      uid: 'standup',
+      occurrenceDate: '2026-09-28T08:00:00Z',
+      rrule: 'FREQ=DAILY',
+    });
+    assert.equal(field('#f-scope').value, 'future');
+    assert.equal(
+      field('#f-scope-hint').textContent,
+      'Changes will also affect future occurrences.',
+    );
+    field('#f-scope').value = 'single';
+    field('#f-scope').dispatchEvent(new Event('change'));
+    assert.equal(field('#f-scope-hint').textContent, 'Only this occurrence changes.');
+    field('#f-save').click();
+    assert.equal(saved.recurringScope, 'single');
+  });
+
   test('timed end before start keeps the modal open with an error', () => {
     openNew('2026-09-28T08:00:00Z');
     field('#f-title').value = 'Meeting';

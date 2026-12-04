@@ -8,12 +8,11 @@ import {
 } from './taskStatusFields.js';
 import { esc } from '../app/utils.js';
 import { buildRecurrenceEditor } from './recurrenceUI.js';
-import {
-  buildDatePickerButton,
-  mountLocationUrlSection,
-  mountCollapsibleToggle,
-  wireCategoryUI,
-} from './modalHelpers.js';
+import { buildDatePickerButton, mountLocationUrlSection, wireCategoryUI } from './modalHelpers.js';
+import { mountPropertyRow, selectedLabel } from './propertyRow.js';
+import { repeatSummary } from './rruleParser.js';
+import { descriptionFieldHtml, mountDescriptionField } from './descriptionField.js';
+import { editorFooterHtml } from './editorFooter.js';
 import { trapFocus } from './focusTrap.js';
 
 const MODE_BTN_CLASSES = 'flex-1 border-r border-border p-sm text-sm last:border-r-0';
@@ -96,31 +95,13 @@ export function openTaskModal(task, { onSave, onDelete }) {
       <div id="tm-due-wrap"></div>
     </div>
 
-    <div id="tm-location-url-wrap" class="collapsible-field-wrap"></div>
+    ${descriptionFieldHtml({ id: 'tm-desc', label: 'Notes', value: task.description || '' })}
 
-    <div class="modal-field">
-      <label>Notes</label>
-      <textarea id="tm-desc" rows="4">${esc(task.description || '')}</textarea>
-    </div>
-
-    <div class="modal-field">
-      <div id="tm-cat-toggle" class="collapsible-field-wrap"></div>
-      <div id="tm-cat-body">
-        <div class="tm-cats-combined">
-          <div id="tm-cats-chips" class="tm-cats-chips-inline"></div>
-          <input type="text" id="tm-cat-input" placeholder="Add category…" autocomplete="off">
-          <button type="button" id="tm-cat-add" class="btn btn-ghost tm-cat-add-btn">+</button>
-          <ul class="tasks-autocomplete tm-cat-autocomplete" style="display:none"></ul>
-        </div>
-      </div>
-    </div>
-
-    <div id="tm-rr-toggle" class="collapsible-field-wrap"></div>
-    <div id="tm-rr-body">
-      <div class="modal-row modal-row-start">
+    <div class="prop-rows">
+      <div id="tm-rec-row"></div>
+      <div id="tm-rec-body">
         <div class="modal-field">
-          <label>Repeat</label>
-          <div class="mb-sm flex overflow-hidden rounded-sm border border-border">
+          <div class="mb-sm flex overflow-hidden rounded-sm border border-border" role="group" aria-label="Repeat mode">
             <button type="button" class="${modeBtnClasses(!isRecAfterCompletion)}" data-mode="fixed">Fixed</button>
             <button type="button" class="${modeBtnClasses(isRecAfterCompletion)}" data-mode="after">After done</button>
           </div>
@@ -130,8 +111,9 @@ export function openTaskModal(task, { onSave, onDelete }) {
               Every
               <!-- The width is important: .modal-field input stretches inputs to 100%. -->
               <input type="number" id="tm-after-n" class="w-after-field! p-sm text-center text-md" min="1" max="999"
+                     aria-label="Interval"
                      value="${esc(task.recurringInterval?.replace(/[dw]$/, '') || '1')}">
-              <select id="tm-after-unit" class="min-w-after-unit p-sm text-md">
+              <select id="tm-after-unit" class="min-w-after-unit p-sm text-md" aria-label="Unit">
                 <option value="d"${/d$/.test(task.recurringInterval || '') ? ' selected' : ''}>day(s)</option>
                 <option value="w"${/w$/.test(task.recurringInterval || '') ? ' selected' : ''}>week(s)</option>
               </select>
@@ -139,8 +121,14 @@ export function openTaskModal(task, { onSave, onDelete }) {
             </div>
           </div>
         </div>
+        <div id="tm-rec-fixed" style="${isRecAfterCompletion ? 'display:none' : ''}"
+             data-rrule="${esc(isRecRrule ? task.rrule || '' : '')}"></div>
+      </div>
+
+      <div id="tm-reminder-row"></div>
+      <div id="tm-reminder-body">
         <div class="modal-field">
-          <label>Reminder</label>
+          <label for="tm-reminder">Remind me</label>
           <select id="tm-reminder">
             <option value="none"           ${!task.taskReminder || task.taskReminder === 'none' ? 'selected' : ''}>None</option>
             <option value="on-due"         ${task.taskReminder === 'on-due' ? 'selected' : ''}>Morning on due</option>
@@ -150,16 +138,24 @@ export function openTaskModal(task, { onSave, onDelete }) {
             <option value="custom"         ${task.taskReminder?.startsWith('custom') ? 'selected' : ''}>Custom…</option>
           </select>
         </div>
+        <div class="modal-field" id="tm-reminder-custom-row" style="${task.taskReminder?.startsWith('custom') ? '' : 'display:none'}">
+          <label for="tm-reminder-custom-hours">Hours before morning time on due date</label>
+          <input type="number" id="tm-reminder-custom-hours" value="${task.taskReminder?.startsWith('custom') ? task.taskReminder.replace('custom-', '').replace('h', '') : ''}" min="1" max="720" placeholder="e.g. 4">
+        </div>
+      </div>
+
+      <div id="tm-location-url-wrap"></div>
+
+      <div id="tm-cat-row"></div>
+      <div id="tm-cat-body">
+        <div class="tm-cats-combined">
+          <div id="tm-cats-chips" class="tm-cats-chips-inline"></div>
+          <input type="text" id="tm-cat-input" placeholder="Add category…" autocomplete="off" aria-label="Add category">
+          <button type="button" id="tm-cat-add" class="btn btn-ghost tm-cat-add-btn" aria-label="Add category">+</button>
+          <ul class="tasks-autocomplete tm-cat-autocomplete" style="display:none"></ul>
+        </div>
       </div>
     </div>
-
-    <div class="modal-field" id="tm-reminder-custom-row" style="${task.taskReminder?.startsWith('custom') ? '' : 'display:none'}">
-      <label>Hours before morning time on due date</label>
-      <input type="number" id="tm-reminder-custom-hours" value="${task.taskReminder?.startsWith('custom') ? task.taskReminder.replace('custom-', '').replace('h', '') : ''}" min="1" max="720" placeholder="e.g. 4">
-    </div>
-
-    <div id="tm-rec-fixed" style="${isRecAfterCompletion ? 'display:none' : ''}"
-         data-rrule="${esc(isRecRrule ? task.rrule || '' : '')}"></div>
 
     <div class="modal-row">
       <div class="modal-field">
@@ -172,11 +168,7 @@ export function openTaskModal(task, { onSave, onDelete }) {
       </div>
     </div>
 
-    <div class="modal-actions">
-      <button class="btn btn-primary" id="tm-save">Save</button>
-      ${task.uid ? '<button class="btn btn-ghost" id="tm-delete" style="color:var(--color-danger)">Delete</button>' : ''}
-      <button class="btn btn-ghost" id="tm-cancel">Cancel</button>
-    </div>
+    ${editorFooterHtml({ prefix: 'tm', canDelete: !!task.uid })}
   `;
 
   // ── Due date picker button ─────────────────────────────────────────────────
@@ -192,22 +184,10 @@ export function openTaskModal(task, { onSave, onDelete }) {
     initUrl: task.url || '',
   });
 
-  // ── Reminder / Repeat collapse when unused ────────────────────────────────
-  mountCollapsibleToggle(sheet.querySelector('#tm-rr-toggle'), sheet.querySelector('#tm-rr-body'), {
-    label: '+ Reminder / Repeat',
-    hasContent:
-      !!(task.taskReminder && task.taskReminder !== 'none') ||
-      !!(isRecRrule || isRecAfterCompletion),
-  });
+  mountDescriptionField(sheet, { id: 'tm-desc', label: 'Notes' });
 
-  // ── Categories (collapsible) ──────────────────────────────────────────────
+  // ── Categories ────────────────────────────────────────────────────────────
   const modalCats = [...taskCats];
-  mountCollapsibleToggle(
-    sheet.querySelector('#tm-cat-toggle'),
-    sheet.querySelector('#tm-cat-body'),
-    { label: 'Categories', hasContent: taskCats.length > 0 },
-  );
-
   const catCtrl = wireCategoryUI(
     sheet.querySelector('#tm-cats-chips'),
     sheet.querySelector('#tm-cat-input'),
@@ -215,6 +195,28 @@ export function openTaskModal(task, { onSave, onDelete }) {
     sheet.querySelector('.tm-cat-autocomplete'),
     modalCats,
     existingCats,
+  );
+  mountPropertyRow(sheet.querySelector('#tm-cat-row'), sheet.querySelector('#tm-cat-body'), {
+    icon: 'sell',
+    label: 'Categories',
+    summarize: () => modalCats.join(', '),
+  });
+
+  // ── Reminder ──────────────────────────────────────────────────────────────
+  const reminderSel = /** @type {HTMLSelectElement} */ (sheet.querySelector('#tm-reminder'));
+  mountPropertyRow(
+    sheet.querySelector('#tm-reminder-row'),
+    sheet.querySelector('#tm-reminder-body'),
+    {
+      icon: 'notifications',
+      label: 'Reminder',
+      summarize: function summarizeReminder() {
+        if (reminderSel.value === 'none') return '';
+        if (reminderSel.value !== 'custom') return selectedLabel(reminderSel);
+        const hours = parseInt(field(sheet, '#tm-reminder-custom-hours').value);
+        return hours > 0 ? `${hours} h before morning on due date` : '';
+      },
+    },
   );
 
   // ── Recurrence mode toggle + editor ──────────────────────────────────────
@@ -253,6 +255,19 @@ export function openTaskModal(task, { onSave, onDelete }) {
       });
     },
   );
+
+  mountPropertyRow(sheet.querySelector('#tm-rec-row'), sheet.querySelector('#tm-rec-body'), {
+    icon: 'repeat',
+    label: 'Repeat',
+    summarize: function summarizeTaskRepeat() {
+      if (recMode === 'after') {
+        const n = parseInt(field(sheet, '#tm-after-n').value) || 1;
+        const unit = field(sheet, '#tm-after-unit').value === 'w' ? 'week' : 'day';
+        return `${n} ${unit}${n === 1 ? '' : 's'} after done`;
+      }
+      return repeatSummary(fixedContainer?.dataset.rrule);
+    },
+  });
 
   sheet.querySelector('#tm-reminder').addEventListener('change', (e) => {
     /** @type {HTMLElement} */ (sheet.querySelector('#tm-reminder-custom-row')).style.display =

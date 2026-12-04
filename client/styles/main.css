@@ -125,14 +125,16 @@
   display: none;
 }
 .modal-sheet {
+  /* Named so the editor's sticky action bar (editor.css) can reach the edges. */
+  --sheet-pad-start: calc(var(--spacing-md) + var(--app-safe-area-left));
+  --sheet-pad-end: calc(var(--spacing-md) + var(--app-safe-area-right));
+  --sheet-pad-bottom: calc(var(--spacing-md) + var(--app-safe-area-bottom));
   background: var(--color-surface-high);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   width: 100%;
   max-height: 90dvh;
   overflow-y: auto;
-  padding: var(--spacing-md) calc(var(--spacing-md) + var(--app-safe-area-right))
-    calc(var(--spacing-md) + var(--app-safe-area-bottom))
-    calc(var(--spacing-md) + var(--app-safe-area-left));
+  padding: var(--spacing-md) var(--sheet-pad-end) var(--sheet-pad-bottom) var(--sheet-pad-start);
 }
 
 /* On larger screens: centered dialog with max-width */
@@ -146,7 +148,9 @@
     max-width: 540px;
     max-height: 85dvh;
     border-radius: var(--radius-lg);
-    padding: var(--spacing-md) var(--spacing-lg) var(--spacing-md);
+    --sheet-pad-start: var(--spacing-lg);
+    --sheet-pad-end: var(--spacing-lg);
+    --sheet-pad-bottom: var(--spacing-md);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   }
   .modal-handle {
@@ -265,72 +269,9 @@
   white-space: pre-wrap;
   color: var(--color-text-muted);
 }
-/* Collapsible field wrappers — consistent vertical spacing */
+/* Collapsible field wrappers (batch shift) — consistent vertical spacing */
 .collapsible-field-wrap {
   margin-bottom: var(--spacing-xs);
-}
-.modal-collapsibles-row {
-  display: flex;
-  gap: var(--spacing-md);
-  flex-wrap: wrap;
-  margin-bottom: var(--spacing-md);
-}
-.modal-collapsibles-row .collapsible-field-wrap {
-  margin-bottom: 0;
-}
-.modal-collapsibles-row .collapsible-expanded {
-  flex: 0 0 100%;
-}
-.collapsible-summary-row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-.collapsible-summary-text {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Calendar + All-day combined row */
-.modal-cal-allday-row {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-md);
-}
-.modal-cal-field {
-  flex: 1;
-  margin-bottom: 0 !important;
-}
-.modal-allday-toggle {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  padding-bottom: 2px;
-}
-.modal-allday-toggle label {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  font-weight: 500;
-  white-space: nowrap;
-}
-.modal-allday-toggle input[type='checkbox'] {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--color-accent);
-  border: none;
-  padding: 0;
-}
-.recurring-scope-field {
-  background: var(--color-accent-light);
-  border-radius: var(--radius-sm);
-  padding: var(--spacing-sm);
 }
 /* ── Modified occurrence ─────────────────────────────────
    An occurrence edited out of its series. On a chip, a block or an all-day bar
@@ -378,12 +319,7 @@
   opacity: 0.8;
 }
 .occurrence-modified-note {
-  background: var(--color-accent-light);
-  border-radius: var(--radius-sm);
-  padding: var(--spacing-sm);
   margin-bottom: var(--spacing-md);
-  font-size: var(--text-sm);
-  color: var(--color-text);
 }
 
 .url-open-link {
@@ -410,15 +346,25 @@
 /* Shared button primitives sit in the components layer so a utility on the
    same element (a colour, a tighter padding) wins without important modifiers. */
 @layer components {
+  /* Material 3 common buttons: full-pill, 40px high. */
   .btn {
-    padding: var(--spacing-sm) var(--spacing-md);
-    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    min-height: var(--spacing-xl);
+    padding: 0 var(--spacing-lg);
+    border-radius: var(--radius-full);
+    font-size: var(--text-label-large);
     font-weight: 500;
   }
   .btn-primary {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+    background: var(--color-primary-action);
+    color: var(--color-on-primary-action);
     flex: 1;
+  }
+  .btn-primary:hover {
+    background: color-mix(in srgb, var(--color-on-primary-action) 8%, var(--color-primary-action));
   }
   .btn-danger {
     background: var(--color-danger);
@@ -427,47 +373,14 @@
   .btn-ghost {
     color: var(--color-text-muted);
   }
-}
-
-/* ── Event modal datetime row (start → end) ────────────── */
-.modal-datetime-row {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-md);
-}
-.datetime-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  min-width: 0;
-}
-.datetime-col input[type='date'] {
-  width: 100%;
-}
-.datetime-inputs {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-.datetime-inputs .date-picker-btn {
-  flex: 1;
-  width: auto;
-}
-.datetime-inputs .tp-wrap {
-  flex-shrink: 0;
-}
-.datetime-label {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  font-weight: 500;
-}
-.datetime-arrow {
-  color: var(--color-text-muted);
-  font-size: 20px;
-  padding-top: 26px; /* align with inputs after label */
-  flex-shrink: 0;
+  .btn-text-danger {
+    color: var(--color-danger);
+  }
+  /* Text buttons show an 8% state layer of their own colour on hover. */
+  .btn-ghost:hover,
+  .btn-text-danger:hover {
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+  }
 }
 
 /* ── Offline read-only mode ─────────────────────────────── */

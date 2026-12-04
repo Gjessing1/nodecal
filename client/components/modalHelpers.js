@@ -5,6 +5,7 @@
 
 import { showDatePicker } from './datePicker.js';
 import { esc } from '../app/utils.js';
+import { mountPropertyRow } from './propertyRow.js';
 
 /**
  * Build a date-picker display button and append it to wrapEl.
@@ -54,144 +55,54 @@ export function buildDatePickerButton(inputEl, wrapEl, opts = {}) {
 }
 
 /**
- * Mount a collapsible Location + URL row inside wrap.
- * Collapsed: shows "📍 loc  🔗 url" summary (or "+ Location / URL" if empty).
- * Expanded: shows two inputs + "− Remove / − Clear & collapse" button.
+ * Location and URL as one icon-led row (see propertyRow.js) whose collapsed
+ * line shows what is set; the two inputs live in its body.
  *
  * @param {HTMLElement} wrap
- * @param {{ locId, urlId, initLoc?, initUrl?, showUrlLink? }} opts
+ * @param {{ locId: string, urlId: string, initLoc?: string, initUrl?: string, showUrlLink?: boolean }} opts
  *   showUrlLink — event modal shows an "↗ Open" link; task modal does not
  */
 export function mountLocationUrlSection(wrap, opts) {
   const { locId, urlId, showUrlLink = false } = opts;
-  let initLoc = opts.initLoc ?? '';
-  let initUrl = opts.initUrl ?? '';
   if (!wrap) return;
+  const rowHost = document.createElement('div');
+  const body = document.createElement('div');
+  body.innerHTML = `
+    <div class="modal-field">
+      <label for="${locId}">Location</label>
+      <input type="text" id="${locId}" value="${esc(opts.initLoc ?? '')}" placeholder="Location (optional)" autocomplete="off">
+    </div>
+    <div class="modal-field">
+      <label for="${urlId}">URL</label>
+      <input type="url" id="${urlId}" value="${esc(opts.initUrl ?? '')}" placeholder="https://…">
+    </div>`;
+  wrap.replaceChildren(rowHost, body);
+  const locInput = /** @type {HTMLInputElement} */ (body.querySelector(`#${locId}`));
+  const urlInput = /** @type {HTMLInputElement} */ (body.querySelector(`#${urlId}`));
 
-  function mount(expanded) {
-    wrap.innerHTML = '';
-    wrap.classList.toggle('collapsible-expanded', expanded);
-    if (!expanded) {
-      const locVal = initLoc;
-      const urlVal = initUrl;
-      if (locVal || urlVal) {
-        const row = document.createElement('div');
-        row.className = 'collapsible-summary-row';
-        const text = document.createElement('span');
-        text.className = 'collapsible-summary-text';
-        text.textContent = [locVal && `📍 ${locVal}`, urlVal && `🔗 ${urlVal}`]
-          .filter(Boolean)
-          .join('  ');
-        const expandBtn = document.createElement('button');
-        expandBtn.type = 'button';
-        expandBtn.className = 'add-field-btn';
-        expandBtn.textContent = 'Edit';
-        expandBtn.addEventListener('click', () => mount(true));
-        row.append(text, expandBtn);
-        wrap.appendChild(row);
-      } else {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'add-field-btn';
-        btn.textContent = '+ Location / URL';
-        btn.addEventListener('click', () => mount(true));
-        wrap.appendChild(btn);
-      }
-    } else {
-      // Clickable header — collapses back to summary on click
-      const hdr = document.createElement('button');
-      hdr.type = 'button';
-      hdr.className = 'add-field-btn';
-      hdr.textContent = '− Location / URL';
-      hdr.style.marginBottom = 'var(--spacing-xs)';
-      hdr.addEventListener('click', () => {
-        // Persist current input values as initLoc/initUrl before collapsing
-        const locEl = /** @type {HTMLInputElement|null} */ (wrap.querySelector(`#${locId}`));
-        const urlEl = /** @type {HTMLInputElement|null} */ (wrap.querySelector(`#${urlId}`));
-        initLoc = locEl?.value.trim() ?? initLoc;
-        initUrl = urlEl?.value.trim() ?? initUrl;
-        mount(false);
-      });
-      wrap.appendChild(hdr);
-
-      const inputRow = document.createElement('div');
-      inputRow.innerHTML = `
-        <div class="modal-row">
-          <div class="modal-field">
-            <label>Location</label>
-            <input type="text" id="${locId}" value="${esc(initLoc)}" placeholder="Location (optional)" autocomplete="off">
-          </div>
-          <div class="modal-field">
-            <label>URL</label>
-            <input type="url" id="${urlId}" value="${esc(initUrl)}" placeholder="https://…">
-          </div>
-        </div>`;
-      wrap.appendChild(inputRow);
-
-      const urlInput = /** @type {HTMLInputElement|null} */ (wrap.querySelector(`#${urlId}`));
-
-      if (showUrlLink && urlInput) {
-        function updateUrlLink() {
-          wrap.querySelector('.url-open-link')?.remove();
-          if (urlInput.value.trim()) {
-            const link = document.createElement('a');
-            link.href = urlInput.value.trim();
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.textContent = '↗ Open';
-            link.className = 'url-open-link btn btn-ghost';
-            urlInput.parentElement.appendChild(link);
-          }
-        }
-        updateUrlLink();
-        urlInput.addEventListener('input', updateUrlLink);
-      }
-    }
-  }
-  mount(!!(initLoc || initUrl));
-}
-
-/**
- * Mount a persistent collapsible toggle header.
- * Clicking the header toggles the body open/closed.
- * Starts expanded when hasContent is true, unless defaultExpanded overrides it.
- * A section that is collapsed while holding content gets a dot on its header, so
- * the user can see a reminder or a repeat rule is set without opening it.
- *
- * @param {HTMLElement} toggleEl - container for the header button
- * @param {HTMLElement} bodyEl   - the section to show/hide
- * @param {{ label?: string, hasContent?: boolean, defaultExpanded?: boolean, onToggle?: (expanded: boolean) => void }} [opts]
- */
-export function mountCollapsibleToggle(
-  toggleEl,
-  bodyEl,
-  { label, hasContent, defaultExpanded, onToggle } = {},
-) {
-  if (!toggleEl || !bodyEl) return;
-  toggleEl.innerHTML = '';
-
-  const cleanLabel = label.replace(/^\+\s*/, '');
-  let expanded = defaultExpanded ?? hasContent;
-  bodyEl.style.display = expanded ? '' : 'none';
-
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'add-field-btn';
-  btn.style.cssText = 'display:flex;align-items:center;gap:4px;';
-  function update() {
-    const dot = !expanded && hasContent ? ' •' : '';
-    btn.textContent = (expanded ? '− ' : '+ ') + cleanLabel + dot;
-    btn.classList.toggle('has-content', !expanded && !!hasContent);
-  }
-  update();
-  btn.addEventListener('click', () => {
-    expanded = !expanded;
-    bodyEl.style.display = expanded ? '' : 'none';
-    update();
-    onToggle?.(expanded);
+  mountPropertyRow(rowHost, body, {
+    icon: 'location_on',
+    label: 'Location / URL',
+    summarize: function summarizeLocation() {
+      const parts = [locInput.value.trim(), urlInput.value.trim()];
+      return parts.filter(Boolean).join(' · ');
+    },
   });
-  toggleEl.appendChild(btn);
-  onToggle?.(expanded); // report initial state so parent can set expanded class
+
+  if (!showUrlLink) return;
+  function updateUrlLink() {
+    body.querySelector('.url-open-link')?.remove();
+    if (!urlInput.value.trim()) return;
+    const link = document.createElement('a');
+    link.href = urlInput.value.trim();
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = '↗ Open';
+    link.className = 'url-open-link btn btn-ghost';
+    urlInput.parentElement.appendChild(link);
+  }
+  updateUrlLink();
+  urlInput.addEventListener('input', updateUrlLink);
 }
 
 /**
@@ -303,9 +214,16 @@ export function wireCategoryUI(
   };
 }
 
+const SCOPE_HINTS = {
+  single: 'Only this occurrence changes.',
+  future: 'Changes will also affect future occurrences.',
+  all: 'Changes apply to every occurrence, past and future.',
+};
+
 /**
- * The "Edit scope" field for a recurring event — or, for an occurrence that has
- * already been edited out of its series, a note in place of it.
+ * The "Apply changes to" field for a recurring event — or, for an occurrence
+ * that has already been edited out of its series, a note in place of it. It
+ * stays in view rather than under a disclosure: it decides what Save touches.
  *
  * That occurrence is a RECURRENCE-ID override of its own, so the three scopes
  * do not apply to it: "all" would edit the master it was detached from, and
@@ -318,17 +236,31 @@ export function scopeFieldHtml(event) {
   if (!event?.recurring) return '';
   if (event.recurrenceId) {
     return `
-    <p class="modal-note occurrence-modified-note">
+    <p class="field-hint occurrence-modified-note">
       This occurrence was edited separately from its series. Changes here apply to it alone.
     </p>`;
   }
   return `
-    <div class="modal-field recurring-scope-field">
-      <label>Edit scope</label>
-      <select id="f-scope">
+    <div class="modal-field">
+      <label for="f-scope">Apply changes to</label>
+      <select id="f-scope" aria-describedby="f-scope-hint">
         <option value="single">This event only</option>
-        <option value="future" selected>This and following</option>
+        <option value="future" selected>This and following events</option>
         <option value="all">All events in series</option>
       </select>
+      <p class="field-hint" id="f-scope-hint">${SCOPE_HINTS.future}</p>
     </div>`;
+}
+
+/**
+ * Keep the scope hint in step with the chosen scope.
+ * @param {ParentNode} root
+ */
+export function wireScopeHint(root) {
+  const select = /** @type {HTMLSelectElement|null} */ (root.querySelector('#f-scope'));
+  const hint = root.querySelector('#f-scope-hint');
+  if (!select || !hint) return;
+  select.addEventListener('change', function updateScopeHint() {
+    hint.textContent = SCOPE_HINTS[select.value] || '';
+  });
 }

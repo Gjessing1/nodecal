@@ -15,50 +15,67 @@ import { shiftEndWithStart, addMinutes, allDayRange, lastDayOfTimedRange } from 
  */
 
 /**
- * The From/To rows of the event editor: one pair of dates for all-day events,
- * one pair of date + time for timed ones. Only the active pair is shown.
+ * One From or To line: a fixed label column, the date, and for timed events the
+ * time. Stacked as two full-width rows, a date never has to wrap beside a time.
+ * @param {string} labelId
+ * @param {string} label
+ * @param {string} inputs - hidden inputs and picker mount points
+ */
+function whenRowHtml(labelId, label, inputs) {
+  return `
+      <div class="when-row" role="group" aria-labelledby="${labelId}">
+        <span class="when-label" id="${labelId}">${label}</span>
+        ${inputs}
+      </div>`;
+}
+
+/**
+ * The date and time section of the event editor: the All-day switch, then From
+ * and To rows — dates only for all-day events, date + time for timed ones. Only
+ * the active pair is shown.
  * @param {DateFieldsInit} init
  */
 export function eventDateFieldsHtml(init) {
   const { allDay, allDayStart, allDayLast, start, end, tz } = init;
   return `
-    <div class="modal-datetime-row" id="allday-date-row"${allDay ? '' : ' style="display:none"'}>
-      <div class="datetime-col">
-        <label class="datetime-label">From</label>
-        <div class="datetime-inputs">
-          <input type="hidden" id="f-date" value="${allDayStart}">
-          <div id="f-date-wrap"></div>
-        </div>
+    <div class="when-group">
+      <label class="when-allday" for="f-allday">
+        ${icon('schedule', 'when-icon')}
+        <span class="flex-1">All day</span>
+        <input type="checkbox" role="switch" class="m3-switch" id="f-allday"${allDay ? ' checked' : ''}>
+      </label>
+      <div class="when-rows" id="allday-date-row"${allDay ? '' : ' style="display:none"'}>
+        ${whenRowHtml(
+          'f-date-from',
+          'From',
+          `<input type="hidden" id="f-date" value="${allDayStart}">
+        <div id="f-date-wrap" class="when-date"></div>`,
+        )}
+        ${whenRowHtml(
+          'f-date-to',
+          'To',
+          `<input type="hidden" id="f-date-last" value="${allDayLast}">
+        <div id="f-date-last-wrap" class="when-date"></div>`,
+        )}
       </div>
-      <span class="datetime-arrow">${icon('arrow_forward', 'symbol-small')}</span>
-      <div class="datetime-col">
-        <label class="datetime-label">To</label>
-        <div class="datetime-inputs">
-          <input type="hidden" id="f-date-last" value="${allDayLast}">
-          <div id="f-date-last-wrap"></div>
-        </div>
+      <div class="when-rows" id="time-row"${allDay ? ' style="display:none"' : ''}>
+        ${whenRowHtml(
+          'f-time-from',
+          'From',
+          `<input type="hidden" id="f-start-date" value="${toDateInputValue(start, tz)}">
+        <div id="f-start-date-wrap" class="when-date"></div>
+        <div id="f-start-time-wrap" class="when-time"></div>`,
+        )}
+        ${whenRowHtml(
+          'f-time-to',
+          'To',
+          `<input type="hidden" id="f-end-date" value="${toDateInputValue(end, tz)}">
+        <div id="f-end-date-wrap" class="when-date"></div>
+        <div id="f-end-time-wrap" class="when-time"></div>`,
+        )}
       </div>
-    </div>
-    <div class="modal-datetime-row" id="time-row"${allDay ? ' style="display:none"' : ''}>
-      <div class="datetime-col">
-        <label class="datetime-label">From</label>
-        <div class="datetime-inputs">
-          <input type="hidden" id="f-start-date" value="${toDateInputValue(start, tz)}">
-          <div id="f-start-date-wrap"></div>
-          <div id="f-start-time-wrap"></div>
-        </div>
-      </div>
-      <span class="datetime-arrow">${icon('arrow_forward', 'symbol-small')}</span>
-      <div class="datetime-col">
-        <label class="datetime-label">To</label>
-        <div class="datetime-inputs">
-          <input type="hidden" id="f-end-date" value="${toDateInputValue(end, tz)}">
-          <div id="f-end-date-wrap"></div>
-          <div id="f-end-time-wrap"></div>
-        </div>
-      </div>
-    </div>
-    <div class="hidden mb-md text-sm text-danger" id="f-when-error" role="alert"></div>`;
+      <div class="hidden when-error text-sm text-danger" id="f-when-error" role="alert"></div>
+    </div>`;
 }
 
 /**

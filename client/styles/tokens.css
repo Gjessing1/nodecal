@@ -113,6 +113,14 @@
   --spacing-time-col: 44px;
   --spacing-week-time-col: 34px;
   --spacing-interval-field: 56px;
+  /* Editor rows share one leading column: an icon (or From/To) and its gap, so
+     every value and every expanded body starts on the same line. */
+  --spacing-editor-lead: 48px;
+  /* Material 3 switch: 52×32 track, 16px thumb at rest, 24px when on. */
+  --spacing-switch-w: 52px;
+  --spacing-switch-h: 32px;
+  --spacing-switch-thumb: 16px;
+  --spacing-switch-thumb-on: 24px;
   --spacing-after-field: 68px;
   --spacing-preview-cell: 20px;
 

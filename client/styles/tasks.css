@@ -225,6 +225,7 @@
 }
 .tm-cat-add-btn {
   padding: 2px 8px !important;
+  min-height: 0;
   flex-shrink: 0;
 }
 .tm-cat-autocomplete {

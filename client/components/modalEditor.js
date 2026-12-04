@@ -6,10 +6,14 @@ import { eventDateFieldsHtml, mountEventDateFields } from './eventDateFields.js'
 import { allDayLastDay, nlpEventEnd } from './eventTimes.js';
 import {
   mountLocationUrlSection,
-  mountCollapsibleToggle,
   wireCategoryUI,
   scopeFieldHtml,
+  wireScopeHint,
 } from './modalHelpers.js';
+import { mountPropertyRow, selectedLabel } from './propertyRow.js';
+import { descriptionFieldHtml, mountDescriptionField } from './descriptionField.js';
+import { editorFooterHtml } from './editorFooter.js';
+import { repeatSummary } from './rruleParser.js';
 import { getAllEventCategories } from '../app/eventUtils.js';
 import { eventCalendars, resolveEditorCalendar } from '../app/profileTargets.js';
 import { showDeleteScopeDialog } from './deleteScopeDialog.js';
@@ -217,6 +221,10 @@ function renderForm(event, defaultDate, opts = {}) {
   // Default calendar: prefer event's calendar, then the profile/global default, then first available
   const defaultCalId = event?.calendarId || resolveEditorCalendar();
 
+  const alarmInit = event?.alarmMinutes ?? state.config.alarmDefaultMinutes ?? 0;
+  const alarmIsPreset = [0, 5, 15, 60].includes(alarmInit);
+  const canDelete = !isNew && !!onDeleteCb;
+
   sheet.innerHTML = `
     <div class="modal-handle"></div>
     <h2 class="mb-md text-title-large">${isNew ? 'New event' : 'Edit event'}</h2>
@@ -229,72 +237,51 @@ function renderForm(event, defaultDate, opts = {}) {
       ${isNew ? '<div class="nlp-feedback hidden" id="nlp-fb"></div>' : ''}
     </div>
     ${eventDateFieldsHtml(dateInit)}
-    <div class="modal-cal-allday-row">
-      <div class="modal-field modal-cal-field">
-        <label id="f-calendar-label" for="f-calendar-trigger">Calendar</label>
-        <button type="button" class="calendar-picker-trigger text-body-medium" id="f-calendar-trigger" aria-haspopup="dialog" aria-labelledby="f-calendar-label f-calendar-name">
-          <span class="size-xs shrink-0 rounded-full" id="f-calendar-color" aria-hidden="true"></span>
-          <span class="min-w-0 flex-1 truncate text-left" id="f-calendar-name"></span>
-          ${icon('expand_more')}
-        </button>
-        <select id="f-calendar" hidden>
-          ${eventCalendars(event?.calendarId)
-            .map(
-              (c) =>
-                `<option value="${esc(c.id)}" ${defaultCalId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`,
-            )
-            .join('')}
-        </select>
-      </div>
-      <div class="modal-allday-toggle">
-        <label for="f-allday">All day</label>
-        <input type="checkbox" id="f-allday" ${event?.allDay ? 'checked' : ''}>
-      </div>
-    </div>
-    <div class="modal-field">
-      <label>Description</label>
-      <textarea id="f-desc" rows="4">${esc(event?.description || '')}</textarea>
-    </div>
-    <div class="modal-collapsibles-row">
-      <div id="f-rr-toggle" class="collapsible-field-wrap"></div>
-      <div id="f-location-url-wrap" class="collapsible-field-wrap"></div>
-      <div id="f-categories-section" class="collapsible-field-wrap"></div>
-    </div>
-    <div id="f-rr-body">
-      <div class="modal-row">
-        <div class="modal-field">
-          <label>Remind me</label>
-          <select id="f-alarm">
-            ${alarmOptionsHtml(event?.alarmMinutes ?? state.config.alarmDefaultMinutes ?? 0)}
-          </select>
-        </div>
-        <div class="modal-field">
-          <label>Repeat</label>
-          <div id="f-repeat-preset-target"></div>
-        </div>
-      </div>
-      <div class="modal-field" id="f-alarm-custom-row" style="${(() => {
-        const v = event?.alarmMinutes ?? state.config.alarmDefaultMinutes ?? 0;
-        return [0, 5, 15, 60].includes(v) ? 'display:none' : '';
-      })()}">
-        <label>Minutes before</label>
-        <input type="number" id="f-alarm-custom" value="${(() => {
-          const v = event?.alarmMinutes ?? state.config.alarmDefaultMinutes ?? 0;
-          return [0, 5, 15, 60].includes(v) ? '' : v || '';
-        })()}" min="1" max="10080" placeholder="e.g. 45">
-      </div>
-      <div id="f-repeat-container" data-rrule="${esc(event?.rrule || '')}"></div>
-    </div>
     ${scopeFieldHtml(event)}
-    <div class="modal-actions">
-      <button class="btn btn-primary" id="f-save">Save</button>
-      ${!isNew && onDeleteCb ? '<button class="btn btn-danger" id="f-delete">Delete</button>' : ''}
-      <button class="btn btn-ghost" id="f-cancel">Cancel</button>
+    <div class="modal-field">
+      <label id="f-calendar-label" for="f-calendar-trigger">Calendar</label>
+      <button type="button" class="calendar-picker-trigger text-body-medium" id="f-calendar-trigger" aria-haspopup="dialog" aria-labelledby="f-calendar-label f-calendar-name">
+        <span class="size-xs shrink-0 rounded-full" id="f-calendar-color" aria-hidden="true"></span>
+        <span class="min-w-0 flex-1 truncate text-left" id="f-calendar-name"></span>
+        ${icon('expand_more')}
+      </button>
+      <select id="f-calendar" hidden>
+        ${eventCalendars(event?.calendarId)
+          .map(
+            (c) =>
+              `<option value="${esc(c.id)}" ${defaultCalId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`,
+          )
+          .join('')}
+      </select>
     </div>
+    ${descriptionFieldHtml({ id: 'f-desc', label: 'Description', value: event?.description || '' })}
+    <div class="prop-rows">
+      <div id="f-repeat-row"></div>
+      <div id="f-repeat-body">
+        <div class="modal-field" id="f-repeat-preset-target"></div>
+        <div id="f-repeat-container" data-rrule="${esc(event?.rrule || '')}"></div>
+      </div>
+      <div id="f-alarm-row"></div>
+      <div id="f-alarm-body">
+        <div class="modal-field">
+          <label for="f-alarm">Remind me</label>
+          <select id="f-alarm">${alarmOptionsHtml(alarmInit)}</select>
+        </div>
+        <div class="modal-field" id="f-alarm-custom-row"${alarmIsPreset ? ' style="display:none"' : ''}>
+          <label for="f-alarm-custom">Minutes before</label>
+          <input type="number" id="f-alarm-custom" value="${alarmIsPreset ? '' : alarmInit || ''}" min="1" max="10080" placeholder="e.g. 45">
+        </div>
+      </div>
+      <div id="f-location-url-wrap"></div>
+      <div id="f-categories-section"></div>
+    </div>
+    ${editorFooterHtml({ prefix: 'f', canDelete })}
   `;
   mountCalendarPicker(sheet, eventCalendars(event?.calendarId));
+  mountDescriptionField(sheet, { id: 'f-desc', label: 'Description' });
+  wireScopeHint(sheet);
 
-  // ── Location / URL (collapsible) ─────────────────────────────────────────
+  // ── Location / URL ────────────────────────────────────────────────────────
   mountLocationUrlSection(sheet.querySelector('#f-location-url-wrap'), {
     locId: 'f-location',
     urlId: 'f-url',
@@ -303,39 +290,41 @@ function renderForm(event, defaultDate, opts = {}) {
     showUrlLink: true,
   });
 
-  // ── Reminder / Repeat collapse when unused ────────────────────────────────
-  const _alarmVal = event?.alarmMinutes ?? state.config.alarmDefaultMinutes ?? 0;
-  // Collapsed even when a reminder or rule is set — the form is long enough on a
-  // phone without it, and the header dot says the section is not empty.
-  mountCollapsibleToggle(sheet.querySelector('#f-rr-toggle'), sheet.querySelector('#f-rr-body'), {
-    label: '+ Reminder / Repeat',
-    hasContent: !!(_alarmVal > 0 || event?.rrule),
-    defaultExpanded: false,
+  // ── Reminder ──────────────────────────────────────────────────────────────
+  const alarmSel = /** @type {HTMLSelectElement} */ (sheet.querySelector('#f-alarm'));
+  const alarmCustomRow = /** @type {HTMLElement} */ (sheet.querySelector('#f-alarm-custom-row'));
+  const alarmCustom = /** @type {HTMLInputElement} */ (sheet.querySelector('#f-alarm-custom'));
+  alarmSel.addEventListener('change', function toggleCustomAlarm() {
+    alarmCustomRow.style.display = alarmSel.value === '-1' ? '' : 'none';
   });
-
-  // Alarm select → show/hide custom minutes row
-  const alarmSel = sheet.querySelector('#f-alarm');
-  const alarmCustomRow = sheet.querySelector('#f-alarm-custom-row');
-  if (alarmSel && alarmCustomRow) {
-    alarmSel.addEventListener('change', () => {
-      alarmCustomRow.style.display = alarmSel.value === '-1' ? '' : 'none';
-    });
-  }
+  mountPropertyRow(sheet.querySelector('#f-alarm-row'), sheet.querySelector('#f-alarm-body'), {
+    icon: 'notifications',
+    label: 'Reminder',
+    summarize: function summarizeAlarm() {
+      if (alarmSel.value === '0') return '';
+      if (alarmSel.value !== '-1') return selectedLabel(alarmSel);
+      const minutes = parseInt(alarmCustom.value);
+      return minutes > 0 ? `${minutes} min before` : '';
+    },
+  });
 
   // ── Recurrence editor (declared before the date fields so they can notify it)
   let recEditor = null;
-  const recContainer = sheet.querySelector('#f-repeat-container');
-  if (recContainer) {
-    recEditor = buildRecurrenceEditor(
-      start,
-      event?.rrule || null,
-      (newRrule) => {
-        recContainer.dataset.rrule = newRrule || '';
-      },
-      { presetContainer: sheet.querySelector('#f-repeat-preset-target') },
-    );
-    recContainer.appendChild(recEditor);
-  }
+  const recContainer = /** @type {HTMLElement} */ (sheet.querySelector('#f-repeat-container'));
+  recEditor = buildRecurrenceEditor(
+    start,
+    event?.rrule || null,
+    (newRrule) => {
+      recContainer.dataset.rrule = newRrule || '';
+    },
+    { presetContainer: sheet.querySelector('#f-repeat-preset-target') },
+  );
+  recContainer.appendChild(recEditor);
+  mountPropertyRow(sheet.querySelector('#f-repeat-row'), sheet.querySelector('#f-repeat-body'), {
+    icon: 'repeat',
+    label: 'Repeat',
+    summarize: () => repeatSummary(recContainer.dataset.rrule),
+  });
 
   // ── From/To fields (see eventDateFields.js) ─────────────────────────────────
   dateFields = mountEventDateFields(sheet, {
@@ -353,16 +342,9 @@ function renderForm(event, defaultDate, opts = {}) {
     const hiddenEvCats = state.config.hiddenEventCategories || [];
     const allCats = getAllEventCategories(state.events).filter((c) => !hiddenEvCats.includes(c));
 
-    // Toggle header + collapsible body (catSection is already in modal-collapsibles-row)
-    const catToggleEl = document.createElement('div');
+    const catRowEl = document.createElement('div');
     const catBodyEl = document.createElement('div');
-    catSection.append(catToggleEl, catBodyEl);
-    mountCollapsibleToggle(catToggleEl, catBodyEl, {
-      label: 'Categories',
-      hasContent: modalCats.length > 0,
-      defaultExpanded: false,
-      onToggle: (expanded) => catSection.classList.toggle('collapsible-expanded', expanded),
-    });
+    catSection.append(catRowEl, catBodyEl);
 
     const chipsEl = document.createElement('div');
     chipsEl.className = 'tm-cats-chips-inline';
@@ -370,10 +352,12 @@ function renderForm(event, defaultDate, opts = {}) {
     catInput.type = 'text';
     catInput.placeholder = 'Add category…';
     catInput.autocomplete = 'off';
+    catInput.setAttribute('aria-label', 'Add category');
     const addBtn = document.createElement('button');
     addBtn.type = 'button';
     addBtn.className = 'btn btn-ghost tm-cat-add-btn';
     addBtn.textContent = '+';
+    addBtn.setAttribute('aria-label', 'Add category');
     const autoList = document.createElement('ul');
     autoList.className = 'tasks-autocomplete tm-cat-autocomplete';
     autoList.style.display = 'none';
@@ -387,9 +371,14 @@ function renderForm(event, defaultDate, opts = {}) {
       onAdd: () => refreshBatchShift(),
       onRemove: () => refreshBatchShift(),
     });
+    mountPropertyRow(catRowEl, catBodyEl, {
+      icon: 'sell',
+      label: 'Categories',
+      summarize: () => modalCats.join(', '),
+    });
 
     // Batch shift lives in its own module — see components/batchShift.js.
-    const refreshBatchShift = mountBatchShift(catSection, {
+    const refreshBatchShift = mountBatchShift(catBodyEl, {
       getCategories: () => modalCats,
       getAnchorDate: () => event?.occurrenceDate || event?.start || null,
       onShifted: (message) => {
@@ -413,7 +402,7 @@ function renderForm(event, defaultDate, opts = {}) {
       nlpTimer = setTimeout(() => applyNlp(titleInput.value), 320);
     });
   }
-  if (!isNew && onDeleteCb) {
+  if (canDelete) {
     sheet.querySelector('#f-delete').addEventListener('click', async () => {
       if (event?.recurring) {
         // Recurring: ask explicitly which occurrences to remove

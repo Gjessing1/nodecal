@@ -149,3 +149,13 @@ export function humanReadable(cfg) {
       : '';
   return suffix ? `${base} · ${suffix}` : base;
 }
+
+/**
+ * The collapsed Repeat row's value: "Every week on Monday" rather than the
+ * preview's full "Repeats every week on Monday".
+ * @param {string | undefined} rrule
+ */
+export function repeatSummary(rrule) {
+  const text = humanReadable(parseRrule(rrule || '')).replace(/^Repeats /, '');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
