@@ -84,7 +84,7 @@
   font-size: var(--text-sm);
 }
 .tasks-filter-chip[aria-pressed='true'] {
-  background: var(--color-accent-light);
+  background: var(--color-nav-indicator);
   color: var(--color-primary-action);
   font-weight: var(--text-label-large--font-weight);
 }

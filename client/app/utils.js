@@ -146,6 +146,15 @@ export function getTimezone(cfg) {
   return cfg?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
+/**
+ * Display-only capitalisation for category and column names, which are stored
+ * lowercase; never write the result back.
+ * @param {string} text
+ */
+export function sentenceCase(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function esc(str) {
   return String(str)
     .replace(/&/g, '&amp;')

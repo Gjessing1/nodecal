@@ -98,7 +98,7 @@ function buildStarMark(task, onStar) {
 function buildMoreButton(task, onMore) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'task-card-icon text-text-muted hover:text-accent';
+  button.className = 'task-card-icon task-card-more text-text-muted hover:text-accent';
   button.innerHTML = icon('more_vert', 'symbol-small');
   button.title = 'More actions';
   button.setAttribute('aria-label', `More actions for ${task.title}`);

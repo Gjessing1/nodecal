@@ -5,7 +5,7 @@ import { dropChanges } from '../app/boardMoves.js';
 import { bucketDraft, moveGroups } from '../app/boardActions.js';
 import { placedMove } from '../app/boardOrder.js';
 import { buildTaskCard } from '../components/taskCard.js';
-import { buildColumnHead, buildLaneHead } from '../components/boardHeads.js';
+import { buildColumnFootAdd, buildColumnHead, buildLaneHead } from '../components/boardHeads.js';
 import { buildBoardJumpBar } from '../components/boardJumpBar.js';
 import { showBoardMoveMenu } from '../components/boardMoveMenu.js';
 import { initBoardDnd } from '../components/boardDnd.js';
@@ -107,12 +107,15 @@ export function renderTaskBoard(
   }
 
   const jumpColumns = [];
+  /** @type {Map<string, () => void>} */
+  const columnAdds = new Map();
   for (const column of layout.columns) {
     let hint = '';
     if (column.key === 'done' && board.columns === 'status') {
       hint = `Completed in the last ${DONE_WINDOW_DAYS} days`;
     }
     const onAdd = addHandler(board.columns, column.key, ctx, callbacks, viewFilters);
+    if (onAdd) columnAdds.set(column.key, onAdd);
     const count = columnCount(layout, column.key);
     const head = buildColumnHead(column.label, count, { hint, onAdd });
     el.appendChild(head);
@@ -164,6 +167,9 @@ export function renderTaskBoard(
           }),
         );
       }
+      // Only without lanes: a lane's cell would also need the lane's prefill.
+      const footAdd = columnAdds.get(column.key);
+      if (!board.lanes && footAdd) cell.appendChild(buildColumnFootAdd(column.label, footAdd));
       el.appendChild(cell);
     }
   }

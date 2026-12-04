@@ -158,7 +158,7 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
       ...view.querySelectorAll('.tasks-chip-row button'),
     ]);
     assert.equal(view.querySelector('.tasks-chip-row').textContent.includes('Filter:'), false);
-    categoryButtons.find((button) => button.textContent === 'work')?.click();
+    categoryButtons.find((button) => button.textContent === 'Work')?.click();
     pickFromMenu(view, SORT, 'Manual');
     assert.ok(view.querySelector(FILTER).classList.contains('is-active'));
     assert.ok(view.querySelector(SORT).classList.contains('is-active'));
@@ -266,7 +266,7 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     assert.deepEqual(checkedInMenu(view, FILTER), ['Work']);
     assert.equal(
       view.querySelector('.tasks-chip-row button[aria-pressed="true"]')?.textContent,
-      'work',
+      'Work',
     );
   });
 

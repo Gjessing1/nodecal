@@ -22,6 +22,10 @@
     var(--color-accent) 21%,
     var(--color-surface-container)
   );
+  /* Kanban columns are tinted containers; cards sit on them a step lighter
+     (dark: a step raised). */
+  --color-board-column: var(--color-surface);
+  --color-board-card: var(--color-bg);
   --color-border: #e0e0e0;
   --color-chip-outline: color-mix(in srgb, var(--color-text-muted) 55%, var(--color-bg));
   /* Grid lines that separate without boxing in — the month grid's cell edges. */
@@ -39,7 +43,10 @@
   --color-text-muted: #757575;
   --color-icon-muted: var(--color-text-muted);
   --color-accent: #2563eb;
-  --color-accent-light: #dbeafe;
+  /* Follows the profile accent (it was a fixed blue, which showed up as blue
+     selection and drop targets in a green profile). Close to #dbeafe for the
+     default blue. */
+  --color-accent-light: color-mix(in srgb, var(--color-accent) 18%, var(--color-bg));
   /* A wash of the accent for state backgrounds (today's month cell), kept see-
      through so it follows the profile accent and the weekend tint beneath it. */
   --color-accent-tint: color-mix(in srgb, var(--color-accent) 8%, transparent);
@@ -263,11 +270,12 @@
     --color-text-muted: #a3a7ae;
     --color-icon-muted: #92969d;
     --color-accent: #3b82f6;
-    --color-accent-light: #1e3a5f;
+    --color-accent-light: color-mix(in srgb, var(--color-accent) 30%, var(--color-bg));
     --color-primary-action: color-mix(in srgb, var(--color-accent) 48%, #fff);
     --color-on-primary-action: #171717;
     --color-accent-tint: color-mix(in srgb, var(--color-accent) 12%, transparent);
     --color-today-wash: color-mix(in srgb, var(--color-accent) 8%, transparent);
+    --color-board-card: var(--color-surface-high);
     --color-danger: #f87171;
     --color-weekend-bg: #18181b;
     --color-info-bg: #172554;
@@ -293,11 +301,12 @@
   --color-text-muted: #a3a7ae;
   --color-icon-muted: #92969d;
   --color-accent: #3b82f6;
-  --color-accent-light: #1e3a5f;
+  --color-accent-light: color-mix(in srgb, var(--color-accent) 30%, var(--color-bg));
   --color-primary-action: color-mix(in srgb, var(--color-accent) 48%, #fff);
   --color-on-primary-action: #171717;
   --color-accent-tint: color-mix(in srgb, var(--color-accent) 12%, transparent);
   --color-today-wash: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  --color-board-card: var(--color-surface-high);
   --color-danger: #f87171;
   --color-weekend-bg: #18181b;
   --color-info-bg: #172554;

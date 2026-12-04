@@ -1,4 +1,5 @@
 import { icon } from './icons.js';
+import { sentenceCase } from '../app/utils.js';
 // Column and lane headers for the kanban board: a label, a card count and,
 // where a new task has a clear place in that bucket, a "+" to add one there.
 
@@ -16,18 +17,35 @@ const ADD_BUTTON_CLASSES =
 export function buildColumnHead(label, count, { hint = '', onAdd = null }) {
   const head = document.createElement('div');
   head.className =
-    'task-board-head sticky top-0 z-10 flex snap-start items-center gap-xs bg-bg px-xs py-xs text-sm font-semibold text-text-muted';
+    'task-board-head sticky top-0 z-10 flex snap-start items-center gap-xs bg-bg px-xs py-xs text-board-heading text-text-muted rail:text-text';
   if (hint) head.title = hint;
   const name = document.createElement('span');
   name.className = 'truncate';
   // Sentence case, like the list's section headings; category names are stored lowercase.
-  name.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+  name.textContent = sentenceCase(label);
   const tally = document.createElement('span');
-  tally.className = 'font-normal';
+  tally.className = 'font-normal text-text-muted';
   tally.textContent = String(count);
   head.append(name, tally);
   if (onAdd) head.appendChild(buildAddButton(label, onAdd, 'ml-auto'));
   return head;
+}
+
+/**
+ * "Add task" under a column's last card, for when the header "+" has scrolled
+ * out of sight. Same prefill as the header's "+". Desktop only (CSS).
+ * @param {string} label - the column's name, for the accessible label
+ * @param {() => void} onAdd
+ * @returns {HTMLButtonElement}
+ */
+export function buildColumnFootAdd(label, onAdd) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'task-board-add';
+  button.innerHTML = `${icon('add', 'symbol-small')}<span>Add task</span>`;
+  button.setAttribute('aria-label', `Add task to ${label}`);
+  button.addEventListener('click', onAdd);
+  return button;
 }
 
 /**

@@ -1,3 +1,4 @@
+import { sentenceCase } from '../app/utils.js';
 // A compact overview for boards that show one column at a time on phones.
 
 /**
@@ -23,7 +24,8 @@ export function buildBoardJumpBar(board, columns, statusColumns = false) {
     button.dataset.column = column.key;
     button.setAttribute('aria-label', `Go to ${column.label} column, ${column.count} tasks`);
     const label = document.createElement('span');
-    label.textContent = column.label;
+    // Matches the column heading and the category chips.
+    label.textContent = sentenceCase(column.label);
     const count = document.createElement('span');
     count.className = 'task-board-jump-count';
     count.textContent = String(column.count);

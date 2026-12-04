@@ -6,7 +6,7 @@ import {
   priorityRank,
   taskSourceVisible,
 } from '../app/taskUtils.js';
-import { formatShortDate, localDateStr } from '../app/utils.js';
+import { formatShortDate, localDateStr, sentenceCase } from '../app/utils.js';
 import { mountTaskQuickAdd, syncTaskQuickAddBoardFilters } from '../components/taskQuickAdd.js';
 import { renderTaskBoard } from './taskBoard.js';
 import { compareManual } from '../app/manualOrder.js';
@@ -139,7 +139,8 @@ export function renderTasks(container, callbacks) {
     chip.type = 'button';
     chip.className = 'tasks-filter-chip';
     chip.setAttribute('aria-pressed', String(pressed));
-    chip.textContent = label;
+    // Sentence case like the board's column headings; stored categories stay lowercase.
+    chip.textContent = sentenceCase(label);
     chip.addEventListener('click', function pickCategory() {
       _persist.filterCat = _persist.filterCat === value ? '' : value;
       rememberPrefs();
@@ -441,11 +442,6 @@ function compareDue(a, b) {
 }
 
 // ── Utilities ──────────────────────────────────────────────
-
-/** @param {string} text */
-function sentenceCase(text) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
 
 function formatDateHeader(dateStr) {
   const d = new Date(dateStr + 'T00:00:00');

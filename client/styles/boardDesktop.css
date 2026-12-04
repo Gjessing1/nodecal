@@ -1,0 +1,78 @@
+/*
+ * Kanban board on desktop: each column is a tinted, rounded container holding
+ * lighter cards, instead of grey cards floating on the surface. The heading
+ * and the cell under it share one container when the board has no lanes.
+ */
+
+/* Phone: the header "+" and the jump bar cover adding; the foot button is desktop only. */
+.task-board-add {
+  display: none;
+}
+
+@media (min-width: 600px) and (min-height: 500px) {
+  .task-board {
+    column-gap: var(--spacing-md);
+    padding-top: var(--spacing-sm);
+  }
+
+  .task-board-head {
+    padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--radius-md);
+    background: var(--color-board-column);
+  }
+  .task-board-unlaned .task-board-head {
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+  /* Not while a drag hovers: board.css's drop-target wash must show. */
+  .task-board-cell:not(.is-drop-target, .is-drop-blocked) {
+    background: var(--color-board-column);
+  }
+  .task-board-unlaned .task-board-cell {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  .task-card {
+    background: var(--color-board-card);
+    box-shadow: inset 0 0 0 var(--spacing-hairline) var(--color-border-subtle);
+  }
+  .task-card:hover {
+    background: var(--color-board-card);
+    box-shadow: inset 0 0 0 var(--spacing-hairline) var(--color-chip-outline);
+  }
+
+  .task-board-add {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: var(--spacing-xl);
+    padding: 0 var(--spacing-sm);
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    font-size: var(--text-label-large);
+    transition:
+      background 0.1s,
+      color 0.1s;
+  }
+  .task-board-add:hover {
+    background: var(--color-surface-high);
+    color: var(--color-text);
+  }
+  .task-board-add:focus-visible {
+    outline: var(--spacing-2xs) solid var(--color-primary-action);
+    outline-offset: calc(-1 * var(--spacing-2xs));
+  }
+}
+
+/* With a mouse the card menu waits for hover or keyboard focus; touch keeps it. */
+@media (min-width: 600px) and (min-height: 500px) and (hover: hover) and (pointer: fine) {
+  .task-card .task-card-more {
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  .task-card:hover .task-card-more,
+  .task-card:focus-within .task-card-more,
+  .task-card:focus-visible .task-card-more {
+    opacity: 1;
+  }
+}

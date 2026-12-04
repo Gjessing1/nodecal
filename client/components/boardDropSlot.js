@@ -34,7 +34,7 @@ export function slotIndex(cell, draggedId, y) {
 
 /**
  * Open the gap where the drop goes: before the card it lands above, or after
- * the last card. Cells hold only cards, so the end of the cell is after it.
+ * the last card — which is before the column's "Add task" button when it has one.
  * The gap moves the cards below it, which `slotIndex` then measures; that is
  * stable, because a card only swaps sides once the pointer passes its middle
  * as drawn, gap included.
@@ -45,7 +45,9 @@ export function slotIndex(cell, draggedId, y) {
  */
 export function openGap(cell, draggedId, index, gap) {
   const cards = otherCards(cell, draggedId);
+  const footAdd = cell.querySelector('.task-board-add');
   if (index < cards.length) cards[index].before(gap);
+  else if (footAdd) footAdd.before(gap);
   else cell.appendChild(gap);
 }
 
