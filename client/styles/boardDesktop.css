@@ -4,15 +4,41 @@
  * and the cell under it share one container when the board has no lanes.
  */
 
-/* Phone: the header "+" and the jump bar cover adding; the foot button is desktop only. */
-.task-board-add {
+/* Phone: the header "+" and the jump bar cover adding, and columns do not
+   fold; the foot button and the fold button are desktop only. */
+.task-board-add,
+.task-board-collapse {
   display: none;
 }
 
 @media (min-width: 600px) and (min-height: 500px) {
+  /* Tracks flex between bounds so more columns fit a wide screen; a folded
+     column is a fixed strip (boardCollapse.js writes --board-tracks). */
   .task-board {
+    --board-column-track: minmax(
+      var(--container-board-column-min),
+      var(--container-board-column-max)
+    );
+    --board-collapsed-track: var(--container-board-collapsed);
+    grid-template-columns: var(
+      --board-tracks,
+      repeat(var(--board-columns), var(--board-column-track))
+    );
     column-gap: var(--spacing-md);
     padding-top: var(--spacing-sm);
+    scrollbar-color: var(--color-chip-outline) transparent;
+    scrollbar-width: thin;
+  }
+
+  /* The column's tint ends under its last card instead of running to the
+     bottom of the board; while a card is held (boardDnd.js) every cell
+     reaches the bottom again, so the full height still takes the drop. */
+  .task-board-cell {
+    align-self: start;
+  }
+  .task-board.is-holding-card .task-board-cell,
+  .task-board-cell.is-collapsed {
+    align-self: stretch;
   }
 
   .task-board-head {
@@ -33,8 +59,12 @@
   }
 
   .task-card {
+    padding-block: var(--spacing-sm);
     background: var(--color-board-card);
     box-shadow: inset 0 0 0 var(--spacing-hairline) var(--color-border-subtle);
+  }
+  .task-card-icon {
+    margin-block: calc(-1 * var(--spacing-sm));
   }
   .task-card:hover {
     background: var(--color-board-card);
@@ -61,6 +91,54 @@
   .task-board-add:focus-visible {
     outline: var(--spacing-2xs) solid var(--color-primary-action);
     outline-offset: calc(-1 * var(--spacing-2xs));
+  }
+
+  .task-board-collapse {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--spacing-lg);
+    height: var(--spacing-lg);
+    margin-inline-start: auto;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    transition:
+      background 0.1s,
+      color 0.1s;
+  }
+  /* After the "+", which already pushes itself to the end of the row. */
+  .task-board-head > button:not(.task-board-collapse) + .task-board-collapse {
+    margin-inline-start: 0;
+  }
+  .task-board-collapse:hover {
+    background: var(--color-surface-high);
+    color: var(--color-text);
+  }
+
+  /* A folded column: the header keeps only its fold button, and the cell is
+     an empty strip with the name and count written down it. */
+  .task-board-head.is-collapsed {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .task-board-head.is-collapsed > :not(.task-board-collapse) {
+    display: none;
+  }
+  .task-board-head.is-collapsed .task-board-collapse {
+    margin: 0;
+  }
+  .task-board-cell.is-collapsed > * {
+    display: none;
+  }
+  .task-board-cell.is-collapsed::before {
+    align-self: center;
+    padding-top: var(--spacing-sm);
+    color: var(--color-text-secondary);
+    content: attr(data-collapsed-label);
+    font-size: var(--text-board-heading);
+    font-weight: var(--text-board-heading--font-weight);
+    white-space: nowrap;
+    writing-mode: vertical-rl;
   }
 }
 

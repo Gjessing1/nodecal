@@ -9,6 +9,8 @@ import { buildColumnFootAdd, buildColumnHead, buildLaneHead } from '../component
 import { buildBoardJumpBar } from '../components/boardJumpBar.js';
 import { showBoardMoveMenu } from '../components/boardMoveMenu.js';
 import { initBoardDnd } from '../components/boardDnd.js';
+import { addCollapseToggle, collapseCell, columnTracks } from '../components/boardCollapse.js';
+import { readCollapsedColumns, storeCollapsedColumns } from './taskViewPrefs.js';
 
 /**
  * @typedef {import('../app/state.js').Task} Task
@@ -71,6 +73,13 @@ export function renderTaskBoard(
     (board.lanes ? '' : ' task-board-unlaned') +
     (board.columns === 'status' ? ' task-board-status' : '');
   el.style.setProperty('--board-columns', String(layout.columns.length));
+  const collapsedColumns = new Set(readCollapsedColumns(board.id));
+  el.style.setProperty('--board-tracks', columnTracks(layout.columns, collapsedColumns));
+
+  function rerenderBoard() {
+    shell.remove();
+    renderTaskBoard(container, tasks, board, callbacks, ordered, bucketTasks, viewFilters);
+  }
 
   /**
    * The card's overflow: star or unstar, then every place it can move to.
@@ -109,7 +118,9 @@ export function renderTaskBoard(
   const jumpColumns = [];
   /** @type {Map<string, () => void>} */
   const columnAdds = new Map();
-  for (const column of layout.columns) {
+  /** @type {Map<string, number>} */
+  const columnCounts = new Map();
+  for (const [columnIndex, column] of layout.columns.entries()) {
     let hint = '';
     if (column.key === 'done' && board.columns === 'status') {
       hint = `Completed in the last ${DONE_WINDOW_DAYS} days`;
@@ -117,7 +128,22 @@ export function renderTaskBoard(
     const onAdd = addHandler(board.columns, column.key, ctx, callbacks, viewFilters);
     if (onAdd) columnAdds.set(column.key, onAdd);
     const count = columnCount(layout, column.key);
+    columnCounts.set(column.key, count);
     const head = buildColumnHead(column.label, count, { hint, onAdd });
+    addCollapseToggle(
+      head,
+      column.label,
+      collapsedColumns.has(column.key),
+      function toggleColumn() {
+        if (collapsedColumns.has(column.key)) collapsedColumns.delete(column.key);
+        else collapsedColumns.add(column.key);
+        storeCollapsedColumns(board.id, [...collapsedColumns]);
+        rerenderBoard();
+        // The button was rebuilt; keep keyboard focus on the same column's toggle.
+        const toggles = container.querySelectorAll('.task-board-collapse');
+        /** @type {HTMLElement|undefined} */ (toggles[columnIndex])?.focus();
+      },
+    );
     el.appendChild(head);
     jumpColumns.push({ key: column.key, label: column.label, count, head });
   }
@@ -133,8 +159,7 @@ export function renderTaskBoard(
           onToggle: function toggleLane() {
             if (folded) foldedLanes.delete(foldKey);
             else foldedLanes.add(foldKey);
-            shell.remove();
-            renderTaskBoard(container, tasks, board, callbacks, ordered, bucketTasks, viewFilters);
+            rerenderBoard();
           },
           onAdd: addHandler(board.lanes, lane.key, ctx, callbacks, viewFilters),
         }),
@@ -146,6 +171,9 @@ export function renderTaskBoard(
       cell.className = 'task-board-cell';
       cell.dataset.lane = lane.key;
       cell.dataset.column = column.key;
+      if (collapsedColumns.has(column.key)) {
+        collapseCell(cell, column.label, columnCounts.get(column.key) || 0);
+      }
       /** @type {BoardPlace} */
       const place = { lane: lane.key, column: column.key };
       for (const task of layout.cells.get(lane.key).get(column.key)) {

@@ -88,6 +88,18 @@
   color: var(--color-primary-action);
   font-weight: var(--text-label-large--font-weight);
 }
+/* Desktop: an unselected chip is outlined in the text colour, not a grey fill
+   with grey words, which read as disabled. */
+@media (min-width: 600px) and (min-height: 500px) {
+  .tasks-filter-chip[aria-pressed='false'] {
+    background: transparent;
+    box-shadow: inset 0 0 0 var(--spacing-hairline) var(--color-chip-outline);
+    color: var(--color-text);
+  }
+  .tasks-filter-chip[aria-pressed='false']:hover {
+    background: var(--color-surface-high);
+  }
+}
 
 /* ── List rows ───────────────────────────────────────────── */
 .task-row {

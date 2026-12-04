@@ -43,9 +43,37 @@ export function readTaskViewPrefs(layout) {
  * @param {TaskViewPrefs} prefs
  */
 export function storeTaskViewPrefs(layout, prefs) {
+  // Merged, so a board's collapsed columns survive a filter or sort change.
+  writeEntry(preferenceKey(layout), prefs);
+}
+
+/**
+ * Column keys the reader has folded to a strip on this board (desktop).
+ * @param {string} boardId
+ * @returns {string[]}
+ */
+export function readCollapsedColumns(boardId) {
+  const saved = readSaved()[`board:${boardId}`];
+  if (!Array.isArray(saved?.collapsed)) return [];
+  return saved.collapsed.filter((key) => typeof key === 'string');
+}
+
+/**
+ * @param {string} boardId
+ * @param {string[]} keys
+ */
+export function storeCollapsedColumns(boardId, keys) {
+  writeEntry(`board:${boardId}`, { collapsed: keys });
+}
+
+/**
+ * @param {string} key
+ * @param {Record<string, any>} patch
+ */
+function writeEntry(key, patch) {
+  const saved = readSaved();
+  saved[key] = { ...saved[key], ...patch };
   try {
-    const saved = readSaved();
-    saved[preferenceKey(layout)] = prefs;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
   } catch {
     // Private mode or blocked storage: the cache still lasts this session.

@@ -24,7 +24,7 @@ export function buildColumnHead(label, count, { hint = '', onAdd = null }) {
   // Sentence case, like the list's section headings; category names are stored lowercase.
   name.textContent = sentenceCase(label);
   const tally = document.createElement('span');
-  tally.className = 'font-normal text-text-muted';
+  tally.className = 'task-board-count font-normal text-text-muted rail:text-caption';
   tally.textContent = String(count);
   head.append(name, tally);
   if (onAdd) head.appendChild(buildAddButton(label, onAdd, 'ml-auto'));

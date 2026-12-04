@@ -191,6 +191,13 @@
   --container-menu: 220px;
   --container-time-field: 72px;
   --container-board-column: 272px;
+  /* Desktop column track bounds: narrow enough that six categories fit a
+     1600px screen (card titles still wrap at word breaks), capped so a
+     two-column board does not stretch its cards. */
+  --container-board-column-min: 240px;
+  --container-board-column-max: 480px;
+  /* A folded column's strip. */
+  --container-board-collapsed: 44px;
   --container-agenda: 1040px;
   --container-rec-preset: 80px;
   --container-after-unit: 96px;
@@ -257,7 +264,7 @@
     --text-week-event-time--line-height: 0.9375rem;
     --text-week-hour: 0.75rem;
     --text-month-event: 0.8125rem;
-    --text-board-heading: 0.875rem;
+    --text-board-heading: 0.9375rem;
     /* Week day headers: a small weekday over a large date number. */
     --text-week-day-num: 1.25rem;
     --text-week-day-num--line-height: 1.75rem;

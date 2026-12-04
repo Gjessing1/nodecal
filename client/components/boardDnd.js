@@ -99,6 +99,9 @@ export function initBoardDnd(
       timer = 0;
       dragging = true;
       card.classList.add('is-dragging');
+      // Cells end after their last card; while a card is held they reach the
+      // bottom again, so the whole column height takes the drop.
+      boardEl.classList.add('is-holding-card');
       if (ordered) {
         card.classList.add('is-lifted');
         gap = document.createElement('div');
@@ -240,6 +243,7 @@ export function initBoardDnd(
       if (gap) gap.remove();
       gap = null;
       card.classList.remove('is-dragging', 'is-lifted');
+      boardEl.classList.remove('is-holding-card');
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onCancel);
