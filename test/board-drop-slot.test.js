@@ -47,7 +47,9 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
 
   /** @param {HTMLElement} cell */
   function order(cell) {
-    return [...cell.children].map((el) => el.dataset.id || el.className);
+    return [...cell.children].map(
+      (el) => /** @type {HTMLElement} */ (el).dataset.id || el.className,
+    );
   }
 
   test('a drop after the last card opens the gap above the column add button', () => {
