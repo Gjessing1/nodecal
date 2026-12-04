@@ -118,8 +118,9 @@
   white-space: nowrap;
 }
 .task-row-title {
-  font-size: var(--text-md);
-  line-height: var(--text-body-medium--line-height);
+  font-size: var(--text-task-title);
+  font-weight: var(--text-task-title--font-weight);
+  line-height: var(--text-task-title--line-height);
 }
 .task-row-title.is-done,
 .task-card-title.is-done {
@@ -168,6 +169,12 @@ button.task-row-icon:hover {
   color: var(--color-primary-action);
   opacity: 1;
 }
+@media (min-width: 600px) and (min-height: 500px) {
+  .task-snooze {
+    font-size: var(--text-task-meta);
+    opacity: 1;
+  }
+}
 
 /* Priority, due date, repeat, reminder and categories on one line. A list row
    clips what does not fit so every row keeps the same height; a board card
@@ -191,7 +198,7 @@ button.task-row-icon:hover {
   flex-shrink: 0;
   padding: 0 var(--spacing-xs);
   border-radius: var(--radius-week-event);
-  font-size: var(--text-xs);
+  font-size: var(--text-task-meta);
   line-height: var(--text-caption--line-height);
   white-space: nowrap;
 }

@@ -127,6 +127,11 @@
   --text-agenda-title--font-weight: 400;
   --text-agenda-meta: 0.8125rem;
   --text-agenda-meta--line-height: 1.25;
+  --text-task-title: 0.9375rem;
+  --text-task-title--line-height: 1.25rem;
+  --text-task-title--font-weight: 400;
+  /* Priority and category chips under a task title. */
+  --text-task-meta: 0.6875rem;
   --text-board-heading: 0.8125rem;
   --text-board-heading--line-height: 1.25rem;
   --text-board-heading--font-weight: 600;
@@ -241,14 +246,23 @@
     --text-agenda-day--font-weight: 600;
     --text-agenda-title: 0.875rem;
     --text-agenda-title--font-weight: 500;
-    --text-week-event: 0.75rem;
-    --text-week-event--line-height: 1rem;
+    --text-week-event: 0.8125rem;
+    --text-week-event--line-height: 1.0625rem;
     --text-week-event--font-weight: 500;
     --text-week-event-time: 0.6875rem;
     --text-week-event-time--line-height: 0.9375rem;
-    --text-week-hour: 0.6875rem;
-    --text-month-event: 0.75rem;
+    --text-week-hour: 0.75rem;
+    --text-month-event: 0.8125rem;
     --text-board-heading: 0.875rem;
+    /* Task titles match Agenda's event titles; secondary text bottoms out at 12px. */
+    --text-task-title: 0.875rem;
+    --text-task-title--font-weight: 500;
+    --text-task-meta: 0.75rem;
+
+    /* Tertiary grey clears WCAG AA (4.5:1) on the content surface, the chip
+       surface and the app frame, not only on white. The dark theme's muted
+       grey already clears 5.8:1 on its raised surface, so it keeps its value. */
+    --color-text-muted: #6b6b6b;
 
     /* A neutral frame the content surface sits on; it never follows the accent. */
     --color-app-bg: #eef0f3;
