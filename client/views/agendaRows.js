@@ -19,9 +19,10 @@ function timeColumnClass() {
  * while that day's events scroll under it and is pushed off by the next day.
  * @param {Date} date - local midnight of the day
  * @param {number} dayOffset - days relative to today in the configured zone
+ * @param {boolean} [isEmpty] - no events or tasks are shown under it
  * @returns {HTMLElement}
  */
-export function buildDayHeader(date, dayOffset) {
+export function buildDayHeader(date, dayOffset, isEmpty = false) {
   const head = document.createElement('div');
   head.className =
     'agenda-day-head sticky top-[var(--agenda-sticky-top,0px)] z-[4] flex items-center gap-sm border-t border-border bg-bg px-sm pt-xs pb-2xs';
@@ -30,6 +31,8 @@ export function buildDayHeader(date, dayOffset) {
   title.className = 'min-w-0 flex-1 truncate text-agenda-day';
   // Today follows the profile accent, like today in Week and Month.
   if (dayOffset === 0) title.classList.add('text-primary-action');
+  // A day with nothing on it steps back so the busy days stand out.
+  else if (isEmpty) title.classList.add('text-text-secondary');
   title.textContent = dayTitle(date, dayOffset);
   head.appendChild(title);
 
@@ -108,14 +111,22 @@ export function buildEventRow(ev, window, onClick) {
   const row = document.createElement('button');
   row.type = 'button';
   row.className =
-    'event-card ripple-target relative flex min-h-touch w-full items-center gap-sm overflow-hidden rounded-sm px-sm py-2xs text-left hover:bg-surface-low';
+    'event-card ripple-target relative flex w-full items-center gap-sm overflow-hidden rounded-sm px-sm py-2xs text-left hover:bg-surface-low';
   row.dataset.id = ev.id;
 
   const [top, bottom] = timeLines(ev, window);
   const times = document.createElement('span');
   times.className = `${timeColumnClass()} shrink-0`;
-  times.appendChild(buildTimeLine(top, 'text-label-large'));
-  if (bottom) times.appendChild(buildTimeLine(bottom, 'text-caption text-text-secondary'));
+  if (bottom) {
+    row.classList.add('min-h-agenda-row');
+    times.appendChild(buildTimeLine(top, 'text-label-large'));
+    times.appendChild(buildTimeLine(bottom, 'text-caption text-text-secondary'));
+  } else {
+    // "All day" is a label, not a time to scan for: lighter than the start
+    // times so those stay what the eye runs down. A one-line row sits lower.
+    row.classList.add('min-h-agenda-row-allday');
+    times.appendChild(buildTimeLine(top, 'text-body-medium text-text-secondary'));
+  }
 
   const bar = document.createElement('span');
   bar.className = 'my-xs w-agenda-bar shrink-0 self-stretch rounded-full';

@@ -11,6 +11,12 @@
   padding: 0 var(--spacing-xs);
   gap: var(--spacing-xs);
 }
+/* A phone needs every pixel for the grid, so the bar is a step shorter than a
+   touch target; the arrows keep their full width. The rail block restores it. */
+.month-nav > button {
+  height: var(--spacing-xl);
+  min-height: var(--spacing-xl);
+}
 
 .month-grid,
 .month-weekdays {
@@ -60,8 +66,8 @@
   --month-day-pad-x: 3px;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--color-border-subtle);
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-right: 1px solid var(--color-month-grid-line);
+  border-bottom: 1px solid var(--color-month-grid-line);
   padding: var(--month-cell-pad-y) var(--month-day-pad-x);
   /* A floor keeps the date, events and their overflow reachable on short screens. */
   min-height: var(--month-row-min);
@@ -125,6 +131,16 @@
 .month-chip-time {
   display: none;
 }
+/* A quiet cell lets a truncated title wrap onto a second line, taking exactly
+   two chip rows (monthFit.js growLongTitles); busy cells stay single-line. */
+.month-event-chip.is-two-line {
+  display: -webkit-box;
+  height: calc(2 * var(--month-chip-h) + var(--month-chip-gap));
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 .month-event-chip.occurrence-modified::after {
   border-top-color: var(--chip-color);
 }
@@ -187,6 +203,10 @@
     --month-chip-gap: var(--spacing-2xs);
     --month-more-h: 14px;
     --month-task-h: 18px;
+  }
+  .month-nav > button {
+    height: var(--spacing-touch);
+    min-height: var(--spacing-touch);
   }
   .month-day {
     --spacing-month-date: 24px;

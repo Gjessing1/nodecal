@@ -15,7 +15,8 @@ import { showBoardMoveMenu } from '../components/boardMoveMenu.js';
 import { clearListDnd, initListDnd } from '../components/listDnd.js';
 import { boardForLayout, readStoredLayout, storeLayout } from './taskLayout.js';
 import { buildTaskToolbar } from './taskToolbar.js';
-import { readTaskViewPrefs, storeTaskViewPrefs } from './taskViewPrefs.js';
+import { readCollapsedSections, readTaskViewPrefs, storeTaskViewPrefs } from './taskViewPrefs.js';
+import { buildSectionHeading } from './taskSections.js';
 
 // Category chips sit under the toolbar; the row disappears when there are none.
 const CHIP_ROW_CLASSES =
@@ -137,7 +138,7 @@ export function renderTasks(container, callbacks) {
   function buildCategoryChip(label, pressed, value) {
     const chip = document.createElement('button');
     chip.type = 'button';
-    chip.className = 'tasks-filter-chip';
+    chip.className = 'filter-chip';
     chip.setAttribute('aria-pressed', String(pressed));
     // Sentence case like the board's column headings; stored categories stay lowercase.
     chip.textContent = sentenceCase(label);
@@ -291,7 +292,7 @@ function renderByDateGroups(container, tasks, callbacks, ordered) {
   }
   if (noDue.length) groups.push({ key: 'none', label: 'No due date', items: noDue });
 
-  renderGroups(container, groups, callbacks, tasks.length, false, ordered);
+  renderGroups(container, groups, 'date', callbacks, tasks.length, false, ordered);
 }
 
 function renderByCompletionGroups(container, tasks, callbacks, ordered) {
@@ -311,7 +312,7 @@ function renderByCompletionGroups(container, tasks, callbacks, ordered) {
     groups.push({ key: date, label: formatDateHeader(date), items });
   }
   if (noDate.length) groups.push({ key: 'none', label: 'No completion date', items: noDate });
-  renderGroups(container, groups, callbacks, tasks.length, true, ordered);
+  renderGroups(container, groups, 'done', callbacks, tasks.length, true, ordered);
 }
 
 function renderByCategoryGroups(container, tasks, hidden, callbacks, ordered) {
@@ -325,11 +326,20 @@ function renderByCategoryGroups(container, tasks, hidden, callbacks, ordered) {
       items,
     });
   }
-  renderGroups(container, groups, callbacks, tasks.length, true, ordered);
+  renderGroups(container, groups, 'category', callbacks, tasks.length, true, ordered);
 }
 
-function renderGroups(container, groups, callbacks, totalCount, showDue = false, ordered = false) {
+function renderGroups(
+  container,
+  groups,
+  grouping,
+  callbacks,
+  totalCount,
+  showDue = false,
+  ordered = false,
+) {
   let isEmpty = true;
+  const collapsedKeys = readCollapsedSections(grouping);
   const canMove = ordered && !!callbacks.onBoardMove;
   const itemsBySection = new Map();
   for (const group of groups) {
@@ -338,15 +348,9 @@ function renderGroups(container, groups, callbacks, totalCount, showDue = false,
     const section = document.createElement('section');
     section.className = 'tasks-section';
 
-    const heading = document.createElement('h3');
-    heading.className = 'tasks-section-heading' + (group.overdue ? ' is-overdue' : '');
-    const label = document.createElement('span');
-    label.textContent = group.label;
-    const count = document.createElement('span');
-    count.className = 'tasks-section-count';
-    count.textContent = String(group.items.length);
-    heading.append(label, count);
-    section.appendChild(heading);
+    section.appendChild(
+      buildSectionHeading(section, group, grouping, collapsedKeys.has(group.key)),
+    );
 
     const ul = document.createElement('ul');
     ul.className = 'task-list-group list-none';

@@ -13,6 +13,8 @@ import { eventDayRange, layoutSpans } from './eventSpans.js';
  * @typedef {object} CellLayout
  * @property {(any|null)[]} slots - one chip row each; null holds a lane open
  * @property {number} hidden - events left out, for the cell's `+N`
+ * @property {number} [spare] - free chip rows, set by monthFit.js
+ * @property {number} [growFrom] - first slot that may take a second line
  */
 
 /** All-day first, then by start time — the order the day sheet uses too. */

@@ -64,11 +64,11 @@ export function renderAgenda(
     for (const cat of ['', ...allCats]) {
       const chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = 'agenda-filter-chip text-label-large';
+      // The same chip as the Tasks view's category filter.
+      chip.className = 'filter-chip';
       chip.dataset.category = cat;
       chip.setAttribute('aria-pressed', String(activeCategoryFilter === cat));
-      chip.innerHTML = icon('check', 'symbol-small');
-      chip.append(cat || 'All');
+      chip.textContent = cat || 'All';
       chip.addEventListener('click', function selectCategory() {
         activeCategoryFilter = activeCategoryFilter === cat ? '' : cat;
         for (const button of filterBar.querySelectorAll('button')) {
@@ -93,7 +93,7 @@ export function renderAgenda(
   // Understated on a phone: loading past days is occasional, the days ahead are
   // the point. On desktop muted text read as disabled, so it is a tonal button.
   earlierBtn.className =
-    'mx-auto my-2xs flex min-h-touch items-center gap-2xs rounded-full px-md text-label-medium text-text-secondary hover:bg-surface-low hover:text-text rail:my-sm rail:min-h-xl rail:bg-surface-high rail:pr-lg rail:pl-md rail:text-label-large rail:text-text rail:hover:bg-nav-indicator';
+    'mx-auto flex min-h-agenda-earlier items-center gap-2xs rounded-full px-md text-label-medium text-text-secondary hover:bg-surface-low hover:text-text rail:my-sm rail:min-h-xl rail:bg-surface-high rail:pr-lg rail:pl-md rail:text-label-large rail:text-text rail:hover:bg-nav-indicator';
   // The bundled icon subset has expand_more only, so it is turned to point up.
   earlierBtn.innerHTML = `${icon('expand_more', 'symbol-small rotate-180')}<span>Earlier</span>`;
   earlierBtn.addEventListener('click', loadEarlier);
@@ -183,10 +183,13 @@ export function renderAgenda(
       header.className = 'agenda-group px-sm' + (isToday ? ' is-today' : '');
       if (i < 0) header.classList.add('opacity-70');
 
-      header.appendChild(buildDayHeader(day, i));
+      const shownEvents = [...allDay, ...timed].filter(function matchesFilter(ev) {
+        return !activeCategoryFilter || ev.categories?.includes(activeCategoryFilter);
+      });
+      const isEmpty = !shownEvents.length && !dayTasks.length;
+      header.appendChild(buildDayHeader(day, i, isEmpty));
       let lastShownGap = null;
-      for (const ev of [...allDay, ...timed]) {
-        if (activeCategoryFilter && !ev.categories?.includes(activeCategoryFilter)) continue;
+      for (const ev of shownEvents) {
         const gap = !ev.allDay && freeTime && freeTime.get(Date.parse(ev.start));
         if (gap && gap !== lastShownGap) {
           header.appendChild(buildFreeTimeRow(gap, onFreeTimeClick));

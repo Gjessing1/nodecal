@@ -259,3 +259,31 @@ test('an empty day reports no chip rows and nothing hidden', async () => {
   assert.deepStrictEqual(layouts[1].slots, []);
   assert.strictEqual(layouts[1].hidden, 0);
 });
+
+test('quiet cells offer spare rows to the single-day chips under any bar', async () => {
+  const { fitWeekRow } = await import(FIT_URL);
+  const events = [
+    allDay('Trip', '2026-08-17', '2026-08-19'), // Mon–Tue bar, lane 0
+    timed('Gym', 2026, 8, 17, 9), // Mon, under the bar
+    timed('Lunch', 2026, 8, 19, 12), // Wed, alone
+  ];
+  for (let i = 0; i < 6; i++) events.push(timed(`Busy ${i}`, 2026, 8, 20, 8 + i)); // Thu overflows
+  const metrics = { padY: 1, dateRow: 21, chipH: 14, chipGap: 1, moreH: 12, taskH: 15 };
+  const layouts = fitWeekRow(
+    WEEK,
+    events,
+    WEEK.map(() => []),
+    metrics,
+    84,
+  );
+
+  // 84px fits four chip rows in a cell with no footer.
+  assert.deepStrictEqual(
+    layouts.slice(0, 4).map((layout) => layout.spare),
+    [2, 3, 3, 0],
+  );
+  // The bar's lane never grows; only what sits below it.
+  assert.strictEqual(layouts[0].growFrom, 1);
+  assert.strictEqual(layouts[1].growFrom, 1);
+  assert.strictEqual(layouts[2].growFrom, 0);
+});

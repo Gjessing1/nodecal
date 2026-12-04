@@ -325,25 +325,46 @@
 .icon-btn:hover {
   background: var(--color-surface);
 }
-.agenda-filter-chip {
+/* Category filter chips in Agenda and Tasks: a grey fill at rest, the accent
+   in text and tonal fill when picked. The ::before keeps a 48px target. */
+.filter-chip {
+  position: relative;
   display: inline-flex;
-  min-height: var(--spacing-filter-chip);
   flex-shrink: 0;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding-inline: var(--spacing-chip-x);
-  border: var(--spacing-hairline) solid var(--color-chip-outline);
+  height: var(--spacing-filter-chip);
+  padding: 0 var(--spacing-chip-x);
   border-radius: var(--radius-chip);
+  background: var(--color-surface-container);
   color: var(--color-text-muted);
+  font-size: var(--text-sm);
   white-space: nowrap;
+  transition: background 0.1s;
 }
-.agenda-filter-chip[aria-pressed='true'] {
-  border-color: transparent;
+.filter-chip::before {
+  position: absolute;
+  inset: calc((var(--spacing-filter-chip) - var(--spacing-touch)) / 2) 0;
+  content: '';
+}
+.filter-chip:hover {
+  background: var(--color-surface-high);
+}
+.filter-chip[aria-pressed='true'] {
   background: var(--color-nav-indicator);
-  color: var(--color-text);
+  color: var(--color-primary-action);
+  font-weight: var(--text-label-large--font-weight);
 }
-.agenda-filter-chip[aria-pressed='false'] .material-symbol {
-  display: none;
+/* Desktop: an unselected chip is outlined in the text colour, not a grey fill
+   with grey words, which read as disabled. */
+@media (min-width: 600px) and (min-height: 500px) {
+  .filter-chip[aria-pressed='false'] {
+    background: transparent;
+    box-shadow: inset 0 0 0 var(--spacing-hairline) var(--color-chip-outline);
+    color: var(--color-text);
+  }
+  .filter-chip[aria-pressed='false']:hover {
+    background: var(--color-surface-high);
+  }
 }
 
 .agenda-gap {

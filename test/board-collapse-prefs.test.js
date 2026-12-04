@@ -39,3 +39,22 @@ test('folded columns survive a filter save and filters survive a fold', async ()
   // Other boards keep their own folds.
   assert.deepStrictEqual(prefs.readCollapsedColumns('priority'), []);
 });
+
+test('folded list sections are kept per grouping beside the list filters', async () => {
+  globalThis.localStorage = /** @type {any} */ (memoryStorage());
+  const prefs = await import(`${MODULE_URL}?sections`);
+
+  prefs.storeCollapsedSections('category', new Set(['prosjekt']));
+  prefs.storeTaskViewPrefs('date', {
+    filterCat: 'drift',
+    filterSource: '',
+    starredOnly: false,
+    sortOrder: null,
+  });
+  prefs.storeCollapsedSections('date', new Set(['overdue']));
+
+  assert.deepStrictEqual([...prefs.readCollapsedSections('category')], ['prosjekt']);
+  assert.deepStrictEqual([...prefs.readCollapsedSections('date')], ['overdue']);
+  assert.deepStrictEqual([...prefs.readCollapsedSections('done')], []);
+  assert.strictEqual(prefs.readTaskViewPrefs('category').filterCat, 'drift');
+});

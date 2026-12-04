@@ -47,11 +47,18 @@ export function buildDayCell(day, curMonth, todayDateStr, layout, dayTaskList, c
   // it stops growing too, so the task pill sits right under the last chip.
   const items = document.createElement('div');
   items.className = 'month-day-items min-h-0 flex-auto overflow-hidden';
-  for (const ev of layout.slots) {
+  if (layout.spare) items.dataset.spare = String(layout.spare);
+  for (let slot = 0; slot < layout.slots.length; slot++) {
+    const ev = layout.slots[slot];
     // A null slot is a lane another cell's bar is using: an empty chip row keeps
     // the bars in this cell level with the ones on either side of it.
-    if (ev) items.appendChild(buildChip(ev, dayStr, colIdx, cb.onEventClick, onSelect));
-    else items.appendChild(buildSpacer());
+    if (!ev) {
+      items.appendChild(buildSpacer());
+      continue;
+    }
+    const chip = buildChip(ev, dayStr, colIdx, cb.onEventClick, onSelect);
+    if (slot >= (layout.growFrom ?? layout.slots.length)) chip.classList.add('can-grow');
+    items.appendChild(chip);
   }
   const more = buildMoreLine(layout.hidden, onSelect);
   if (more) items.appendChild(more);

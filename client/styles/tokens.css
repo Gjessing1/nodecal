@@ -30,6 +30,9 @@
   --color-chip-outline: color-mix(in srgb, var(--color-text-muted) 55%, var(--color-bg));
   /* Grid lines that separate without boxing in — the month grid's cell edges. */
   --color-border-subtle: #eeeeee;
+  /* The month grid's cell edges: a step above subtle, which vanished against
+     the weekend tint and the adjacent-month cells. */
+  --color-month-grid-line: var(--color-border);
   --color-week-hour-line: color-mix(in srgb, var(--color-border) 75%, transparent);
   --color-week-day-divider: color-mix(in srgb, var(--color-week-hour-line) 75%, transparent);
   /* Desktop only: a fainter line at each half hour, under the hour lines. */
@@ -44,6 +47,9 @@
   --color-text-secondary: #5f6368;
   --color-text-muted: #757575;
   --color-icon-muted: var(--color-text-muted);
+  /* Unchecked task circles and unset stars: a control at rest, not a
+     disabled one, so a step darker than an outline. */
+  --color-task-control: color-mix(in srgb, var(--color-text-muted) 80%, var(--color-bg));
   --color-accent: #2563eb;
   /* Follows the profile accent (it was a fixed blue, which showed up as blue
      selection and drop targets in a green profile). Close to #dbeafe for the
@@ -85,10 +91,19 @@
   --spacing-agenda-time-12h: 52px;
   /* A desktop agenda row with no location line (pointer, not touch). */
   --spacing-agenda-compact: 36px;
+  /* Phone agenda rows: a timed row holds its start/end pair; an all-day row is
+     one line, so it sits lower. The rail block restores the touch height. */
+  --spacing-agenda-row: 44px;
+  --spacing-agenda-row-allday: 40px;
+  /* The phone's "Earlier" control: occasional, so it takes little room. */
+  --spacing-agenda-earlier: 32px;
   --spacing-profile-pill: 36px;
   --spacing-checkbox: 18px;
   --spacing-task-check: 20px;
-  --spacing-task-row: 56px;
+  /* A list row with a meta line, and one without; the check, star and move
+     controls keep 48px targets through their ::before (tasks.css). */
+  --spacing-task-row: 48px;
+  --spacing-task-row-compact: 42px;
   --spacing-composer: 40px;
   --spacing-composer-submit: 32px;
   --spacing-swatch: 34px;
@@ -123,9 +138,9 @@
   --text-view-title: 1rem;
   --text-view-title--line-height: 1.5rem;
   --text-view-title--font-weight: 500;
-  --text-agenda-day: 1rem;
+  --text-agenda-day: 0.875rem;
   --text-agenda-day--line-height: 1.25;
-  --text-agenda-day--font-weight: 400;
+  --text-agenda-day--font-weight: 500;
   --text-agenda-title: 0.9375rem;
   --text-agenda-title--line-height: 1.25;
   --text-agenda-title--font-weight: 400;
@@ -254,7 +269,12 @@
     --text-view-title: 1.125rem;
     --text-view-title--line-height: 1.75rem;
     --text-view-title--font-weight: 600;
+    --text-agenda-day: 1rem;
     --text-agenda-day--font-weight: 600;
+    --spacing-agenda-row: 48px;
+    --spacing-agenda-row-allday: 48px;
+    --spacing-task-row: 56px;
+    --spacing-task-row-compact: 48px;
     --text-agenda-title: 0.875rem;
     --text-agenda-title--font-weight: 500;
     --text-week-event: 0.8125rem;

@@ -11,25 +11,15 @@
   min-height: var(--spacing-touch);
   padding: 0 var(--spacing-xs) 0 var(--spacing-md);
 }
-.tasks-view-select,
-.tasks-filter-chip {
+.tasks-view-select {
   position: relative;
   display: inline-flex;
-  flex-shrink: 0;
   align-items: center;
   height: var(--spacing-filter-chip);
   border-radius: var(--radius-chip);
   background: var(--color-surface-container);
   white-space: nowrap;
   transition: background 0.1s;
-}
-.tasks-view-select::before,
-.tasks-filter-chip::before {
-  position: absolute;
-  inset: calc((var(--spacing-filter-chip) - var(--spacing-touch)) / 2) 0;
-  content: '';
-}
-.tasks-view-select {
   min-width: 0;
   max-width: 70%;
   flex-shrink: 1;
@@ -40,9 +30,13 @@
   font-weight: var(--text-label-large--font-weight);
   line-height: var(--text-label-large--line-height);
 }
+.tasks-view-select::before {
+  position: absolute;
+  inset: calc((var(--spacing-filter-chip) - var(--spacing-touch)) / 2) 0;
+  content: '';
+}
 .tasks-view-select:hover,
-.tasks-view-select[aria-expanded='true'],
-.tasks-filter-chip:hover {
+.tasks-view-select[aria-expanded='true'] {
   background: var(--color-surface-high);
 }
 .tasks-tool-button {
@@ -78,28 +72,6 @@
 .tasks-tool-button.is-active .tasks-tool-dot {
   display: block;
 }
-.tasks-filter-chip {
-  padding: 0 var(--spacing-chip-x);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-.tasks-filter-chip[aria-pressed='true'] {
-  background: var(--color-nav-indicator);
-  color: var(--color-primary-action);
-  font-weight: var(--text-label-large--font-weight);
-}
-/* Desktop: an unselected chip is outlined in the text colour, not a grey fill
-   with grey words, which read as disabled. */
-@media (min-width: 600px) and (min-height: 500px) {
-  .tasks-filter-chip[aria-pressed='false'] {
-    background: transparent;
-    box-shadow: inset 0 0 0 var(--spacing-hairline) var(--color-chip-outline);
-    color: var(--color-text);
-  }
-  .tasks-filter-chip[aria-pressed='false']:hover {
-    background: var(--color-surface-high);
-  }
-}
 
 /* ── List rows ───────────────────────────────────────────── */
 .task-row {
@@ -113,7 +85,7 @@
   transition: background 0.1s;
 }
 .task-row.is-compact {
-  min-height: var(--spacing-touch);
+  min-height: var(--spacing-task-row-compact);
   padding-block: 0;
 }
 .task-row:active {
@@ -144,13 +116,21 @@
   font-size: var(--text-caption);
   line-height: var(--text-label-medium--line-height);
 }
+/* Drawn shorter than the row so a compact row can sit under 48px; ::before
+   gives the star its full touch target back. */
 .task-row-icon {
+  position: relative;
   display: grid;
   flex-shrink: 0;
   place-items: center;
   width: var(--spacing-xl);
-  height: var(--spacing-touch);
+  height: var(--spacing-xl);
   transition: color 0.1s;
+}
+.task-row-icon::before {
+  position: absolute;
+  inset: calc((var(--spacing-xl) - var(--spacing-touch)) / 2) 0;
+  content: '';
 }
 .task-row-icon .material-symbol {
   font-size: var(--text-icon);
@@ -236,14 +216,35 @@ button.task-row-icon:hover {
   margin-top: var(--spacing-xs);
 }
 .tasks-section-heading {
-  display: flex;
-  align-items: baseline;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-xs);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: 600;
   line-height: var(--text-label-medium--line-height);
+}
+/* The whole heading folds its section (taskSections.js). */
+.tasks-section-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  width: 100%;
+  padding: var(--spacing-field-y) var(--spacing-md);
+  font-weight: inherit;
+  text-align: start;
+}
+.tasks-section-toggle:hover {
+  background: var(--color-surface-low);
+}
+.tasks-section-chevron {
+  margin-inline-start: auto;
+  color: var(--color-icon-muted);
+  font-size: var(--text-icon);
+  transition: transform 0.15s;
+}
+.tasks-section.is-collapsed .tasks-section-chevron {
+  transform: rotate(-90deg);
+}
+.tasks-section.is-collapsed > .task-list-group {
+  display: none;
 }
 .tasks-section-count {
   font-size: var(--text-caption);

@@ -6,7 +6,7 @@ import { buildDayCell } from './monthCell.js';
 import { buildNavBar, buildWeekDayHeader, goToMonth } from './monthNav.js';
 import { todayStr } from '../app/dayWindow.js';
 import { dayTasks } from './dayItems.js';
-import { readCellMetrics, fitWeekRow } from './monthFit.js';
+import { readCellMetrics, fitWeekRow, growLongTitles } from './monthFit.js';
 
 // The grid of the last render. Its size changes without a re-render (rotation,
 // the quick-add bar growing a row), and the number of chip rows has to follow.
@@ -137,7 +137,7 @@ function fillGrid(grid, rows, month, todayDateStr, monthEvents, cb, metrics, row
     if (showWN) {
       const wn = document.createElement('div');
       wn.className =
-        'flex items-start justify-center border-r border-b border-border-subtle bg-surface-low pt-xs text-xs font-semibold text-text-muted';
+        'flex items-start justify-center border-r border-b border-month-grid-line bg-surface-low pt-xs text-xs font-semibold text-text-muted';
       wn.textContent = 'W' + getISOWeek(days[0]);
       cells.push(wn);
     }
@@ -150,6 +150,7 @@ function fillGrid(grid, rows, month, todayDateStr, monthEvents, cb, metrics, row
     cells.at(-1).classList.add('month-row-end');
   }
   grid.replaceChildren(...cells);
+  growLongTitles(grid);
 }
 
 // The visible days of one grid row. Built from calendar fields, not millisecond

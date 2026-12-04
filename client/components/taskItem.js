@@ -75,7 +75,7 @@ export function buildTaskItem(
 
   // Star
   const star = document.createElement(onStar ? 'button' : 'span');
-  star.className = 'task-row-icon' + (task.important ? ' text-star' : ' text-border');
+  star.className = 'task-row-icon' + (task.important ? ' text-star' : ' text-task-control');
   star.innerHTML = icon('star', 'symbol-small');
   if (onStar) {
     /** @type {HTMLButtonElement} */ (star).type = 'button';

@@ -1,4 +1,5 @@
 import { layoutWeekRow } from './monthRow.js';
+import { eventDayRange } from './eventSpans.js';
 
 // Read the cell's vertical budget from month.css so the layout counts actual rows.
 
@@ -85,6 +86,56 @@ export function fitWeekRow(dayStrs, events, tasksByDay, metrics, rowHeight) {
         refit = true;
       }
     }
-    if (!refit) return layouts;
+    if (!refit) {
+      markSpareRows(layouts, limits);
+      return layouts;
+    }
   }
+}
+
+/**
+ * Record the chip rows a quiet cell has left over, so a long title can take a
+ * second line (growLongTitles). A cell with a "+N" is busy and stays single-
+ * line. Only the run of single-day events at the bottom may grow: a taller
+ * chip pushes down what is under it, and a bar under it would no longer line
+ * up with the rest of its run in the neighbouring cells.
+ * @param {import('./monthRow.js').CellLayout[]} layouts
+ * @param {number[]} limits
+ */
+function markSpareRows(layouts, limits) {
+  for (let i = 0; i < layouts.length; i++) {
+    const layout = layouts[i];
+    if (layout.hidden) layout.spare = 0;
+    else layout.spare = limits[i] - layout.slots.length;
+    let growFrom = layout.slots.length;
+    while (growFrom > 0 && isSingleDay(layout.slots[growFrom - 1])) growFrom--;
+    layout.growFrom = growFrom;
+  }
+}
+
+function isSingleDay(ev) {
+  if (!ev) return false;
+  const range = eventDayRange(ev);
+  return range.startStr === range.endStr;
+}
+
+/**
+ * Give truncated titles a second line, top down, while their cell has spare
+ * chip rows. All the measuring happens before any chip changes, so the grid is
+ * laid out once.
+ * @param {HTMLElement} grid - a filled, laid-out .month-grid
+ */
+export function growLongTitles(grid) {
+  const grow = [];
+  for (const items of grid.querySelectorAll('.month-day-items[data-spare]')) {
+    let spare = Number(/** @type {HTMLElement} */ (items).dataset.spare);
+    for (const chip of items.querySelectorAll('.month-event-chip.can-grow')) {
+      if (spare <= 0) break;
+      if (chip.scrollWidth > chip.clientWidth) {
+        grow.push(chip);
+        spare--;
+      }
+    }
+  }
+  for (const chip of grow) chip.classList.add('is-two-line');
 }

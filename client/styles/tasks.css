@@ -4,6 +4,7 @@
 }
 /* ── Task item ────────────────────────────────────────────── */
 .task-list-move {
+  position: relative;
   align-self: center;
   flex-shrink: 0;
   min-width: var(--spacing-xl);
@@ -14,6 +15,12 @@
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
+}
+/* The row can be shorter than a touch target; the grip's target is not. */
+.task-list-move::before {
+  position: absolute;
+  inset: calc((var(--spacing-xl) - var(--spacing-touch)) / 2) 0;
+  content: '';
 }
 .task-list-move:active {
   cursor: grabbing;
@@ -41,7 +48,7 @@
   width: var(--spacing-task-check);
   height: var(--spacing-task-check);
   border-radius: 50%;
-  border: 2px solid var(--color-chip-outline);
+  border: 2px solid var(--color-task-control);
   flex-shrink: 0;
   display: flex;
   align-items: center;

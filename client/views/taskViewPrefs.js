@@ -66,6 +66,31 @@ export function storeCollapsedColumns(boardId, keys) {
   writeEntry(`board:${boardId}`, { collapsed: keys });
 }
 
+// A list section's key is a category, a date or a fixed name like "overdue";
+// date keys go stale, so only the most recent folds are kept.
+const MAX_COLLAPSED_SECTIONS = 50;
+
+/**
+ * Section keys the reader has folded in one list grouping.
+ * @param {string} grouping - 'date', 'category' or 'done'
+ * @returns {Set<string>}
+ */
+export function readCollapsedSections(grouping) {
+  const saved = readSaved().list?.collapsedSections?.[grouping];
+  if (!Array.isArray(saved)) return new Set();
+  return new Set(saved.filter((key) => typeof key === 'string'));
+}
+
+/**
+ * @param {string} grouping
+ * @param {Set<string>} keys
+ */
+export function storeCollapsedSections(grouping, keys) {
+  const all = { ...readSaved().list?.collapsedSections };
+  all[grouping] = [...keys].slice(-MAX_COLLAPSED_SECTIONS);
+  writeEntry('list', { collapsedSections: all });
+}
+
 /**
  * @param {string} key
  * @param {Record<string, any>} patch
