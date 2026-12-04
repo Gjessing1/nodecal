@@ -48,7 +48,7 @@ export function renderAgenda(
 
   const filterBar = document.createElement('div');
   filterBar.className =
-    'sticky top-0 z-[5] flex shrink-0 items-center gap-xs overflow-x-auto border-b border-border bg-bg px-md py-xs [scrollbar-width:none] empty:hidden';
+    'sticky top-0 z-[5] flex shrink-0 items-center gap-xs overflow-x-auto border-b border-border bg-bg px-md py-xs [scrollbar-width:none] empty:hidden rail:mx-auto rail:max-w-agenda';
 
   function buildCatFilter() {
     const hiddenEvCats = state.config.hiddenEventCategories || [];
@@ -57,7 +57,7 @@ export function renderAgenda(
     if (!allCats.length) return;
 
     const label = document.createElement('span');
-    label.className = 'shrink-0 text-sm text-text-muted';
+    label.className = 'shrink-0 text-sm text-text-secondary';
     label.textContent = 'Filter:';
     filterBar.appendChild(label);
 
@@ -90,14 +90,17 @@ export function renderAgenda(
   // ── Past days ────────────────────────────────────────────
   const earlierBtn = document.createElement('button');
   earlierBtn.type = 'button';
+  // Understated: loading past days is occasional, the days ahead are the point.
   earlierBtn.className =
-    'mx-auto block min-w-touch rounded-sm px-md py-xs text-label-large text-primary-action hover:bg-surface-low';
-  earlierBtn.textContent = 'Earlier';
+    'mx-auto my-2xs flex min-h-touch items-center gap-2xs rounded-full px-md text-label-medium text-text-secondary hover:bg-surface-low hover:text-text';
+  // The bundled icon subset has expand_more only, so it is turned to point up.
+  earlierBtn.innerHTML = `${icon('expand_more', 'symbol-small rotate-180')}<span>Earlier</span>`;
   earlierBtn.addEventListener('click', loadEarlier);
   container.appendChild(earlierBtn);
 
   // ── Day groups ───────────────────────────────────────────
   const dayContainer = document.createElement('div');
+  dayContainer.className = 'rail:mx-auto rail:max-w-agenda';
   container.appendChild(dayContainer);
 
   const todayChip = document.createElement('button');

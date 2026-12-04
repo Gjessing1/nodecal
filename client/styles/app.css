@@ -5,6 +5,7 @@
 @custom-variant rail (@media (min-width: 600px) and (min-height: 500px));
 @import './main.css';
 @import './views.css';
+@import './agenda.css';
 @import './week.css';
 @import './weekEvent.css';
 @import './month.css';

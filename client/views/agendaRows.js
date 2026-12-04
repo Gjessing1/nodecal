@@ -23,7 +23,7 @@ function timeColumnClass() {
 export function buildDayHeader(date, dayOffset) {
   const head = document.createElement('div');
   head.className =
-    'sticky top-[var(--agenda-sticky-top,0px)] z-[4] flex items-center gap-sm border-t border-border bg-bg px-sm pt-xs pb-2xs';
+    'agenda-day-head sticky top-[var(--agenda-sticky-top,0px)] z-[4] flex items-center gap-sm border-t border-border bg-bg px-sm pt-xs pb-2xs';
 
   const title = document.createElement('span');
   title.className = 'min-w-0 flex-1 truncate text-agenda-day';
@@ -201,7 +201,10 @@ export function buildTaskRow(task, onTaskClick, onTaskComplete) {
   gap.className = 'w-agenda-bar shrink-0';
 
   const title = document.createElement('div');
-  title.className = 'min-w-0 flex-1 truncate text-body-large text-text-muted';
+  // Muted on a phone, where it sets tasks apart from events; on desktop that
+  // read as disabled, so tasks take the event title's size and colour.
+  title.className =
+    'min-w-0 flex-1 truncate text-body-large text-text-muted rail:text-agenda-title rail:tracking-normal rail:text-text';
   title.textContent = task.title;
   if (onTaskClick) row.addEventListener('click', () => onTaskClick(task));
 

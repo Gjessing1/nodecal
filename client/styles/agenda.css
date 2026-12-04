@@ -1,0 +1,25 @@
+/*
+ * Agenda on desktop: days are separated by space rather than rules, and today
+ * sits on an accent wash. The column is capped and centred in agenda.js.
+ */
+@media (min-width: 600px) and (min-height: 500px) {
+  .agenda-group {
+    /* Opaque, because the sticky day heading has to cover rows scrolling under it. */
+    --agenda-day-bg: var(--color-bg);
+    border-radius: var(--radius-md);
+  }
+  .agenda-group + .agenda-group {
+    margin-top: var(--spacing-md);
+  }
+  .agenda-group.is-today {
+    --agenda-day-bg: color-mix(in srgb, var(--color-accent) 7%, var(--color-bg));
+    padding-bottom: var(--spacing-xs);
+    background: var(--agenda-day-bg);
+  }
+  .agenda-day-head {
+    border-top: 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    padding-top: var(--spacing-sm);
+    background: var(--agenda-day-bg);
+  }
+}
