@@ -25,6 +25,7 @@ import { initCalendarDrawer, openDrawer } from '../components/calendarDrawer.js'
 import { showSnackbar } from '../components/snackbar.js';
 import { initCalendarQuickAdd, renderCalendarQuickAdd } from '../components/calendarQuickAdd.js';
 import { initKeyboardDismiss } from '../components/keyboardDismiss.js';
+import { initQuickAddShortcut } from '../components/quickAddShortcut.js';
 import { initSettingsPanel, openSettings } from '../components/settingsPanel.js';
 import { initInstallPrompt } from './installPrompt.js';
 import { initSwUpdate } from './swUpdate.js';
@@ -1386,6 +1387,7 @@ async function init() {
   });
 
   initHeaderMenu();
+  initQuickAddShortcut();
   initKeyboardDismiss();
   calBtn.addEventListener('click', openDrawer);
   // The quick-add bar grows a "To:" row on some profiles. Views that pad for it

@@ -143,6 +143,10 @@
 .quickadd-field input:focus {
   outline: none;
 }
+.quickadd-field input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
 .quickadd-kind:not([hidden]) {
   display: inline-flex;
   align-items: center;

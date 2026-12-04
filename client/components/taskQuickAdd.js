@@ -59,6 +59,7 @@ function buildQuickAdd(callbacks, boardOptions) {
   input.className = 'text-body-large placeholder:text-body-medium';
   input.autocomplete = 'off';
   input.placeholder = 'Add a task…';
+  input.setAttribute('aria-keyshortcuts', '/ n');
   input.title =
     'Dates and #categories are picked up as you type, e.g. "buy milk tomorrow #groceries"';
 

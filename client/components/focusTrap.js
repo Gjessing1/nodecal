@@ -114,6 +114,11 @@ function popTrap(trap) {
  * @param {string} [opts.label] - accessible name for the dialog
  * @returns {() => void} release - idempotent; restores focus to the opener
  */
+/** True while any overlay holds focus, so global shortcuts stay out of its way. */
+export function hasOpenTrap() {
+  return stack.length > 0;
+}
+
 export function trapFocus(el, opts = {}) {
   const watchEl = opts.watchEl || el;
   el.setAttribute('role', 'dialog');
