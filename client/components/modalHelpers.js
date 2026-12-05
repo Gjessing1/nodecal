@@ -6,6 +6,7 @@
 import { showDatePicker } from './datePicker.js';
 import { esc } from '../app/utils.js';
 import { mountPropertyRow } from './propertyRow.js';
+import { icon } from './icons.js';
 
 /**
  * Build a date-picker display button and append it to wrapEl.
@@ -14,7 +15,8 @@ import { mountPropertyRow } from './propertyRow.js';
  *
  * @param {HTMLInputElement} inputEl  - hidden <input type="hidden"> holding YYYY-MM-DD
  * @param {HTMLElement}      wrapEl   - container to append the button into
- * @param {{ emptyLabel?: string, onSelect?: function }} [opts]
+ * @param {{ emptyLabel?: string, onSelect?: function, icon?: boolean }} [opts]
+ *   icon — lead with a small calendar symbol, so the date reads as tappable
  */
 export function buildDatePickerButton(inputEl, wrapEl, opts = {}) {
   if (!inputEl || !wrapEl) return;
@@ -23,17 +25,23 @@ export function buildDatePickerButton(inputEl, wrapEl, opts = {}) {
   btn.type = 'button';
   btn.className = 'date-picker-btn';
   btn.setAttribute('aria-haspopup', 'dialog');
+  let label = /** @type {HTMLElement} */ (btn);
+  if (opts.icon) {
+    btn.classList.add('has-icon');
+    btn.innerHTML = `${icon('calendar_today', 'date-picker-icon')}<span class="date-picker-label"></span>`;
+    label = /** @type {HTMLElement} */ (btn.querySelector('.date-picker-label'));
+  }
 
   function refresh() {
     if (inputEl.value) {
       const d = new Date(inputEl.value + 'T00:00:00');
-      btn.textContent = d.toLocaleDateString('en-US', {
+      label.textContent = d.toLocaleDateString('en-US', {
         weekday: 'short',
         month: 'short',
         day: 'numeric',
       });
     } else {
-      btn.textContent = emptyLabel;
+      label.textContent = emptyLabel;
     }
   }
   refresh();

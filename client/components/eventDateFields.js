@@ -32,11 +32,13 @@ function whenRowHtml(labelId, label, inputs) {
 /**
  * The date and time section of the event editor: the All-day switch, then From
  * and To rows — dates only for all-day events, date + time for timed ones. Only
- * the active pair is shown.
+ * the active pair is shown. A one-day all-day event shows a single Date row and
+ * an "End date" action in place of the time instead of two identical dates.
  * @param {DateFieldsInit} init
  */
 export function eventDateFieldsHtml(init) {
   const { allDay, allDayStart, allDayLast, start, end, tz } = init;
+  const oneDay = allDayLast === allDayStart;
   return `
     <div class="when-group">
       <label class="when-allday" for="f-allday">
@@ -47,16 +49,19 @@ export function eventDateFieldsHtml(init) {
       <div class="when-rows" id="allday-date-row"${allDay ? '' : ' style="display:none"'}>
         ${whenRowHtml(
           'f-date-from',
-          'From',
+          oneDay ? 'Date' : 'From',
           `<input type="hidden" id="f-date" value="${allDayStart}">
-        <div id="f-date-wrap" class="when-date"></div>`,
+        <div id="f-date-wrap" class="when-date"></div>
+        <button type="button" class="when-add-end" id="f-add-end-date"${oneDay ? '' : ' hidden'}>${icon('add', 'symbol-small')}End date</button>`,
         )}
+        <div id="f-date-last-row"${oneDay ? ' hidden' : ''}>
         ${whenRowHtml(
           'f-date-to',
           'To',
           `<input type="hidden" id="f-date-last" value="${allDayLast}">
         <div id="f-date-last-wrap" class="when-date"></div>`,
         )}
+        </div>
       </div>
       <div class="when-rows" id="time-row"${allDay ? ' style="display:none"' : ''}>
         ${whenRowHtml(
@@ -103,10 +108,30 @@ export function mountEventDateFields(sheet, init) {
   const endDateEl = input('#f-end-date');
   const errorEl = sheet.querySelector('#f-when-error');
 
-  buildDatePickerButton(dateEl, sheet.querySelector('#f-date-wrap'));
-  buildDatePickerButton(dateLastEl, sheet.querySelector('#f-date-last-wrap'));
-  buildDatePickerButton(startDateEl, sheet.querySelector('#f-start-date-wrap'));
-  buildDatePickerButton(endDateEl, sheet.querySelector('#f-end-date-wrap'));
+  const withIcon = { icon: true };
+  buildDatePickerButton(dateEl, sheet.querySelector('#f-date-wrap'), withIcon);
+  buildDatePickerButton(dateLastEl, sheet.querySelector('#f-date-last-wrap'), withIcon);
+  buildDatePickerButton(startDateEl, sheet.querySelector('#f-start-date-wrap'), withIcon);
+  buildDatePickerButton(endDateEl, sheet.querySelector('#f-end-date-wrap'), withIcon);
+
+  // An all-day event spanning one day shows one Date row. "End date" opens
+  // the To row (and its picker) until an end other than the start is chosen;
+  // picking the start day again folds it back to one row.
+  const dateLastRow = /** @type {HTMLElement} */ (sheet.querySelector('#f-date-last-row'));
+  const addEndBtn = /** @type {HTMLButtonElement} */ (sheet.querySelector('#f-add-end-date'));
+  const dateFromLabel = sheet.querySelector('#f-date-from');
+  let extending = false;
+  function syncDaySpan() {
+    const multiDay = extending || dateLastEl.value !== dateEl.value;
+    dateLastRow.hidden = !multiDay;
+    addEndBtn.hidden = multiDay;
+    dateFromLabel.textContent = multiDay ? 'From' : 'Date';
+  }
+  addEndBtn.addEventListener('click', function addEndDate() {
+    extending = true;
+    syncDaySpan();
+    /** @type {HTMLElement} */ (dateLastRow.querySelector('.date-picker-btn'))?.click();
+  });
 
   sheet
     .querySelector('#f-start-time-wrap')
@@ -172,11 +197,19 @@ export function mountEventDateFields(sheet, init) {
     );
     const dateMoved = next !== prevAllDayStart;
     prevAllDayStart = next;
+    // The end follows the start; that is no new choice of end date.
+    const keepExtending = extending;
     setDate(dateLastEl, moved.date);
+    extending = keepExtending;
     clearError();
+    syncDaySpan();
     if (dateMoved) onStartDateChange?.(new Date(next + 'T00:00'));
   });
-  dateLastEl.addEventListener('change', clearError);
+  dateLastEl.addEventListener('change', function followAllDayEnd() {
+    extending = false;
+    clearError();
+    syncDaySpan();
+  });
   endDateEl.addEventListener('change', clearError);
 
   /** @param {boolean} allDay */

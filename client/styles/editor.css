@@ -130,8 +130,8 @@
 .when-group {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-md);
+  gap: var(--spacing-editor-field);
+  margin-bottom: var(--spacing-editor-section);
 }
 .when-allday {
   display: flex;
@@ -143,7 +143,11 @@
 .when-rows {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  align-items: stretch;
+  gap: var(--spacing-editor-field);
+}
+.when-rows [hidden] {
+  display: none;
 }
 .when-row {
   display: flex;
@@ -172,6 +176,42 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* A small calendar symbol says the date opens a picker. */
+.date-picker-btn.has-icon {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding-left: var(--spacing-chip-x);
+  padding-right: var(--spacing-chip-x);
+}
+.date-picker-btn .date-picker-icon {
+  font-size: var(--text-body-large);
+  color: var(--color-icon-muted);
+}
+.date-picker-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* "End date" sits where a timed event shows its time, as a text action. */
+.when-add-end {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--spacing-xs);
+  height: var(--spacing-xl);
+  padding: 0 var(--spacing-chip-x) 0 var(--spacing-sm);
+  border-radius: var(--radius-full);
+  font-size: var(--text-label-large);
+  font-weight: 500;
+  color: var(--color-accent);
+}
+.when-add-end:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.when-add-end[hidden] {
+  display: none;
 }
 .when-time .tp-wrap {
   display: block;

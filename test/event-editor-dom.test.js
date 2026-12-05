@@ -162,6 +162,30 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     assert.equal(saved.end, '2026-09-29T08:00:00.000Z');
   });
 
+  test('a one-day all-day event shows one date and can gain an end date', () => {
+    openEdit({
+      title: 'Holiday',
+      start: '2026-09-10T00:00:00Z',
+      end: '2026-09-11T00:00:00Z',
+      allDay: true,
+      calendarId: 'personal',
+    });
+    assert.equal(field('#f-date-last-row').hidden, true);
+    assert.equal(field('#f-add-end-date').hidden, false);
+    assert.equal(field('#f-date-from').textContent, 'Date');
+    // Moving the start keeps it one day long and one row high.
+    changeDate('#f-date', '2026-09-12');
+    assert.equal(field('#f-date-last').value, '2026-09-12');
+    assert.equal(field('#f-date-last-row').hidden, true);
+    changeDate('#f-date-last', '2026-09-14');
+    assert.equal(field('#f-date-last-row').hidden, false);
+    assert.equal(field('#f-add-end-date').hidden, true);
+    assert.equal(field('#f-date-from').textContent, 'From');
+    field('#f-save').click();
+    assert.equal(saved.start, '2026-09-12T00:00:00.000Z');
+    assert.equal(saved.end, '2026-09-15T00:00:00.000Z');
+  });
+
   test('all-day end before start keeps the modal open with an error', () => {
     openEdit({
       title: 'Trip',
