@@ -137,21 +137,12 @@
   padding: var(--spacing-md) var(--sheet-pad-end) var(--sheet-pad-bottom) var(--sheet-pad-start);
 }
 
-/* On larger screens: centered dialog with max-width */
+/* On larger screens overlays centre their panel; the editor dialog itself is
+   sized in editorDesktop.css. */
 @media (min-width: 640px) {
   .modal-overlay {
     align-items: center;
     justify-content: center;
-  }
-  .modal-sheet {
-    width: 100%;
-    max-width: 540px;
-    max-height: 85dvh;
-    border-radius: var(--radius-lg);
-    --sheet-pad-start: var(--spacing-lg);
-    --sheet-pad-end: var(--spacing-lg);
-    --sheet-pad-bottom: var(--spacing-md);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   }
   .modal-handle {
     display: none;

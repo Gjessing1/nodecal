@@ -61,6 +61,9 @@
   --color-on-accent: #ffffff;
   --color-overlay: rgba(0, 0, 0, 0.4);
   --color-overlay-soft: rgba(0, 0, 0, 0.35);
+  /* Behind the desktop editor dialog: a lighter dim, since the dialog floats
+     with its own shadow instead of covering the bottom of the screen. */
+  --color-overlay-dialog: rgba(0, 0, 0, 0.28);
   --color-danger: #dc2626;
   /* Delete in the editor's action bar: still red, a step quieter than Save. */
   --color-danger-quiet: color-mix(in srgb, var(--color-danger) 78%, var(--color-text-secondary));
@@ -134,6 +137,8 @@
      focused field is scrolled clear of both. */
   --spacing-editor-header: 64px;
   --spacing-editor-footer: 72px;
+  /* The desktop editor dialog keeps this much of the window on each side. */
+  --spacing-dialog-inset: 32px;
   /* Material 3 switch: 52×32 track, 16px thumb at rest, 24px when on. */
   --spacing-switch-w: 52px;
   --spacing-switch-h: 32px;
@@ -226,6 +231,10 @@
 
   --container-login: 340px;
   --container-sheet: 560px;
+  /* The desktop editor dialog: wider than the phone sheet, and one fixed
+     height (capped by the window) so it never moves as sections open. */
+  --container-editor: 640px;
+  --container-editor-height: 840px;
   --container-popup: 360px;
   --container-picker: 320px;
   --container-switcher: 150px;
@@ -255,6 +264,8 @@
   --tracking-caps: 0.04em;
 
   --shadow-sheet: 0 20px 60px rgba(0, 0, 0, 0.3);
+  /* A floating dialog: a soft ambient shadow over a tight key shadow. */
+  --shadow-dialog: 0 12px 32px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.12);
   /* Under a frozen header row, so the grid reads as scrolling beneath it. */
   --shadow-frozen: 0 4px 6px -4px rgba(0, 0, 0, 0.16);
 }

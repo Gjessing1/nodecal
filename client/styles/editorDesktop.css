@@ -1,0 +1,48 @@
+/* ── Event and task editor on desktop ──────────────────────
+   On a phone the editor is a bottom sheet (material-sheets.css, editor.css).
+   From the rail breakpoint it floats as a centred dialog instead: a bottom
+   sheet with a drag handle reads as out of place with a mouse, and a sheet
+   anchored to the bottom grew upward whenever its content did. A landscape
+   phone stays below the breakpoint's height and keeps the sheet. */
+
+/* The box takes focus when it opens so the keyboard lands inside it; it is
+   not a control, so it draws no ring. Its fields keep theirs. */
+.editor-sheet:focus-visible {
+  outline: none;
+}
+
+@media (min-width: 600px) and (min-height: 500px) {
+  #modal-overlay {
+    align-items: center;
+    padding: var(--spacing-dialog-inset);
+    background: var(--color-overlay-dialog);
+  }
+
+  .editor-sheet {
+    max-width: var(--container-editor);
+    max-height: 100%;
+    border-radius: var(--radius-sheet);
+    box-shadow: var(--shadow-dialog);
+  }
+  /* The editors (they have an action bar; the read-only view does not) keep
+     one fixed height, capped by the window: opening a section or typing a
+     long description scrolls the content, never moves the dialog. */
+  .editor-sheet:has(.modal-footer) {
+    display: flex;
+    flex-direction: column;
+    height: min(100%, var(--container-editor-height));
+  }
+  /* In the flex column the bar is pushed to the dialog's floor even when the
+     form is shorter than the dialog. */
+  .editor-sheet .modal-footer {
+    margin-top: auto;
+  }
+  .editor-sheet .modal-handle {
+    display: none;
+  }
+  /* Without the handle, a sheet with no pinned header (task editor, read-only
+     view) needs the dialog's own top margin. */
+  .editor-sheet:not(:has(.editor-header)) {
+    padding-top: var(--spacing-lg);
+  }
+}
