@@ -3,19 +3,24 @@ import { icon } from './icons.js';
 import { esc } from '../app/utils.js';
 
 /**
- * A free-text field (event description, task notes) that starts two lines high,
- * grows with its content up to a cap, and opens a full editor for long text.
+ * A free-text field (event description, task notes). With text in it, it opens
+ * as a preview of the beginning, capped in height and faded where it is cut,
+ * that never scrolls on its own; a tap turns it into a textarea that grows with
+ * the text, so the sheet stays the only scroller. Empty, it is the textarea.
+ * The expand button opens a full-screen editor either way.
  * @param {{ id: string, label: string, value: string }} opts
  * @returns {string} HTML
  */
 export function descriptionFieldHtml({ id, label, value }) {
+  const hasText = !!value.trim();
   return `
     <div class="modal-field">
       <div class="field-label-row">
-        <label for="${id}">${esc(label)}</label>
+        <label for="${id}" id="${id}-label">${esc(label)}</label>
         <button type="button" class="field-expand-btn" id="${id}-expand" aria-label="Open ${esc(label.toLowerCase())} in full editor">${icon('open_in_full', 'symbol-small')}</button>
       </div>
-      <textarea id="${id}" class="grow-textarea" rows="2">${esc(value)}</textarea>
+      <div class="desc-preview" id="${id}-preview" role="button" tabindex="0" aria-labelledby="${id}-label"${hasText ? '' : ' hidden'}>${esc(value)}</div>
+      <textarea id="${id}" class="grow-textarea" rows="2" placeholder="Add ${esc(label.toLowerCase())}"${hasText ? ' hidden' : ''}>${esc(value)}</textarea>
     </div>`;
 }
 
@@ -41,11 +46,57 @@ function fitToContent(textarea) {
  */
 export function mountDescriptionField(root, { id, label }) {
   const textarea = /** @type {HTMLTextAreaElement} */ (root.querySelector(`#${id}`));
+  const preview = /** @type {HTMLElement} */ (root.querySelector(`#${id}-preview`));
   const expandBtn = root.querySelector(`#${id}-expand`);
-  textarea.addEventListener('input', () => fitToContent(textarea));
+
+  function markClipped() {
+    preview.classList.toggle('is-clipped', preview.scrollHeight > preview.clientHeight + 1);
+  }
+
+  function showPreview() {
+    if (!textarea.value.trim()) return;
+    preview.textContent = textarea.value;
+    preview.hidden = false;
+    textarea.hidden = true;
+    markClipped();
+  }
+
+  function startEditing() {
+    preview.hidden = true;
+    textarea.hidden = false;
+    fitToContent(textarea);
+    // The caret goes to the start: the text the preview showed stays in view.
+    textarea.focus({ preventScroll: true });
+    textarea.setSelectionRange(0, 0);
+  }
+
+  preview.addEventListener('click', startEditing);
+  preview.addEventListener('keydown', function editOnKey(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    startEditing();
+  });
+  // The label points at the textarea, which is hidden while previewing.
+  root.querySelector(`#${id}-label`).addEventListener('click', function editFromLabel(e) {
+    if (!textarea.hidden) return;
+    e.preventDefault();
+    startEditing();
+  });
+  textarea.addEventListener('blur', showPreview);
+  textarea.addEventListener('input', function syncField() {
+    fitToContent(textarea);
+    if (!preview.hidden) preview.textContent = textarea.value;
+  });
   // The sheet is revealed after the form is built; measure once it is shown.
-  window.requestAnimationFrame?.(() => fitToContent(textarea));
-  expandBtn.addEventListener('click', () => openFullEditor(textarea, label));
+  window.requestAnimationFrame?.(function measure() {
+    fitToContent(textarea);
+    if (!preview.hidden) markClipped();
+  });
+  expandBtn.addEventListener('click', () =>
+    openFullEditor(textarea, label, function afterFullEditor() {
+      if (textarea.hidden || document.activeElement !== textarea) showPreview();
+    }),
+  );
 }
 
 /**
@@ -54,9 +105,10 @@ export function mountDescriptionField(root, { id, label }) {
  * what was typed.
  * @param {HTMLTextAreaElement} inline
  * @param {string} label
+ * @param {() => void} onClose
  */
-function openFullEditor(inline, label) {
-  const { panel, close, mount } = createPickerOverlay({
+function openFullEditor(inline, label, onClose) {
+  const { overlay, panel, close, mount } = createPickerOverlay({
     id: 'description-editor-overlay',
     label,
     panelClass: 'description-editor',
@@ -71,9 +123,16 @@ function openFullEditor(inline, label) {
   big.value = inline.value;
   big.addEventListener('input', function copyBack() {
     inline.value = big.value;
-    fitToContent(inline);
+    inline.dispatchEvent(new Event('input'));
   });
   panel.querySelector('.description-editor-done').addEventListener('click', close);
+  // However it closes, the overlay leaves the DOM; refresh the preview then.
+  const watcher = new MutationObserver(function onOverlayGone() {
+    if (overlay.isConnected) return;
+    watcher.disconnect();
+    onClose();
+  });
+  watcher.observe(document.getElementById('app') || document.body, { childList: true });
   mount(big);
   big.setSelectionRange(big.value.length, big.value.length);
 }

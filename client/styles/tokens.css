@@ -124,6 +124,8 @@
   /* Editor property row: a name over a value, the same height open or shut. */
   --spacing-prop-row: 56px;
   --spacing-calendar-dot: 14px;
+  /* Description preview cap: about six lines. */
+  --spacing-desc-preview: 144px;
   /* The pinned editor header (handle + one 48px row) and action bar, so a
      focused field is scrolled clear of both. */
   --spacing-editor-header: 64px;

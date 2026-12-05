@@ -261,6 +261,27 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     assert.equal(field('#f-desc').getAttribute('rows'), '2');
   });
 
+  test('a description opens as a preview and turns into the field on tap', () => {
+    openEdit({
+      title: 'Dentist',
+      start: '2026-09-28T08:00:00Z',
+      end: '2026-09-28T09:00:00Z',
+      calendarId: 'personal',
+      description: 'Bring the referral',
+    });
+    assert.equal(field('#f-desc-preview').hidden, false);
+    assert.equal(field('#f-desc-preview').textContent, 'Bring the referral');
+    assert.equal(field('#f-desc').hidden, true);
+    field('#f-desc-preview').click();
+    assert.equal(field('#f-desc').hidden, false);
+    assert.equal(globalThis.document.activeElement, field('#f-desc'));
+    field('#f-desc').value = 'Bring the referral and the card';
+    field('#f-desc').dispatchEvent(new Event('blur'));
+    assert.equal(field('#f-desc-preview').textContent, 'Bring the referral and the card');
+    field('#f-save').click();
+    assert.equal(saved.description, 'Bring the referral and the card');
+  });
+
   test('a recurring event asks for the scope on Save', async () => {
     openEdit({
       title: 'Standup',

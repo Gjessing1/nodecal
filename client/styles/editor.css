@@ -402,13 +402,45 @@
 .field-expand-btn:hover {
   background: var(--color-surface);
 }
-/* About two lines empty, growing with the text up to a cap; no drag handle. */
+/* About two lines empty, growing with all of its text while editing: the
+   sheet scrolls, never the field. No drag handle. */
 .modal-field textarea.grow-textarea {
   resize: none;
   field-sizing: content;
   min-height: calc(2lh + 2 * var(--spacing-sm) + 2 * var(--spacing-hairline));
-  max-height: calc(10lh + 2 * var(--spacing-sm) + 2 * var(--spacing-hairline));
-  overflow-y: auto;
+  overflow-y: hidden;
+}
+.modal-field textarea.grow-textarea[hidden] {
+  display: none;
+}
+/* The preview: the start of the text, looking like the field it becomes,
+   capped in height and faded at the bottom when there is more. */
+.desc-preview {
+  position: relative;
+  max-height: var(--spacing-desc-preview);
+  overflow: hidden;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: var(--spacing-hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+.desc-preview[hidden] {
+  display: none;
+}
+.desc-preview.is-clipped::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(2 * var(--spacing-lg));
+  background: linear-gradient(transparent, var(--color-bg));
+  pointer-events: none;
+}
+.desc-preview:focus-visible {
+  outline: var(--spacing-2xs) solid var(--color-accent);
+  outline-offset: calc(-1 * var(--spacing-hairline));
 }
 .description-editor {
   display: flex;
