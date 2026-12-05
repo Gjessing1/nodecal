@@ -4,10 +4,11 @@ import { esc } from '../app/utils.js';
 
 /**
  * A free-text field (event description, task notes). With text in it, it opens
- * as a preview of the beginning, capped in height and faded where it is cut,
- * that never scrolls on its own; a tap turns it into a textarea that grows with
- * the text, so the sheet stays the only scroller. Empty, it is the textarea.
- * The expand button opens a full-screen editor either way.
+ * as a preview of the beginning, cut after whole lines on a phone; a tap turns
+ * it into a textarea that grows with the text, so the phone sheet stays the
+ * only scroller. On the desktop dialog both stop at a fixed height and scroll
+ * inside themselves (editorDesktop.css). Empty, it is the textarea. The expand
+ * button opens a full-screen editor either way.
  * @param {{ id: string, label: string, value: string }} opts
  * @returns {string} HTML
  */
@@ -49,16 +50,11 @@ export function mountDescriptionField(root, { id, label }) {
   const preview = /** @type {HTMLElement} */ (root.querySelector(`#${id}-preview`));
   const expandBtn = root.querySelector(`#${id}-expand`);
 
-  function markClipped() {
-    preview.classList.toggle('is-clipped', preview.scrollHeight > preview.clientHeight + 1);
-  }
-
   function showPreview() {
     if (!textarea.value.trim()) return;
     preview.textContent = textarea.value;
     preview.hidden = false;
     textarea.hidden = true;
-    markClipped();
   }
 
   function startEditing() {
@@ -90,7 +86,6 @@ export function mountDescriptionField(root, { id, label }) {
   // The sheet is revealed after the form is built; measure once it is shown.
   window.requestAnimationFrame?.(function measure() {
     fitToContent(textarea);
-    if (!preview.hidden) markClipped();
   });
   expandBtn.addEventListener('click', () =>
     openFullEditor(textarea, label, function afterFullEditor() {

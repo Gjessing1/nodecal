@@ -68,6 +68,21 @@
     min-height: var(--spacing-xl);
   }
 
+  /* Description: with a wheel and a scrollbar a field that scrolls on its
+     own is easy to use, so the preview and the editing field stop at 160px
+     instead of pushing the rest of the form down. */
+  .desc-preview {
+    display: block;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+    max-height: var(--spacing-desc-field);
+    overflow-y: auto;
+  }
+  .modal-field textarea.grow-textarea {
+    max-height: var(--spacing-desc-field);
+    overflow-y: auto;
+  }
+
   /* Without the handle, a sheet with no pinned header (task editor, read-only
      view) needs the dialog's own top margin. */
   .editor-sheet:not(:has(.editor-header)) {

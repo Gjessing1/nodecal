@@ -131,8 +131,9 @@
   /* Editor property row: a name over a value, the same height open or shut. */
   --spacing-prop-row: 56px;
   --spacing-calendar-dot: 14px;
-  /* Description preview cap: about six lines. */
-  --spacing-desc-preview: 144px;
+  /* Desktop description: preview and editing field stop growing here and
+     scroll inside themselves (the phone keeps one scroller, editor.css). */
+  --spacing-desc-field: 160px;
   /* The pinned editor header (handle + one 48px row) and action bar, so a
      focused field is scrolled clear of both. */
   --spacing-editor-header: 64px;
@@ -297,6 +298,8 @@
   --app-safe-area-left: max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px));
   --app-content-left: var(--app-safe-area-left);
   --app-content-bottom: calc(var(--nav-height) + var(--app-safe-area-bottom));
+  /* The phone's description preview shows this many whole lines. */
+  --desc-preview-lines: 6;
 }
 
 @media (min-width: 600px) and (min-height: 500px) {
