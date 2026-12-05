@@ -47,16 +47,23 @@
   line-height: var(--text-title-medium--line-height);
   color: var(--color-text-secondary);
 }
-/* A 48px target whose icon lines up with the content's right edge. */
+/* 48px targets; the last icon lines up with the content's right edge. */
+.editor-header-actions {
+  display: flex;
+  align-items: center;
+  margin-right: calc((var(--text-symbol) - var(--spacing-touch)) / 2);
+}
 .editor-header-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: var(--spacing-touch);
   height: var(--spacing-touch);
-  margin-right: calc((var(--text-symbol) - var(--spacing-touch)) / 2);
   border-radius: var(--radius-full);
   color: var(--color-icon-muted);
+}
+.editor-header-close {
+  display: none;
 }
 .editor-header-action:hover {
   background: color-mix(in srgb, var(--color-text) 8%, transparent);
@@ -513,6 +520,11 @@
   font-size: var(--text-title-large);
   font-weight: var(--text-title-large--font-weight);
   line-height: var(--text-title-large--line-height);
+}
+.discard-dialog-text {
+  font-size: var(--text-body-medium);
+  line-height: var(--text-body-medium--line-height);
+  color: var(--color-text-secondary);
 }
 .scope-option {
   display: flex;

@@ -22,6 +22,7 @@ import { todayLabel } from '../app/dayWindow.js';
 import { computeDefaultStart } from './defaultStart.js';
 import { mountCalendarPicker } from './calendarPicker.js';
 import { editorHeaderHtml, watchEditorScroll } from './editorSheet.js';
+import { confirmEditorDismiss, rememberEditorState } from './editorDiscard.js';
 import { icon } from './icons.js';
 
 let overlay, sheet, onSaveCb, onDeleteCb, onDuplicateCb, onEventsChangedCb;
@@ -42,7 +43,7 @@ export function initModal(onEventsChanged) {
   overlay = document.getElementById('modal-overlay');
   sheet = overlay.querySelector('.modal-sheet');
   overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) closeModal();
+    if (e.target === overlay) requestClose();
   });
 }
 
@@ -98,9 +99,15 @@ function showSheet(label) {
   sheet.scrollTop = 0;
   overlay.classList.remove('hidden');
   if (releaseTrap) releaseTrap();
-  releaseTrap = trapFocus(sheet, { watchEl: overlay, label, onEscape: closeModal });
+  releaseTrap = trapFocus(sheet, { watchEl: overlay, label, onEscape: requestClose });
   stopScrollWatch?.();
   stopScrollWatch = watchEditorScroll(sheet);
+  rememberEditorState(sheet);
+}
+
+/** Escape, the backdrop and the close button: ask first if anything changed. */
+async function requestClose() {
+  if (await confirmEditorDismiss()) closeModal();
 }
 
 export function closeModal() {
@@ -407,6 +414,7 @@ function renderForm(event, defaultDate, opts = {}) {
 
   sheet.querySelector('#f-save').addEventListener('click', () => handleSave(event));
   sheet.querySelector('#f-cancel').addEventListener('click', closeModal);
+  sheet.querySelector('#f-close-dialog').addEventListener('click', requestClose);
 
   if (isNew) {
     const titleInput = sheet.querySelector('#f-title');

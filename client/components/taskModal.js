@@ -14,6 +14,7 @@ import { repeatSummary } from './rruleParser.js';
 import { descriptionFieldHtml, mountDescriptionField } from './descriptionField.js';
 import { editorFooterHtml } from './editorFooter.js';
 import { trapFocus } from './focusTrap.js';
+import { confirmEditorDismiss, rememberEditorState } from './editorDiscard.js';
 
 const MODE_BTN_CLASSES = 'flex-1 border-r border-border p-sm text-sm last:border-r-0';
 
@@ -39,7 +40,7 @@ function wireBackdrop(overlay) {
   if (backdropWired) return;
   backdropWired = true;
   overlay.addEventListener('click', function onBackdropClick(e) {
-    if (e.target === overlay) closeTaskModal();
+    if (e.target === overlay) requestClose();
   });
 }
 
@@ -56,7 +57,13 @@ function showSheet(overlay, sheet, label) {
   sheet.scrollTop = 0;
   overlay.classList.remove('hidden');
   if (releaseTrap) releaseTrap();
-  releaseTrap = trapFocus(sheet, { watchEl: overlay, label, onEscape: closeTaskModal });
+  releaseTrap = trapFocus(sheet, { watchEl: overlay, label, onEscape: requestClose });
+  rememberEditorState(sheet);
+}
+
+/** Escape and the backdrop: ask first if anything changed. */
+async function requestClose() {
+  if (await confirmEditorDismiss()) closeTaskModal();
 }
 
 // Modal fields are inputs/selects; querySelector returns bare Element — cast

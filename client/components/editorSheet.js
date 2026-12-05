@@ -3,9 +3,11 @@ import { esc } from '../app/utils.js';
 
 /**
  * The editor's pinned header: the drag handle and one compact row with the
- * heading and, on the right, the editor's own actions (duplicate). It stays in
- * view while the form scrolls, so the sheet never loses its context and the
- * content is clipped below it rather than against the status bar.
+ * heading and, on the right, the editor's own actions: duplicate, then close.
+ * It stays in view while the form scrolls, so the sheet never loses its
+ * context and the content is clipped below it rather than against the status
+ * bar. Close shows only on the desktop dialog (editorDesktop.css); the phone
+ * sheet has Cancel and the back gesture.
  * @param {{ heading: string, duplicate?: boolean }} opts
  * @returns {string} HTML
  */
@@ -18,7 +20,10 @@ export function editorHeaderHtml({ heading, duplicate = false }) {
       <div class="modal-handle" aria-hidden="true"></div>
       <div class="editor-header-row">
         <h2 class="editor-heading">${esc(heading)}</h2>
-        ${duplicateBtn}
+        <div class="editor-header-actions">
+          ${duplicateBtn}
+          <button type="button" class="editor-header-action editor-header-close" id="f-close-dialog" aria-label="Close" title="Close">${icon('close')}</button>
+        </div>
       </div>
     </div>`;
 }

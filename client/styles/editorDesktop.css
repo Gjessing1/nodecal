@@ -37,8 +37,16 @@
   .editor-sheet .modal-footer {
     margin-top: auto;
   }
+  /* The dialog's own surface with the divider: the phone's deeper bar is
+     there to match the system navigation bar, which a window does not have. */
+  .modal-footer {
+    background: inherit;
+  }
   .editor-sheet .modal-handle {
     display: none;
+  }
+  .editor-header-close {
+    display: inline-flex;
   }
   /* Without the handle, a sheet with no pinned header (task editor, read-only
      view) needs the dialog's own top margin. */

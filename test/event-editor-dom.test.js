@@ -373,4 +373,45 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     assert.equal(saved, null);
     assert.equal(field('#f-when-error').textContent, 'The event must end after it starts.');
   });
+
+  test('Escape closes an unchanged editor and asks first once something changed', async () => {
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const escape = () =>
+      globalThis.document.dispatchEvent(
+        new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+    const isOpen = () => !field('#modal-overlay').classList.contains('hidden');
+    const event = {
+      title: 'Dentist',
+      start: '2026-09-28T08:00:00Z',
+      end: '2026-09-28T09:00:00Z',
+      calendarId: 'personal',
+      uid: 'dentist',
+    };
+
+    openEdit(event);
+    escape();
+    await tick();
+    assert.equal(isOpen(), false);
+    assert.equal(field('.scope-dialog'), null);
+
+    openEdit(event);
+    field('#f-title').value = 'Dentist (moved)';
+    escape();
+    await tick();
+    assert.ok(field('.scope-dialog'), 'a changed form asks before closing');
+    // Escape on the question keeps editing.
+    escape();
+    await tick();
+    assert.equal(field('.scope-dialog'), null);
+    assert.equal(isOpen(), true);
+    assert.equal(field('#f-title').value, 'Dentist (moved)');
+
+    field('#f-close-dialog').click();
+    await tick();
+    field('.scope-dialog [data-act="discard"]').click();
+    await tick();
+    assert.equal(isOpen(), false);
+    assert.equal(saved, null);
+  });
 }
