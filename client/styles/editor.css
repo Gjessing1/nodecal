@@ -111,19 +111,31 @@
   gap: var(--spacing-sm);
   margin: var(--spacing-md) calc(-1 * var(--sheet-pad-end)) 0 calc(-1 * var(--sheet-pad-start));
   padding: var(--spacing-sm) var(--sheet-pad-end)
-    calc(var(--spacing-md) + var(--app-safe-area-bottom)) var(--sheet-pad-start);
-  /* The sheet's own surface, whichever sheet class supplied it. */
-  background: inherit;
-  border-top: var(--spacing-hairline) solid var(--color-border-subtle);
+    calc(var(--spacing-sm) + var(--app-safe-area-bottom)) var(--sheet-pad-start);
+  /* A deeper surface and a divider set it apart from the form scrolling
+     under it. It runs under the transparent system navigation bar, so the
+     bar shows the same surface. */
+  background: var(--color-editor-bar);
+  border-top: var(--spacing-hairline) solid var(--color-border);
+}
+.modal-footer .btn {
+  position: relative;
+  flex: none;
+}
+/* Every action keeps a 48px target around its 40px pill. */
+.modal-footer .btn::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--spacing-xl) - var(--spacing-touch)) / 2) 0;
 }
 .modal-footer .btn-primary {
-  flex: none;
   min-width: calc(2 * var(--spacing-xl));
 }
 /* Delete is a text button: reachable, but no fill competing with Save. */
 .modal-footer .btn-text-danger {
   margin-left: calc(-1 * var(--spacing-sm));
   padding: 0 var(--spacing-md) 0 var(--spacing-sm);
+  color: var(--color-danger-quiet);
 }
 
 /* ── Date and time ──────────────────────────────────────── */
