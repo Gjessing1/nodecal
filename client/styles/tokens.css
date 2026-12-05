@@ -235,6 +235,10 @@
      height (capped by the window) so it never moves as sections open. */
   --container-editor: 640px;
   --container-editor-height: 840px;
+  /* The desktop editor's time column: a time field, the "End date" action or
+     an empty slot, so every date field in the section ends on one line.
+     120px fits a 12-hour "10:00 AM" too, so the column holds in any locale. */
+  --container-editor-time: 120px;
   --container-popup: 360px;
   --container-picker: 320px;
   --container-switcher: 150px;

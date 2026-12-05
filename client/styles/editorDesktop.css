@@ -48,6 +48,26 @@
   .editor-header-close {
     display: inline-flex;
   }
+  /* Date and time: every row ends in the same time-width column, whether it
+     holds a time, "End date" or nothing, so the date fields line up across
+     timed, one-day and multi-day all-day events. */
+  .when-time,
+  .when-add-end {
+    flex: 0 0 var(--container-editor-time);
+  }
+  .when-time button,
+  .when-time input[type='time'] {
+    width: 100%;
+  }
+  .when-row:not(:has(> .when-time, > .when-add-end:not([hidden])))::after {
+    content: '';
+    flex: 0 0 var(--container-editor-time);
+  }
+  /* A pointer needs no 48px row: the switch sits closer to the dates. */
+  .when-allday {
+    min-height: var(--spacing-xl);
+  }
+
   /* Without the handle, a sheet with no pinned header (task editor, read-only
      view) needs the dialog's own top margin. */
   .editor-sheet:not(:has(.editor-header)) {
