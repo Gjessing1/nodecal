@@ -334,6 +334,9 @@
     --spacing-composer: 48px;
     --spacing-composer-submit: 36px;
     --spacing-editor-x: 24px;
+    /* Editor property rows: the name and value lines (24 + 20px) with 4px
+       above and below; a pointer needs no 56px touch row. */
+    --spacing-prop-row: 52px;
     /* Week day headers: a small weekday over a large date number. */
     --text-week-day-num: 1.25rem;
     --text-week-day-num--line-height: 1.75rem;

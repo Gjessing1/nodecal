@@ -340,9 +340,6 @@
   line-height: var(--text-body-medium--line-height);
   color: var(--color-text-secondary);
 }
-.prop-row-value.is-empty {
-  color: var(--color-text-muted);
-}
 .prop-row-value[hidden] {
   display: none;
 }
@@ -351,11 +348,14 @@
   gap: var(--spacing-xs);
   padding-top: var(--spacing-2xs);
 }
+/* Outlined on the field colour, so a set category stands off the sheet
+   without a colour of its own; the inset outline adds no height. */
 .prop-chip {
   flex-shrink: 0;
   padding: 0 var(--spacing-sm);
   border-radius: var(--radius-full);
-  background: var(--color-surface-high);
+  background: var(--color-bg);
+  box-shadow: inset 0 0 0 var(--spacing-hairline) var(--color-chip-outline);
   font-size: var(--text-label-medium);
   font-weight: var(--text-label-medium--font-weight);
   line-height: var(--text-label-medium--line-height);
