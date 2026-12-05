@@ -304,24 +304,10 @@
   color: var(--color-text-muted);
   opacity: 0.8;
 }
-.occurrence-modified-note {
-  margin-bottom: var(--spacing-md);
-}
-
 .url-open-link {
-  font-size: var(--text-sm);
+  flex: none;
   color: var(--color-accent);
-  margin-top: 4px;
-  display: inline-block;
   text-decoration: none;
-}
-.modal-title-input-row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-.modal-title-input-row input {
-  flex: 1;
 }
 .icon-btn {
   padding: 6px 10px;

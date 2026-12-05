@@ -216,7 +216,8 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     });
     const rows = [...globalThis.document.querySelectorAll('.prop-row')];
     const texts = rows.map((row) => row.textContent.replace(/\s+/g, ' ').trim());
-    assert.ok(texts.some((t) => t.includes('Storgata 1 · https://example.com')));
+    assert.ok(texts.some((t) => t.includes('Location Storgata 1')));
+    assert.ok(texts.some((t) => t.includes('Link example.com')));
     assert.ok(texts.some((t) => t.includes('15 min before')));
     assert.ok(texts.some((t) => t.includes('Every week on Monday')));
     assert.ok(texts.some((t) => t.includes('health')));
@@ -238,10 +239,9 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     const row = field('#f-alarm-row .prop-row');
     assert.match(row.textContent, /Reminder\s+None/);
     row.click();
-    const custom = [...globalThis.document.querySelectorAll('#alarm-choice-overlay button')].find(
-      (b) => b.textContent.includes('Custom'),
-    );
-    custom.click();
+    const choices = globalThis.document.querySelectorAll('#alarm-choice-overlay button');
+    const custom = [...choices].find((b) => b.textContent.includes('Custom'));
+    /** @type {HTMLElement} */ (custom).click();
     assert.equal(field('#f-alarm-custom-row').hidden, false);
     field('#f-alarm-custom').value = '45';
     field('#f-alarm-custom').dispatchEvent(new Event('input'));
@@ -255,7 +255,7 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     const locRow = field('#f-location').closest('#f-location-url-wrap').querySelector('.prop-row');
     assert.equal(
       locRow.textContent.trim().replace(/\s+/g, ' '),
-      'location_on Location / URL None expand_more',
+      'location_on Location Not set expand_more',
     );
     locRow.click();
     assert.equal(locRow.getAttribute('aria-expanded'), 'true');
@@ -263,6 +263,19 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     field('#f-location').value = 'Café';
     locRow.click();
     assert.match(locRow.textContent, /Café/);
+  });
+
+  test('links are summarised by their domain or the app they open', async () => {
+    const { linkSummary } = await server.ssrLoadModule('/client/components/linkSummary.js');
+    assert.equal(linkSummary('https://www.example.com/meet?id=1'), 'example.com');
+    assert.equal(
+      linkSummary('obsidian://open?vault=Notes&file=Planning%2FQuarterly%20planning'),
+      'Obsidian · Quarterly planning',
+    );
+    assert.equal(linkSummary('zoommtg://zoom.us/join?confno=1'), 'Zoom');
+    assert.equal(linkSummary('mailto:anna@example.com'), 'Email · anna@example.com');
+    assert.equal(linkSummary('not a url'), 'not a url');
+    assert.equal(linkSummary(''), '');
   });
 
   test('the footer keeps Save primary and Delete a text button', () => {

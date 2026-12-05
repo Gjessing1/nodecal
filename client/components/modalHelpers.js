@@ -7,6 +7,7 @@ import { showDatePicker } from './datePicker.js';
 import { esc } from '../app/utils.js';
 import { mountPropertyRow } from './propertyRow.js';
 import { icon } from './icons.js';
+import { linkSummary } from './linkSummary.js';
 
 /**
  * Build a date-picker display button and append it to wrapEl.
@@ -63,49 +64,52 @@ export function buildDatePickerButton(inputEl, wrapEl, opts = {}) {
 }
 
 /**
- * Location and URL as one icon-led row (see propertyRow.js) whose collapsed
- * line shows what is set; the two inputs live in its body.
+ * Location and link as two icon-led rows (see propertyRow.js), each opening
+ * one full-width field. The link row names what it opens — a domain, or the
+ * app and note of a deep link — rather than the raw, encoded URL.
  *
  * @param {HTMLElement} wrap
  * @param {{ locId: string, urlId: string, initLoc?: string, initUrl?: string, showUrlLink?: boolean }} opts
- *   showUrlLink — event modal shows an "↗ Open" link; task modal does not
+ *   showUrlLink — event modal shows an "Open" link; task modal does not
  */
 export function mountLocationUrlSection(wrap, opts) {
   const { locId, urlId, showUrlLink = false } = opts;
   if (!wrap) return;
-  const rowHost = document.createElement('div');
-  const body = document.createElement('div');
-  body.innerHTML = `
-    <div class="modal-field">
-      <label for="${locId}">Location</label>
-      <input type="text" id="${locId}" value="${esc(opts.initLoc ?? '')}" placeholder="Location (optional)" autocomplete="off">
-    </div>
-    <div class="modal-field">
-      <label for="${urlId}">URL</label>
-      <input type="url" id="${urlId}" value="${esc(opts.initUrl ?? '')}" placeholder="https://…">
+  const locRow = document.createElement('div');
+  const locBody = document.createElement('div');
+  locBody.innerHTML = `<input type="text" id="${locId}" value="${esc(opts.initLoc ?? '')}" placeholder="Add location" aria-label="Location" autocomplete="off" class="w-full">`;
+  const urlRow = document.createElement('div');
+  const urlBody = document.createElement('div');
+  urlBody.innerHTML = `
+    <div class="flex items-center gap-sm">
+      <input type="url" id="${urlId}" value="${esc(opts.initUrl ?? '')}" placeholder="https://…" aria-label="Link" autocomplete="off" class="min-w-0 flex-1">
     </div>`;
-  wrap.replaceChildren(rowHost, body);
-  const locInput = /** @type {HTMLInputElement} */ (body.querySelector(`#${locId}`));
-  const urlInput = /** @type {HTMLInputElement} */ (body.querySelector(`#${urlId}`));
+  wrap.replaceChildren(locRow, locBody, urlRow, urlBody);
+  const locInput = /** @type {HTMLInputElement} */ (locBody.querySelector(`#${locId}`));
+  const urlInput = /** @type {HTMLInputElement} */ (urlBody.querySelector(`#${urlId}`));
 
-  mountPropertyRow(rowHost, body, {
+  mountPropertyRow(locRow, locBody, {
     icon: 'location_on',
-    label: 'Location / URL',
-    summarize: function summarizeLocation() {
-      const parts = [locInput.value.trim(), urlInput.value.trim()];
-      return parts.filter(Boolean).join(' · ');
-    },
+    label: 'Location',
+    emptyText: 'Not set',
+    summarize: () => locInput.value,
+  });
+  mountPropertyRow(urlRow, urlBody, {
+    icon: 'link',
+    label: 'Link',
+    emptyText: 'Not set',
+    summarize: () => linkSummary(urlInput.value),
   });
 
   if (!showUrlLink) return;
   function updateUrlLink() {
-    body.querySelector('.url-open-link')?.remove();
+    urlBody.querySelector('.url-open-link')?.remove();
     if (!urlInput.value.trim()) return;
     const link = document.createElement('a');
     link.href = urlInput.value.trim();
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = '↗ Open';
+    link.textContent = 'Open';
     link.className = 'url-open-link btn btn-ghost';
     urlInput.parentElement.appendChild(link);
   }
