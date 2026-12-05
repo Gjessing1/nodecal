@@ -49,9 +49,14 @@ export function mountPropertyRow(rowHost, body, opts) {
   }
 
   btn.addEventListener('click', function toggleBody() {
+    // Keep the tapped row where it was on screen: collapsing a long body near
+    // the end of the form would otherwise let the sheet jump.
+    const scroller = btn.closest('.modal-sheet');
+    const before = btn.getBoundingClientRect().top;
     expanded = !expanded;
     refresh();
     opts.onToggle?.(expanded);
+    if (scroller) scroller.scrollTop += btn.getBoundingClientRect().top - before;
   });
   refresh();
   return { refresh };

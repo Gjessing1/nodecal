@@ -116,6 +116,15 @@
   /* Editor rows share one leading column: an icon (or From/To) and its gap, so
      every value and every expanded body starts on the same line. */
   --spacing-editor-lead: 48px;
+  /* Editor density: related fields sit closer together than sections do, and
+     the phone sheet keeps a 16px side margin (24px from the rail breakpoint). */
+  --spacing-editor-field: 8px;
+  --spacing-editor-section: 16px;
+  --spacing-editor-x: 16px;
+  /* The pinned editor header (handle + one 48px row) and action bar, so a
+     focused field is scrolled clear of both. */
+  --spacing-editor-header: 64px;
+  --spacing-editor-footer: 72px;
   /* Material 3 switch: 52×32 track, 16px thumb at rest, 24px when on. */
   --spacing-switch-w: 52px;
   --spacing-switch-h: 32px;
@@ -297,6 +306,7 @@
        --quickadd-rest-h follows the bar. */
     --spacing-composer: 48px;
     --spacing-composer-submit: 36px;
+    --spacing-editor-x: 24px;
     /* Week day headers: a small weekday over a large date number. */
     --text-week-day-num: 1.25rem;
     --text-week-day-num--line-height: 1.75rem;

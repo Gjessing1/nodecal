@@ -21,11 +21,14 @@ import { trapFocus } from './focusTrap.js';
 import { todayLabel } from '../app/dayWindow.js';
 import { computeDefaultStart } from './defaultStart.js';
 import { mountCalendarPicker } from './calendarPicker.js';
+import { editorHeaderHtml, watchEditorScroll } from './editorSheet.js';
 import { icon } from './icons.js';
 
 let overlay, sheet, onSaveCb, onDeleteCb, onDuplicateCb, onEventsChangedCb;
 /** @type {(() => void)|null} */
 let releaseTrap = null;
+/** @type {(() => void)|null} */
+let stopScrollWatch = null;
 /** @type {ReturnType<typeof mountEventDateFields>|null} */
 let dateFields = null;
 
@@ -96,12 +99,16 @@ function showSheet(label) {
   overlay.classList.remove('hidden');
   if (releaseTrap) releaseTrap();
   releaseTrap = trapFocus(sheet, { watchEl: overlay, label, onEscape: closeModal });
+  stopScrollWatch?.();
+  stopScrollWatch = watchEditorScroll(sheet);
 }
 
 export function closeModal() {
   overlay.classList.add('hidden');
   if (releaseTrap) releaseTrap();
   releaseTrap = null;
+  stopScrollWatch?.();
+  stopScrollWatch = null;
 }
 
 function formatEventWhen(event) {
@@ -226,14 +233,9 @@ function renderForm(event, defaultDate, opts = {}) {
   const canDelete = !isNew && !!onDeleteCb;
 
   sheet.innerHTML = `
-    <div class="modal-handle"></div>
-    <h2 class="mb-md text-title-large">${isNew ? 'New event' : 'Edit event'}</h2>
-    <div class="modal-field">
-      <label for="f-title">Title</label>
-      <div class="modal-title-input-row">
-        <input type="text" id="f-title" value="${esc(event?.title || title)}" placeholder="${isNew ? 'e.g. Meeting tomorrow 14:00' : 'Event title'}" autocomplete="off">
-        ${!isNew ? `<button type="button" class="btn btn-ghost icon-btn" id="f-duplicate" aria-label="Duplicate event" title="Duplicate event">${icon('content_copy')}</button>` : ''}
-      </div>
+    ${editorHeaderHtml({ heading: isNew ? 'New event' : 'Edit event', duplicate: !isNew && !!onDuplicateCb })}
+    <div class="editor-title">
+      <input type="text" id="f-title" class="editor-title-input" aria-label="Title" value="${esc(event?.title || title)}" placeholder="${isNew ? 'Title, e.g. Meeting tomorrow 14:00' : 'Title'}" autocomplete="off">
       ${isNew ? '<div class="nlp-feedback hidden" id="nlp-fb"></div>' : ''}
     </div>
     ${eventDateFieldsHtml(dateInit)}
@@ -416,14 +418,11 @@ function renderForm(event, defaultDate, opts = {}) {
         onDeleteCb(event, null);
       }
     });
-    const dupBtn = sheet.querySelector('#f-duplicate');
-    if (dupBtn) {
-      dupBtn.addEventListener('click', () => {
-        closeModal();
-        if (onDuplicateCb) onDuplicateCb(event);
-      });
-    }
   }
+  sheet.querySelector('#f-duplicate')?.addEventListener('click', function duplicateEvent() {
+    closeModal();
+    onDuplicateCb?.(event);
+  });
 }
 
 function handleSave(event) {

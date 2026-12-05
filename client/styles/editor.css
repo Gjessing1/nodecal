@@ -3,6 +3,99 @@
    file holds the editor's sections: date and time, the icon-led property rows,
    the growing description, the scope hint and the sticky action bar. */
 
+/* ── Sheet shell ────────────────────────────────────────── */
+/* The sheet is the editor's one scroll container. Its header and action bar
+   are pinned inside it, so content scrolls between them, and focus scrolling
+   (keyboard, Tab) stops short of both. */
+.editor-sheet {
+  --sheet-pad-start: calc(var(--spacing-editor-x) + var(--app-safe-area-left));
+  --sheet-pad-end: calc(var(--spacing-editor-x) + var(--app-safe-area-right));
+  scroll-padding-top: var(--spacing-editor-header);
+  scroll-padding-bottom: calc(var(--spacing-editor-footer) + var(--app-safe-area-bottom));
+}
+.editor-sheet:has(.editor-header) {
+  padding-top: 0;
+}
+.editor-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 calc(-1 * var(--sheet-pad-end)) 0 calc(-1 * var(--sheet-pad-start));
+  padding: var(--spacing-sm) var(--sheet-pad-end) 0 var(--sheet-pad-start);
+  /* The sheet's own surface, whichever sheet class supplied it. */
+  background: inherit;
+  border-bottom: var(--spacing-hairline) solid transparent;
+  transition: border-color 150ms;
+}
+.editor-header.is-scrolled {
+  border-bottom-color: var(--color-border-subtle);
+}
+.editor-header .modal-handle {
+  margin: 0 auto;
+}
+.editor-header-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-height: var(--spacing-touch);
+}
+.editor-heading {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-title-medium);
+  font-weight: var(--text-title-medium--font-weight);
+  line-height: var(--text-title-medium--line-height);
+  color: var(--color-text-secondary);
+}
+/* A 48px target whose icon lines up with the content's right edge. */
+.editor-header-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-touch);
+  height: var(--spacing-touch);
+  margin-right: calc((var(--text-symbol) - var(--spacing-touch)) / 2);
+  border-radius: var(--radius-full);
+  color: var(--color-icon-muted);
+}
+.editor-header-action:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+
+/* ── Title ──────────────────────────────────────────────── */
+/* The most important property: larger type, and the field label lives in
+   the placeholder and the accessible name instead of a line above it. */
+.editor-title {
+  margin-bottom: var(--spacing-editor-section);
+}
+.editor-title-input {
+  width: 100%;
+  padding: var(--spacing-xs) 0 var(--spacing-sm);
+  border: 0;
+  border-bottom: var(--spacing-hairline) solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  font-size: var(--text-title-large);
+  line-height: var(--text-title-large--line-height);
+}
+.editor-title-input:focus {
+  outline: none;
+  border-bottom-color: var(--color-accent);
+  box-shadow: inset 0 calc(-1 * var(--spacing-hairline)) 0 var(--color-accent);
+}
+.editor-title .nlp-feedback {
+  margin-top: var(--spacing-xs);
+}
+
+/* ── Density ────────────────────────────────────────────── */
+/* Fields inside one section sit 8px apart; sections keep 16px. */
+.editor-sheet .modal-field {
+  margin-bottom: var(--spacing-editor-section);
+}
+.editor-sheet .modal-field .modal-field {
+  margin-bottom: var(--spacing-editor-field);
+}
+
 /* ── Sticky action bar ──────────────────────────────────── */
 /* The bar carries the sheet's bottom padding (and safe area) itself, so it can
    sit flush against the sheet's edge while the form scrolls under it. */
@@ -185,7 +278,8 @@
   transform: rotate(180deg);
 }
 .prop-row-body {
-  padding: var(--spacing-xs) 0 var(--spacing-sm) var(--spacing-editor-lead);
+  /* Expanded fields take the full content width, not the icon's indent. */
+  padding: var(--spacing-xs) 0 var(--spacing-editor-section);
 }
 .prop-row-body[hidden] {
   display: none;
