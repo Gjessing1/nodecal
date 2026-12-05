@@ -4,11 +4,13 @@ let rowCount = 0;
 
 /**
  * An optional editor property (reminder, repeat, location, categories) as one
- * icon-led row: the current value shows in the row itself, so the user reads it
- * without opening anything, and a tap reveals the fields in `body` below.
+ * icon-led row: the property's name on the first line and its current value,
+ * smaller, on the second ("None" when unset), so every row reads the same way
+ * and the value shows without opening anything. A tap reveals the fields in
+ * `body` below, at the full content width.
  *
- * The value is read back through `summarize` each time the row collapses, so
- * the editor's fields stay the single source of truth.
+ * The value is read back through `summarize` (or `chips`) each time the row
+ * refreshes, so the editor's fields stay the single source of truth.
  *
  * @param {HTMLElement} rowHost - empty element that receives the row button
  * @param {HTMLElement} body - the fields, already in the DOM after rowHost
@@ -16,9 +18,11 @@ let rowCount = 0;
  *   icon: string,
  *   label: string,
  *   summarize: () => string,
+ *   chips?: () => string[],
+ *   emptyText?: string,
  *   expanded?: boolean,
  *   onToggle?: (expanded: boolean) => void,
- * }} opts
+ * }} opts - chips: show these values as compact chips instead of the summary
  * @returns {{ refresh: () => void }}
  */
 export function mountPropertyRow(rowHost, body, opts) {
@@ -32,17 +36,35 @@ export function mountPropertyRow(rowHost, body, opts) {
   btn.className = 'prop-row';
   btn.setAttribute('aria-controls', bodyId);
   btn.innerHTML = `${icon(opts.icon, 'prop-row-icon')}
-    <span class="prop-row-text"></span>
+    <span class="prop-row-text">
+      <span class="prop-row-label"></span>
+      <span class="prop-row-value"></span>
+    </span>
     ${icon('expand_more', 'prop-row-chevron')}`;
-  const text = /** @type {HTMLElement} */ (btn.querySelector('.prop-row-text'));
+  const labelEl = /** @type {HTMLElement} */ (btn.querySelector('.prop-row-label'));
+  const valueEl = /** @type {HTMLElement} */ (btn.querySelector('.prop-row-value'));
+  labelEl.textContent = opts.label;
   rowHost.replaceChildren(btn);
 
   let expanded = !!opts.expanded;
 
   function refresh() {
-    const value = expanded ? '' : opts.summarize().trim();
-    text.textContent = value || opts.label;
-    text.classList.toggle('has-value', !!value);
+    const value = opts.summarize().trim();
+    const chips = opts.chips?.() || [];
+    valueEl.replaceChildren();
+    if (chips.length) {
+      for (const chip of chips) {
+        const chipEl = document.createElement('span');
+        chipEl.className = 'prop-chip';
+        chipEl.textContent = chip;
+        valueEl.appendChild(chipEl);
+      }
+    } else {
+      valueEl.textContent = value || opts.emptyText || 'None';
+    }
+    valueEl.classList.toggle('is-empty', !value && !chips.length);
+    // Open, the fields below show the value; the row keeps only its name.
+    valueEl.hidden = expanded;
     btn.setAttribute('aria-label', value ? `${opts.label}: ${value}` : opts.label);
     btn.setAttribute('aria-expanded', String(expanded));
     body.hidden = !expanded;

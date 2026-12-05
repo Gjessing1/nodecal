@@ -282,33 +282,85 @@
 }
 
 /* ── Optional properties as icon-led rows ───────────────── */
+/* Each row: icon, name over a smaller value, chevron. Hairlines separate the
+   rows instead of extra spacing; every row keeps one height, open or shut. */
 .prop-rows {
   display: flex;
   flex-direction: column;
-  margin-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-editor-section);
+  border-bottom: var(--spacing-hairline) solid var(--color-border-subtle);
 }
 .prop-row {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: var(--spacing-touch);
-  border-radius: var(--radius-sm);
+  min-height: var(--spacing-prop-row);
+  padding: var(--spacing-xs) 0;
+  border-top: var(--spacing-hairline) solid var(--color-border-subtle);
   text-align: left;
 }
 .prop-row:hover {
   background: color-mix(in srgb, var(--color-text) 4%, transparent);
 }
 .prop-row-text {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
+}
+.prop-row-label {
+  font-size: var(--text-body-large);
+  line-height: var(--text-body-large--line-height);
+  color: var(--color-text);
+}
+.prop-row-value {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-body-large);
+  font-size: var(--text-body-medium);
+  line-height: var(--text-body-medium--line-height);
   color: var(--color-text-secondary);
 }
-.prop-row-text.has-value {
+.prop-row-value.is-empty {
+  color: var(--color-text-muted);
+}
+.prop-row-value[hidden] {
+  display: none;
+}
+.prop-row-value:has(.prop-chip) {
+  display: flex;
+  gap: var(--spacing-xs);
+  padding-top: var(--spacing-2xs);
+}
+.prop-chip {
+  flex-shrink: 0;
+  padding: 0 var(--spacing-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-high);
+  font-size: var(--text-label-medium);
+  font-weight: var(--text-label-medium--font-weight);
+  line-height: var(--text-label-medium--line-height);
   color: var(--color-text);
+}
+/* A non-icon lead (the calendar's colour) in the same column as the icons. */
+.prop-row-lead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--text-symbol);
+  margin-right: calc(var(--spacing-editor-lead) - var(--text-symbol));
+  flex-shrink: 0;
+}
+.calendar-dot {
+  width: var(--spacing-calendar-dot);
+  height: var(--spacing-calendar-dot);
+  border-radius: var(--radius-full);
+}
+.prop-row:disabled {
+  cursor: default;
+}
+.prop-row:disabled .prop-row-chevron {
+  visibility: hidden;
 }
 .prop-row-chevron {
   color: var(--color-icon-muted);

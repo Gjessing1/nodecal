@@ -34,7 +34,6 @@
   background: var(--color-surface-high);
 }
 
-.calendar-picker-trigger,
 .calendar-option {
   display: flex;
   align-items: center;
@@ -43,11 +42,6 @@
   gap: var(--spacing-sm);
   border-radius: var(--radius-sm);
   padding: 0 var(--spacing-sm);
-}
-.calendar-picker-trigger {
-  min-width: 0;
-  min-height: var(--spacing-xl);
-  background: var(--color-surface-high);
 }
 .calendar-option:hover,
 .calendar-option[aria-current='true'] {

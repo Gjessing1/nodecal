@@ -214,7 +214,7 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
       rrule: 'FREQ=WEEKLY;BYDAY=MO',
       categories: ['health'],
     });
-    const rows = [...globalThis.document.querySelectorAll('.prop-row')];
+    const rows = [...globalThis.document.querySelectorAll('.prop-row[aria-controls]')];
     const texts = rows.map((row) => row.textContent.replace(/\s+/g, ' ').trim());
     assert.ok(texts.some((t) => t.includes('Storgata 1 · https://example.com')));
     assert.ok(texts.some((t) => t.includes('15 min before')));
@@ -235,7 +235,7 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     const locRow = field('#f-location').closest('#f-location-url-wrap').querySelector('.prop-row');
     assert.equal(
       locRow.textContent.trim().replace(/\s+/g, ' '),
-      'location_on Location / URL expand_more',
+      'location_on Location / URL None expand_more',
     );
     locRow.click();
     assert.equal(locRow.getAttribute('aria-expanded'), 'true');

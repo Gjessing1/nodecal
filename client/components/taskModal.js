@@ -200,6 +200,7 @@ export function openTaskModal(task, { onSave, onDelete }) {
     icon: 'sell',
     label: 'Categories',
     summarize: () => modalCats.join(', '),
+    chips: () => modalCats,
   });
 
   // ── Reminder ──────────────────────────────────────────────────────────────

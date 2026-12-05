@@ -239,12 +239,14 @@ function renderForm(event, defaultDate, opts = {}) {
     </div>
     ${eventDateFieldsHtml(dateInit)}
     ${detachedOccurrenceNoteHtml(event)}
-    <div class="modal-field">
-      <label id="f-calendar-label" for="f-calendar-trigger">Calendar</label>
-      <button type="button" class="calendar-picker-trigger text-body-medium" id="f-calendar-trigger" aria-haspopup="dialog" aria-labelledby="f-calendar-label f-calendar-name">
-        <span class="size-xs shrink-0 rounded-full" id="f-calendar-color" aria-hidden="true"></span>
-        <span class="min-w-0 flex-1 truncate text-left" id="f-calendar-name"></span>
-        ${icon('expand_more')}
+    <div class="prop-rows">
+      <button type="button" class="prop-row" id="f-calendar-trigger" aria-haspopup="dialog" aria-labelledby="f-calendar-label f-calendar-name">
+        <span class="prop-row-lead" aria-hidden="true"><span class="calendar-dot" id="f-calendar-color"></span></span>
+        <span class="prop-row-text">
+          <span class="prop-row-label" id="f-calendar-label">Calendar</span>
+          <span class="prop-row-value" id="f-calendar-name"></span>
+        </span>
+        ${icon('expand_more', 'prop-row-chevron')}
       </button>
       <select id="f-calendar" hidden>
         ${eventCalendars(event?.calendarId)
@@ -375,6 +377,7 @@ function renderForm(event, defaultDate, opts = {}) {
       icon: 'sell',
       label: 'Categories',
       summarize: () => modalCats.join(', '),
+      chips: () => modalCats,
     });
 
     // Batch shift lives in its own module — see components/batchShift.js.
