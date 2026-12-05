@@ -7,8 +7,7 @@ import { allDayLastDay, nlpEventEnd } from './eventTimes.js';
 import {
   mountLocationUrlSection,
   wireCategoryUI,
-  scopeFieldHtml,
-  wireScopeHint,
+  detachedOccurrenceNoteHtml,
 } from './modalHelpers.js';
 import { mountPropertyRow, selectedLabel } from './propertyRow.js';
 import { descriptionFieldHtml, mountDescriptionField } from './descriptionField.js';
@@ -16,7 +15,7 @@ import { editorFooterHtml } from './editorFooter.js';
 import { repeatSummary } from './rruleParser.js';
 import { getAllEventCategories } from '../app/eventUtils.js';
 import { eventCalendars, resolveEditorCalendar } from '../app/profileTargets.js';
-import { showDeleteScopeDialog } from './deleteScopeDialog.js';
+import { showScopeDialog } from './scopeDialog.js';
 import { trapFocus } from './focusTrap.js';
 import { todayLabel } from '../app/dayWindow.js';
 import { computeDefaultStart } from './defaultStart.js';
@@ -239,7 +238,7 @@ function renderForm(event, defaultDate, opts = {}) {
       ${isNew ? '<div class="nlp-feedback hidden" id="nlp-fb"></div>' : ''}
     </div>
     ${eventDateFieldsHtml(dateInit)}
-    ${scopeFieldHtml(event)}
+    ${detachedOccurrenceNoteHtml(event)}
     <div class="modal-field">
       <label id="f-calendar-label" for="f-calendar-trigger">Calendar</label>
       <button type="button" class="calendar-picker-trigger text-body-medium" id="f-calendar-trigger" aria-haspopup="dialog" aria-labelledby="f-calendar-label f-calendar-name">
@@ -281,7 +280,6 @@ function renderForm(event, defaultDate, opts = {}) {
   `;
   mountCalendarPicker(sheet, eventCalendars(event?.calendarId));
   mountDescriptionField(sheet, { id: 'f-desc', label: 'Description' });
-  wireScopeHint(sheet);
 
   // ── Location / URL ────────────────────────────────────────────────────────
   mountLocationUrlSection(sheet.querySelector('#f-location-url-wrap'), {
@@ -408,7 +406,7 @@ function renderForm(event, defaultDate, opts = {}) {
     sheet.querySelector('#f-delete').addEventListener('click', async () => {
       if (event?.recurring) {
         // Recurring: ask explicitly which occurrences to remove
-        const scope = await showDeleteScopeDialog();
+        const scope = await showScopeDialog({ action: 'delete' });
         if (!scope) return; // cancelled
         closeModal();
         onDeleteCb(event, scope);
@@ -425,7 +423,7 @@ function renderForm(event, defaultDate, opts = {}) {
   });
 }
 
-function handleSave(event) {
+async function handleSave(event) {
   const rawTitle = sheet.querySelector('#f-title').value.trim();
   if (!rawTitle) {
     sheet.querySelector('#f-title').focus();
@@ -479,11 +477,13 @@ function handleSave(event) {
   };
   if (event?.recurring) {
     // An occurrence that already has an override is only ever edited as itself —
-    // there is no scope select to read, and "this and following" would cap the
-    // series at a moved start rather than at the occurrence it replaces.
-    data.recurringScope = event.recurrenceId
-      ? 'single'
-      : sheet.querySelector('#f-scope')?.value || 'single';
+    // "this and following" would cap the series at a moved start rather than at
+    // the occurrence it replaces. Any other occurrence asks, and Cancel there
+    // leaves the editor open with the changes in it.
+    let scope = 'single';
+    if (!event.recurrenceId) scope = await showScopeDialog({ action: 'save' });
+    if (!scope) return;
+    data.recurringScope = scope;
     data.uid = event.uid;
     data.occurrenceDate = event.occurrenceDate;
     data.recurrenceId = event.recurrenceId || null;

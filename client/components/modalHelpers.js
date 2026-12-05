@@ -222,16 +222,9 @@ export function wireCategoryUI(
   };
 }
 
-const SCOPE_HINTS = {
-  single: 'Only this occurrence changes.',
-  future: 'Changes will also affect future occurrences.',
-  all: 'Changes apply to every occurrence, past and future.',
-};
-
 /**
- * The "Apply changes to" field for a recurring event — or, for an occurrence
- * that has already been edited out of its series, a note in place of it. It
- * stays in view rather than under a disclosure: it decides what Save touches.
+ * For an occurrence that has already been edited out of its series, a one-line
+ * note in place of the scope question. Saving it never asks for a scope.
  *
  * That occurrence is a RECURRENCE-ID override of its own, so the three scopes
  * do not apply to it: "all" would edit the master it was detached from, and
@@ -240,35 +233,10 @@ const SCOPE_HINTS = {
  * @param {any} event
  * @returns {string} HTML
  */
-export function scopeFieldHtml(event) {
-  if (!event?.recurring) return '';
-  if (event.recurrenceId) {
-    return `
+export function detachedOccurrenceNoteHtml(event) {
+  if (!event?.recurring || !event.recurrenceId) return '';
+  return `
     <p class="field-hint occurrence-modified-note">
       This occurrence was edited separately from its series. Changes here apply to it alone.
     </p>`;
-  }
-  return `
-    <div class="modal-field">
-      <label for="f-scope">Apply changes to</label>
-      <select id="f-scope" aria-describedby="f-scope-hint">
-        <option value="single">This event only</option>
-        <option value="future" selected>This and following events</option>
-        <option value="all">All events in series</option>
-      </select>
-      <p class="field-hint" id="f-scope-hint">${SCOPE_HINTS.future}</p>
-    </div>`;
-}
-
-/**
- * Keep the scope hint in step with the chosen scope.
- * @param {ParentNode} root
- */
-export function wireScopeHint(root) {
-  const select = /** @type {HTMLSelectElement|null} */ (root.querySelector('#f-scope'));
-  const hint = root.querySelector('#f-scope-hint');
-  if (!select || !hint) return;
-  select.addEventListener('change', function updateScopeHint() {
-    hint.textContent = SCOPE_HINTS[select.value] || '';
-  });
 }

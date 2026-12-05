@@ -157,20 +157,6 @@
     display: none;
   }
 }
-/* Delete-scope chooser stacks above the edit modal */
-.delete-scope-overlay {
-  z-index: 400;
-}
-.delete-scope-sheet {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-.delete-scope-btn {
-  width: 100%;
-  flex: none;
-}
-
 .modal-handle {
   width: 40px;
   height: 4px;

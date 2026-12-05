@@ -377,8 +377,69 @@
   line-height: 1.5;
 }
 
-/* ── Scope hint ─────────────────────────────────────────── */
+/* ── Detached-occurrence note ───────────────────────────── */
 .field-hint {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
+}
+.occurrence-modified-note {
+  margin-bottom: var(--spacing-editor-section);
+}
+
+/* ── Recurring scope dialog (scopeDialog.js) ────────────── */
+/* A centred dialog stacked above the editor, on phone and desktop alike. */
+.scope-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--spacing-md) + var(--app-safe-area-top))
+    calc(var(--spacing-md) + var(--app-safe-area-right))
+    calc(var(--spacing-md) + var(--app-safe-area-bottom))
+    calc(var(--spacing-md) + var(--app-safe-area-left));
+  background: var(--color-overlay);
+}
+.scope-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--container-picker);
+  padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-md);
+  border-radius: var(--radius-sheet);
+  background: var(--color-surface-container);
+  box-shadow: var(--shadow-popup);
+  animation: fadeIn 150ms ease;
+}
+.scope-dialog-title {
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--text-title-large);
+  font-weight: var(--text-title-large--font-weight);
+  line-height: var(--text-title-large--line-height);
+}
+.scope-option {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  min-height: var(--spacing-touch);
+  font-size: var(--text-body-large);
+  cursor: pointer;
+}
+.scope-option input[type='radio'] {
+  width: var(--spacing-icon);
+  height: var(--spacing-icon);
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  accent-color: var(--color-primary-action);
+}
+.scope-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+}
+.scope-dialog-actions .btn {
+  flex: none;
 }

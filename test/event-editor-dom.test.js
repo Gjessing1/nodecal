@@ -261,7 +261,7 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     assert.equal(field('#f-desc').getAttribute('rows'), '2');
   });
 
-  test('a recurring event keeps the scope visible and explains it', () => {
+  test('a recurring event asks for the scope on Save', async () => {
     openEdit({
       title: 'Standup',
       start: '2026-09-28T08:00:00Z',
@@ -272,16 +272,43 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
       occurrenceDate: '2026-09-28T08:00:00Z',
       rrule: 'FREQ=DAILY',
     });
-    assert.equal(field('#f-scope').value, 'future');
-    assert.equal(
-      field('#f-scope-hint').textContent,
-      'Changes will also affect future occurrences.',
-    );
-    field('#f-scope').value = 'single';
-    field('#f-scope').dispatchEvent(new Event('change'));
-    assert.equal(field('#f-scope-hint').textContent, 'Only this occurrence changes.');
+    assert.equal(field('#f-scope'), null);
     field('#f-save').click();
+    const dialog = field('.scope-dialog');
+    assert.ok(dialog);
+    assert.equal(dialog.querySelector('input:checked').value, 'future');
+    // Cancel keeps the editor open and saves nothing.
+    dialog.querySelector('[data-act="cancel"]').click();
+    await Promise.resolve();
+    assert.equal(saved, null);
+    assert.equal(field('#modal-overlay').className, '');
+
+    field('#f-save').click();
+    field('.scope-dialog input[value="single"]').checked = true;
+    field('.scope-dialog [data-act="confirm"]').click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(saved.recurringScope, 'single');
+    assert.equal(field('.scope-dialog'), null);
+  });
+
+  test('an edited occurrence saves as itself without asking', () => {
+    openEdit({
+      title: 'Standup',
+      start: '2026-09-28T09:00:00Z',
+      end: '2026-09-28T09:15:00Z',
+      calendarId: 'personal',
+      recurring: true,
+      uid: 'standup',
+      occurrenceDate: '2026-09-28T08:00:00Z',
+      recurrenceId: '2026-09-28T08:00:00Z',
+      rrule: 'FREQ=DAILY',
+    });
+    assert.ok(field('.occurrence-modified-note'));
+    field('#f-save').click();
+    return new Promise((resolve) => setTimeout(resolve, 0)).then(function check() {
+      assert.equal(field('.scope-dialog'), null);
+      assert.equal(saved.recurringScope, 'single');
+    });
   });
 
   test('timed end before start keeps the modal open with an error', () => {
