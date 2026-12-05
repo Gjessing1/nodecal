@@ -10,23 +10,50 @@ import {
   humanReadable,
 } from './rruleParser.js';
 import { getOccurrences, buildMiniCal } from './recurrencePreview.js';
+import { icon } from './icons.js';
 
-// The preset row always sits inside a .modal-field, whose `width: 100%` on
-// inputs and selects wins over utilities, so these only set what it leaves alone.
-const INLINE_EXTRA_CLASSES = 'flex items-center gap-xs text-sm whitespace-nowrap';
-// Custom extras drop to their own line under the preset select at full width.
-const CUSTOM_EXTRA_CLASSES = 'mt-xs flex basis-full gap-sm';
-const NUMBER_PADDING_CLASSES = 'px-field-y py-xs text-center';
-const SECTION_CLASSES = 'flex flex-col gap-xs border-t border-border pt-xs';
+// "Every [n] weeks" sits on its own line under the preset select, reading as
+// one phrase. The preset row always sits inside a .modal-field, whose
+// `width: 100%` on inputs and selects wins over utilities without `!`.
+const INTERVAL_ROW_CLASSES = 'flex basis-full items-center gap-sm pt-xs text-md';
+const NUMBER_CLASSES = 'w-interval-field! px-field-y py-xs text-center';
+const SECTION_CLASSES = 'flex flex-col gap-sm border-t border-border-subtle pt-sm';
 const RADIO_ROW_CLASSES = 'flex cursor-pointer items-center gap-sm py-2xs text-md';
 const RADIO_CLASSES = 'w-auto shrink-0';
 const LABEL_CLASSES = 'text-sm font-medium text-text-muted';
-const CHIP_CLASSES = 'rounded-lg border px-control py-xs text-sm transition-colors duration-100';
+// Seven equal buttons on one row, whatever the sheet's width.
+const CHIP_CLASSES = 'h-xl min-w-0 rounded-full border text-sm transition-colors duration-100';
 
 /** @param {boolean} active */
 function chipClasses(active) {
   if (active) return `${CHIP_CLASSES} border-accent bg-accent text-on-accent`;
   return `${CHIP_CLASSES} border-border text-text-muted`;
+}
+
+const UNIT_NAMES = { day: 'day', week: 'week', month: 'month', year: 'year' };
+
+/**
+ * @param {string} unit - day | week | month | year
+ * @param {number} n
+ */
+function unitLabel(unit, n) {
+  return n === 1 ? UNIT_NAMES[unit] : `${UNIT_NAMES[unit]}s`;
+}
+
+/**
+ * A disclosure button with the editor's shared chevron.
+ * @param {string} label
+ * @param {boolean} open
+ * @param {string} [className]
+ */
+function disclosureButton(label, open, className = 'rec-toggle') {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = className;
+  btn.setAttribute('aria-expanded', String(open));
+  btn.innerHTML = `<span></span>${icon('expand_more', 'rec-toggle-chevron')}`;
+  btn.firstElementChild.textContent = label;
+  return btn;
 }
 
 /**
@@ -169,54 +196,60 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
     presetSel.appendChild(o);
   }
 
+  /**
+   * "Every [n] <unit>" with the unit following the number.
+   * @param {number} value
+   * @param {(n: number) => void} onInterval
+   */
+  function intervalInput(value, onInterval) {
+    const iInput = document.createElement('input');
+    iInput.type = 'number';
+    iInput.min = '1';
+    iInput.max = '99';
+    iInput.className = NUMBER_CLASSES;
+    iInput.value = String(value);
+    iInput.setAttribute('aria-label', 'Interval');
+    iInput.addEventListener('input', () => {
+      onInterval(Math.max(1, parseInt(iInput.value) || 1));
+      notify();
+    });
+    return iInput;
+  }
+
   function refreshInlineExtra() {
     inlineExtra.innerHTML = '';
-    // Set on every refresh so going from Custom back to Weekly drops the custom layout.
-    inlineExtra.className = preset === 'custom' ? CUSTOM_EXTRA_CLASSES : INLINE_EXTRA_CLASSES;
+    inlineExtra.className = preset === 'weekly' || preset === 'custom' ? INTERVAL_ROW_CLASSES : '';
     if (preset === 'weekly') {
-      inlineExtra.appendChild(document.createTextNode(' every '));
-      const iInput = document.createElement('input');
-      iInput.type = 'number';
-      iInput.min = '1';
-      iInput.max = '99';
-      iInput.className = NUMBER_PADDING_CLASSES;
-      iInput.value = String(weeklyInterval);
-      iInput.addEventListener('input', () => {
-        weeklyInterval = Math.max(1, parseInt(iInput.value) || 1);
-        notify();
+      const unit = document.createElement('span');
+      unit.textContent = unitLabel('week', weeklyInterval);
+      const iInput = intervalInput(weeklyInterval, function setWeeklyInterval(n) {
+        weeklyInterval = n;
+        unit.textContent = unitLabel('week', n);
       });
-      inlineExtra.appendChild(iInput);
-      inlineExtra.appendChild(document.createTextNode(' wk'));
+      inlineExtra.append(document.createTextNode('Every'), iInput, unit);
     } else if (preset === 'custom') {
-      const iInput = document.createElement('input');
-      iInput.type = 'number';
-      iInput.min = '1';
-      iInput.max = '99';
-      iInput.className = `flex-1 ${NUMBER_PADDING_CLASSES}`;
-      iInput.value = String(customInterval);
-      iInput.addEventListener('input', () => {
-        customInterval = Math.max(1, parseInt(iInput.value) || 1);
-        notify();
-      });
       const fSel = document.createElement('select');
-      fSel.className = 'flex-[3]';
-      for (const [v, l] of [
-        ['day', 'day'],
-        ['week', 'week'],
-        ['month', 'month'],
-        ['year', 'year'],
-      ]) {
+      fSel.className = 'flex-1';
+      fSel.setAttribute('aria-label', 'Unit');
+      function labelUnits() {
+        for (const o of fSel.options) o.textContent = unitLabel(o.value, customInterval);
+      }
+      for (const v of ['day', 'week', 'month', 'year']) {
         const o = document.createElement('option');
         o.value = v;
-        o.textContent = l;
         if (v === customFreq) o.selected = true;
         fSel.appendChild(o);
       }
+      labelUnits();
       fSel.addEventListener('change', () => {
         customFreq = fSel.value;
         notify();
       });
-      inlineExtra.append(iInput, fSel);
+      const iInput = intervalInput(customInterval, function setCustomInterval(n) {
+        customInterval = n;
+        labelUnits();
+      });
+      inlineExtra.append(document.createTextNode('Every'), iInput, fSel);
     }
   }
 
@@ -238,11 +271,13 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
     root.appendChild(presetWrap);
   }
 
+  // Empty sections take no room, so the column's gap does not stack up.
   const subWrap = document.createElement('div');
+  subWrap.className = 'empty:hidden';
   const endWrap = document.createElement('div');
   endWrap.className = SECTION_CLASSES;
   const previewWrap = document.createElement('div');
-  previewWrap.className = 'flex flex-col gap-xs';
+  previewWrap.className = 'flex flex-col gap-xs empty:hidden';
   const advWrap = document.createElement('div');
   advWrap.className = SECTION_CLASSES;
   root.append(subWrap, endWrap, previewWrap, advWrap);
@@ -257,8 +292,8 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
     if (preset === 'none' && !rawMode) {
       previewWrap.innerHTML = '';
       // Remove borders so empty sections don't steal space
-      endWrap.className = '';
-      advWrap.className = '';
+      endWrap.className = 'hidden';
+      advWrap.className = 'hidden';
       return;
     }
     endWrap.className = SECTION_CLASSES;
@@ -272,7 +307,7 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
 
   function renderWeekly() {
     const chipsRow = document.createElement('div');
-    chipsRow.className = 'flex flex-wrap gap-field-y';
+    chipsRow.className = 'grid grid-cols-7 gap-xs';
     const dayOrder =
       state.config.weekStart !== 'sunday'
         ? ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']
@@ -332,71 +367,80 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
     endWrap.innerHTML = '';
     const label = document.createElement('div');
     label.className = LABEL_CLASSES;
+    label.id = 'rec-ends-label';
     label.textContent = 'Ends';
-    endWrap.appendChild(label);
+    const segments = document.createElement('div');
+    segments.className = 'segmented';
+    segments.setAttribute('role', 'group');
+    segments.setAttribute('aria-labelledby', label.id);
     for (const [v, l] of [
       ['never', 'Never'],
       ['date', 'On date'],
       ['count', 'After'],
     ]) {
-      const rowEl = document.createElement('label');
-      rowEl.className = RADIO_ROW_CLASSES;
-      const r = document.createElement('input');
-      r.type = 'radio';
-      r.className = RADIO_CLASSES;
-      r.name = 'end-mode';
-      r.value = v;
-      r.checked = endMode === v;
-      r.addEventListener('change', () => {
+      const seg = document.createElement('button');
+      seg.type = 'button';
+      seg.className = 'segmented-btn';
+      seg.setAttribute('aria-pressed', String(endMode === v));
+      seg.textContent = l;
+      seg.addEventListener('click', () => {
+        if (endMode === v) return;
         endMode = v;
         notify();
         renderEndConditions();
       });
-      rowEl.append(r, document.createTextNode(' ' + l));
-      if (v === 'date' && endMode === 'date') {
-        const dBtn = document.createElement('button');
-        dBtn.type = 'button';
-        dBtn.className = 'date-picker-btn ml-xs';
-        dBtn.textContent = endDate
-          ? endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-          : 'Pick date';
-        dBtn.addEventListener('click', () => {
-          showDatePicker(endDate || new Date(), (sel) => {
-            endDate = sel;
-            notify();
-            renderEndConditions();
-          });
-        });
-        rowEl.append(document.createTextNode(' '), dBtn);
-      }
-      if (v === 'count' && endMode === 'count') {
-        const cInput = document.createElement('input');
-        cInput.type = 'number';
-        cInput.min = '1';
-        cInput.max = '999';
-        cInput.className = `w-interval-field ${NUMBER_PADDING_CLASSES}`;
-        cInput.value = String(endCount);
-        cInput.addEventListener('input', () => {
-          endCount = Math.max(1, parseInt(cInput.value) || 1);
+      segments.appendChild(seg);
+    }
+    endWrap.append(label, segments);
+
+    // Only the chosen ending's own value, below the control.
+    if (endMode === 'date') {
+      const dBtn = document.createElement('button');
+      dBtn.type = 'button';
+      dBtn.className = 'date-picker-btn has-icon';
+      dBtn.setAttribute('aria-haspopup', 'dialog');
+      dBtn.innerHTML = `${icon('calendar_today', 'date-picker-icon')}<span class="date-picker-label"></span>`;
+      dBtn.lastElementChild.textContent = endDate
+        ? endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        : 'Pick end date';
+      dBtn.addEventListener('click', () => {
+        showDatePicker(endDate || new Date(), (sel) => {
+          endDate = sel;
           notify();
+          renderEndConditions();
         });
-        rowEl.append(document.createTextNode(' '), cInput, document.createTextNode(' occurrences'));
-      }
-      endWrap.appendChild(rowEl);
+      });
+      endWrap.appendChild(dBtn);
+    } else if (endMode === 'count') {
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-sm text-md';
+      const cInput = document.createElement('input');
+      cInput.type = 'number';
+      cInput.min = '1';
+      cInput.max = '999';
+      cInput.className = NUMBER_CLASSES;
+      cInput.value = String(endCount);
+      cInput.setAttribute('aria-label', 'Number of occurrences');
+      const unit = document.createElement('span');
+      unit.textContent = endCount === 1 ? 'occurrence' : 'occurrences';
+      cInput.addEventListener('input', () => {
+        endCount = Math.max(1, parseInt(cInput.value) || 1);
+        unit.textContent = endCount === 1 ? 'occurrence' : 'occurrences';
+        notify();
+      });
+      row.append(cInput, unit);
+      endWrap.appendChild(row);
     }
   }
 
   function renderAdvanced() {
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'py-2xs text-left text-sm text-text-muted';
     const body = document.createElement('div');
-    body.className = 'flex flex-col gap-xs pt-xs hidden';
+    body.className = 'flex flex-col gap-xs hidden';
     let open = rawMode;
-    toggle.textContent = (open ? '▼' : '▶') + ' Advanced';
+    const toggle = disclosureButton('Advanced', open);
     toggle.addEventListener('click', () => {
       open = !open;
-      toggle.textContent = (open ? '▼' : '▶') + ' Advanced';
+      toggle.setAttribute('aria-expanded', String(open));
       body.classList.toggle('hidden', !open);
     });
     const rawLabel = document.createElement('div');
@@ -431,19 +475,21 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
     previewWrap.innerHTML = '';
     const rruleStr = buildRrule();
     if (!rruleStr) return;
+    // One neutral surface: the rule in words, and the next dates folded in it.
+    const surface = document.createElement('div');
+    surface.className = 'rec-summary';
     const summary = document.createElement('div');
-    summary.className =
-      'rounded-sm border-l-3 border-accent bg-accent-light px-sm py-xs text-sm text-accent';
+    summary.className = 'rec-summary-text';
     summary.textContent = humanReadable(cfg) || rruleStr;
-    previewWrap.appendChild(summary);
+    surface.appendChild(summary);
+    previewWrap.appendChild(surface);
 
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'add-field-btn hidden';
+    const toggle = disclosureButton('Upcoming dates', previewCalOpen);
+    toggle.classList.add('hidden');
     const calWrap = document.createElement('div');
 
     function syncToggle() {
-      toggle.textContent = previewCalOpen ? '− Upcoming dates' : '+ Upcoming dates';
+      toggle.setAttribute('aria-expanded', String(previewCalOpen));
       calWrap.classList.toggle('hidden', !previewCalOpen);
     }
     toggle.addEventListener('click', () => {
@@ -451,7 +497,7 @@ export function buildRecurrenceEditor(startDate, currentRrule, onChange, opts = 
       syncToggle();
     });
     syncToggle();
-    previewWrap.append(toggle, calWrap);
+    surface.append(toggle, calWrap);
 
     getOccurrences(rruleStr, startDate).then((dates) => {
       // previewWrap may have been rebuilt by a later refresh while we awaited

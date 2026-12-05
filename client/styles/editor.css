@@ -527,3 +527,70 @@
 .scope-dialog-actions .btn {
   flex: none;
 }
+
+/* ── Recurrence editor (recurrenceUI.js) ────────────────── */
+/* Material 3 segmented button: one outlined pill split into equal segments,
+   the chosen one filled with the accent tint. */
+.segmented {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  overflow: hidden;
+  border: var(--spacing-hairline) solid var(--color-chip-outline);
+  border-radius: var(--radius-full);
+}
+.segmented-btn {
+  min-height: var(--spacing-xl);
+  padding: 0 var(--spacing-sm);
+  font-size: var(--text-label-large);
+  font-weight: 500;
+  color: var(--color-text);
+}
+.segmented-btn + .segmented-btn {
+  border-left: var(--spacing-hairline) solid var(--color-chip-outline);
+}
+.segmented-btn[aria-pressed='true'] {
+  background: var(--color-accent-light);
+}
+.segmented-btn:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+.segmented-btn[aria-pressed='true']:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, var(--color-accent-light));
+}
+/* Disclosures inside the editor (Advanced, Upcoming dates) share the property
+   rows' chevron, turned up while open. */
+.rec-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+  width: 100%;
+  min-height: var(--spacing-xl);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+.rec-toggle.hidden {
+  display: none;
+}
+.rec-toggle-chevron {
+  color: var(--color-icon-muted);
+  transition: transform 150ms;
+}
+.rec-toggle[aria-expanded='true'] .rec-toggle-chevron {
+  transform: rotate(180deg);
+}
+.rec-summary {
+  padding: var(--spacing-sm) var(--spacing-md) 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-high);
+}
+.rec-summary-text {
+  font-size: var(--text-body-medium);
+  line-height: var(--text-body-medium--line-height);
+  color: var(--color-text);
+}
+.rec-summary > :last-child:not(.rec-toggle) {
+  padding-bottom: var(--spacing-sm);
+}
