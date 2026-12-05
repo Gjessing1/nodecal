@@ -17,7 +17,7 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
 
   test.before(async () => {
     dom = new JSDOM(
-      '<div id="modal-overlay" class="hidden"><div class="modal-sheet"></div></div>',
+      '<div id="app"></div><div id="modal-overlay" class="hidden"><div class="modal-sheet"></div></div>',
       {
         url: 'http://localhost/',
       },
@@ -214,13 +214,15 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
       rrule: 'FREQ=WEEKLY;BYDAY=MO',
       categories: ['health'],
     });
-    const rows = [...globalThis.document.querySelectorAll('.prop-row[aria-controls]')];
+    const rows = [...globalThis.document.querySelectorAll('.prop-row')];
     const texts = rows.map((row) => row.textContent.replace(/\s+/g, ' ').trim());
     assert.ok(texts.some((t) => t.includes('Storgata 1 · https://example.com')));
     assert.ok(texts.some((t) => t.includes('15 min before')));
     assert.ok(texts.some((t) => t.includes('Every week on Monday')));
     assert.ok(texts.some((t) => t.includes('health')));
-    for (const row of rows) assert.equal(row.getAttribute('aria-expanded'), 'false');
+    for (const row of rows.filter((r) => r.hasAttribute('aria-controls'))) {
+      assert.equal(row.getAttribute('aria-expanded'), 'false');
+    }
     assert.equal(field('#f-location').closest('.prop-row-body').hidden, true);
     field('#f-save').click();
     assert.equal(saved.location, 'Storgata 1');
@@ -228,6 +230,24 @@ if (process.env.NODECAL_SKIP_DOM_TESTS === '1') {
     assert.equal(saved.alarmMinutes, 15);
     assert.equal(saved.rrule, 'FREQ=WEEKLY;BYDAY=MO');
     assert.deepEqual(saved.categories, ['health']);
+  });
+
+  test('the reminder row opens its choices and saves the pick', () => {
+    openNew('2026-09-28T08:00:00Z');
+    field('#f-title').value = 'Call';
+    const row = field('#f-alarm-row .prop-row');
+    assert.match(row.textContent, /Reminder\s+None/);
+    row.click();
+    const custom = [...globalThis.document.querySelectorAll('#alarm-choice-overlay button')].find(
+      (b) => b.textContent.includes('Custom'),
+    );
+    custom.click();
+    assert.equal(field('#f-alarm-custom-row').hidden, false);
+    field('#f-alarm-custom').value = '45';
+    field('#f-alarm-custom').dispatchEvent(new Event('input'));
+    assert.match(row.textContent, /45 min before/);
+    field('#f-save').click();
+    assert.equal(saved.alarmMinutes, 45);
   });
 
   test('empty properties show their label and expand on tap', () => {

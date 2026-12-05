@@ -85,6 +85,40 @@ export function mountPropertyRow(rowHost, body, opts) {
 }
 
 /**
+ * A property row that changes its value in one step — a tap opens `onOpen`
+ * (a choice sheet) instead of fields under the row. Same look as
+ * mountPropertyRow: the name over the value, "None" when unset.
+ * @param {HTMLElement} rowHost - empty element that receives the row button
+ * @param {{ icon: string, label: string, summarize: () => string, onOpen: () => void }} opts
+ * @returns {{ refresh: () => void }}
+ */
+export function mountPickerRow(rowHost, opts) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'prop-row';
+  btn.setAttribute('aria-haspopup', 'dialog');
+  btn.innerHTML = `${icon(opts.icon, 'prop-row-icon')}
+    <span class="prop-row-text">
+      <span class="prop-row-label"></span>
+      <span class="prop-row-value"></span>
+    </span>
+    ${icon('expand_more', 'prop-row-chevron')}`;
+  const valueEl = /** @type {HTMLElement} */ (btn.querySelector('.prop-row-value'));
+  btn.querySelector('.prop-row-label').textContent = opts.label;
+  rowHost.replaceChildren(btn);
+
+  function refresh() {
+    const value = opts.summarize().trim();
+    valueEl.textContent = value || 'None';
+    valueEl.classList.toggle('is-empty', !value);
+    btn.setAttribute('aria-label', `${opts.label}: ${value || 'None'}`);
+  }
+  btn.addEventListener('click', opts.onOpen);
+  refresh();
+  return { refresh };
+}
+
+/**
  * The visible text of a select's chosen option, or '' when nothing is chosen.
  * @param {HTMLSelectElement | null} select
  */

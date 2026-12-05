@@ -9,7 +9,8 @@ import {
   wireCategoryUI,
   detachedOccurrenceNoteHtml,
 } from './modalHelpers.js';
-import { mountPropertyRow, selectedLabel } from './propertyRow.js';
+import { mountPropertyRow, mountPickerRow, selectedLabel } from './propertyRow.js';
+import { showChoiceSheet } from './choiceSheet.js';
 import { descriptionFieldHtml, mountDescriptionField } from './descriptionField.js';
 import { editorFooterHtml } from './editorFooter.js';
 import { repeatSummary } from './rruleParser.js';
@@ -265,14 +266,11 @@ function renderForm(event, defaultDate, opts = {}) {
         <div id="f-repeat-container" data-rrule="${esc(event?.rrule || '')}"></div>
       </div>
       <div id="f-alarm-row"></div>
-      <div id="f-alarm-body">
-        <div class="modal-field">
-          <label for="f-alarm">Remind me</label>
-          <select id="f-alarm">${alarmOptionsHtml(alarmInit)}</select>
-        </div>
-        <div class="modal-field" id="f-alarm-custom-row"${alarmIsPreset ? ' style="display:none"' : ''}>
-          <label for="f-alarm-custom">Minutes before</label>
-          <input type="number" id="f-alarm-custom" value="${alarmIsPreset ? '' : alarmInit || ''}" min="1" max="10080" placeholder="e.g. 45">
+      <select id="f-alarm" hidden>${alarmOptionsHtml(alarmInit)}</select>
+      <div class="prop-row-body" id="f-alarm-custom-row"${alarmIsPreset ? ' hidden' : ''}>
+        <div class="flex items-center gap-sm text-md">
+          <input type="number" id="f-alarm-custom" class="w-interval-field! px-field-y py-xs text-center" aria-label="Minutes before" value="${alarmIsPreset ? '' : alarmInit || ''}" min="1" max="10080" placeholder="45">
+          <span>minutes before</span>
         </div>
       </div>
       <div id="f-location-url-wrap"></div>
@@ -293,22 +291,35 @@ function renderForm(event, defaultDate, opts = {}) {
   });
 
   // ── Reminder ──────────────────────────────────────────────────────────────
+  // One tap opens the choices; Custom… adds a minutes field under the row.
   const alarmSel = /** @type {HTMLSelectElement} */ (sheet.querySelector('#f-alarm'));
   const alarmCustomRow = /** @type {HTMLElement} */ (sheet.querySelector('#f-alarm-custom-row'));
   const alarmCustom = /** @type {HTMLInputElement} */ (sheet.querySelector('#f-alarm-custom'));
-  alarmSel.addEventListener('change', function toggleCustomAlarm() {
-    alarmCustomRow.style.display = alarmSel.value === '-1' ? '' : 'none';
-  });
-  mountPropertyRow(sheet.querySelector('#f-alarm-row'), sheet.querySelector('#f-alarm-body'), {
+  const alarmRow = mountPickerRow(sheet.querySelector('#f-alarm-row'), {
     icon: 'notifications',
     label: 'Reminder',
     summarize: function summarizeAlarm() {
       if (alarmSel.value === '0') return '';
       if (alarmSel.value !== '-1') return selectedLabel(alarmSel);
       const minutes = parseInt(alarmCustom.value);
-      return minutes > 0 ? `${minutes} min before` : '';
+      return minutes > 0 ? `${minutes} min before` : 'Custom';
+    },
+    onOpen: function chooseAlarm() {
+      showChoiceSheet({
+        id: 'alarm-choice-overlay',
+        title: 'Reminder',
+        choices: [...alarmSel.options].map((o) => ({ value: o.value, label: o.textContent })),
+        current: alarmSel.value,
+        onPick: function setAlarm(value) {
+          alarmSel.value = value;
+          alarmCustomRow.hidden = value !== '-1';
+          alarmRow.refresh();
+          if (value === '-1') alarmCustom.focus();
+        },
+      });
     },
   });
+  alarmCustom.addEventListener('input', () => alarmRow.refresh());
 
   // ── Recurrence editor (declared before the date fields so they can notify it)
   let recEditor = null;
