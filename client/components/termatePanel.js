@@ -1,5 +1,4 @@
 import { state } from '../app/state.js';
-import { isNativeAndroid } from '../app/nativeAndroid.js';
 import { icon, sparkleIcon } from './icons.js';
 
 // The Assistant: Termate (Claude Code in a browser terminal, on its own origin) in a side panel.
@@ -26,11 +25,8 @@ let opening = false;
 /** @type {import('../app/termateContext.js').TermateContext | null} */
 let pending = null;
 
-/**
- * Hidden in the Android app: its WebView's cookie rules inside a frame are untested.
- */
 export function assistantEnabled() {
-  return Boolean(state.config.termateUrl) && !isNativeAndroid();
+  return Boolean(state.config.termateUrl);
 }
 
 /** @param {Record<string, unknown>} message */

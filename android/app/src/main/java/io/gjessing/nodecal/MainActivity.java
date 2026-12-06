@@ -45,6 +45,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         NodecalSystemBars.enableEdgeToEdge(this);
         enableWebAuthentication();
+        allowFramedLogins();
         getOnBackPressedDispatcher().addCallback(this, new NodecalBackNavigation(this));
         if (bridge != null && serverUrl != null) {
             bridge.setWebViewClient(new NodecalWebViewClient(bridge, this));
@@ -108,6 +109,16 @@ public class MainActivity extends BridgeActivity {
         // background process, which reads them off disk — so make sure they are
         // on disk before the app stops.
         CookieManager.getInstance().flush();
+    }
+
+    /**
+     * The Assistant frames Termate from its own origin, and its login cookie counts as
+     * third-party there. WebView blocks those by default, which would leave the frame
+     * stuck on Termate's login form.
+     */
+    private void allowFramedLogins() {
+        if (bridge == null) return;
+        CookieManager.getInstance().setAcceptThirdPartyCookies(bridge.getWebView(), true);
     }
 
     /**
