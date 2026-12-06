@@ -286,6 +286,7 @@
   --nav-indicator-height: 28px;
   --z-install-banner: 90;
   --z-overlay: 200;
+  --z-side-panel: 250;
 
   /*
    * Capacitor supplies the --safe-area-inset-* variables on Android because

@@ -24,6 +24,8 @@ import { mountCalendarPicker } from './calendarPicker.js';
 import { editorHeaderHtml, watchEditorScroll } from './editorSheet.js';
 import { confirmEditorDismiss, rememberEditorState } from './editorDiscard.js';
 import { icon } from './icons.js';
+import { askClaude, termateEnabled } from './termatePanel.js';
+import { eventContext, timeOpts } from '../app/termateContext.js';
 
 let overlay, sheet, onSaveCb, onDeleteCb, onDuplicateCb, onEventsChangedCb;
 /** @type {(() => void)|null} */
@@ -240,7 +242,7 @@ function renderForm(event, defaultDate, opts = {}) {
   const canDelete = !isNew && !!onDeleteCb;
 
   sheet.innerHTML = `
-    ${editorHeaderHtml({ heading: isNew ? 'New event' : 'Edit event', duplicate: !isNew && !!onDuplicateCb })}
+    ${editorHeaderHtml({ heading: isNew ? 'New event' : 'Edit event', duplicate: !isNew && !!onDuplicateCb, ask: !isNew && termateEnabled() })}
     <div class="editor-title">
       <input type="text" id="f-title" class="editor-title-input" aria-label="Title" value="${esc(event?.title || title)}" placeholder="${isNew ? 'Title, e.g. Meeting tomorrow 14:00' : 'Title'}" autocomplete="off">
       ${isNew ? '<div class="nlp-feedback hidden" id="nlp-fb"></div>' : ''}
@@ -442,6 +444,13 @@ function renderForm(event, defaultDate, opts = {}) {
   sheet.querySelector('#f-duplicate')?.addEventListener('click', function duplicateEvent() {
     closeModal();
     onDuplicateCb?.(event);
+  });
+  // Asks about the saved event, so unsaved edits get the usual discard check first.
+  sheet.querySelector('#f-ask')?.addEventListener('click', async function askAboutEvent() {
+    if (!(await confirmEditorDismiss())) return;
+    closeModal();
+    const calendarName = calendarById(event.calendarId)?.name || '';
+    askClaude(eventContext(event, calendarName, timeOpts(state.config)));
   });
 }
 

@@ -29,5 +29,7 @@ module.exports = {
     // but never prompts for it.
     bypassAuth: process.env.BYPASS_AUTH === 'true',
     debugSync: process.env.DEBUG_SYNC === 'true',
+    // Termate's address for "Ask Claude"; unset hides the feature.
+    termateUrl: (process.env.TERMATE_URL || '').replace(/\/+$/, ''),
   },
 };

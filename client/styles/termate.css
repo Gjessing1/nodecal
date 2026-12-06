@@ -1,0 +1,52 @@
+/* ── Ask Claude panel (termatePanel.js) ─────────────────── */
+/* Full screen on a phone; from the rail breakpoint a panel on the right that leaves the calendar
+   visible beside it. Above popups and the editor overlay, below confirmation dialogs. */
+.termate-panel {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-side-panel);
+  display: flex;
+  flex-direction: column;
+  padding: var(--app-safe-area-top) var(--app-safe-area-right) var(--app-safe-area-bottom)
+    var(--app-safe-area-left);
+  background: var(--color-surface-container);
+  box-shadow: var(--shadow-popup);
+}
+
+.termate-panel.hidden {
+  display: none;
+}
+
+.termate-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-sm);
+  height: var(--header-height);
+  padding: 0 var(--spacing-sm) 0 var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.termate-title {
+  flex: 1;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.termate-frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  /* Termate's own background, so the frame doesn't flash white while it loads. */
+  background: #14161b;
+}
+
+@media (min-width: 600px) and (min-height: 500px) {
+  .termate-panel {
+    left: auto;
+    width: min(640px, 50vw);
+    padding-left: 0;
+    border-left: 1px solid var(--color-border);
+  }
+}

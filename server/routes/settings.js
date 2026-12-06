@@ -161,6 +161,8 @@ router.get('/settings', (req, res) => {
       },
     },
     ...overrides,
+    // From the server's env, never from saved overrides.
+    termateUrl: config.app.termateUrl,
   });
 });
 
