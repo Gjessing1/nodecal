@@ -102,6 +102,11 @@ export function shiftLabel(label, days) {
   return labelForDateStr(shiftDateStr(localDateStr(label), days));
 }
 
+/** The Monday of the week containing this day label. @param {Date} label */
+export function weekStart(label) {
+  return shiftLabel(label, -((label.getDay() + 6) % 7));
+}
+
 /**
  * `dateStr` moved by whole days, in UTC arithmetic so no DST offset applies.
  * @param {string} dateStr - 'YYYY-MM-DD'

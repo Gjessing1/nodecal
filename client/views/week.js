@@ -4,7 +4,7 @@ import { localDateStr } from '../app/utils.js';
 import { HOUR_HEIGHT, updateCurrentTimeLine, timeToTop } from '../components/timeGrid.js';
 import { taskSourceVisible } from '../app/taskUtils.js';
 import { buildAllDayRow } from './weekAllDay.js';
-import { shiftLabel, todayStr } from '../app/dayWindow.js';
+import { shiftLabel, todayStr, weekStart } from '../app/dayWindow.js';
 import { buildWeekDayHeaders, buildWeekNavigation } from './weekHeader.js';
 import { observeWeekEventLabels } from './weekEventLabels.js';
 import { buildWeekGrid } from './weekGrid.js';
@@ -17,11 +17,6 @@ let labelObserver = null;
 let gutterObserver = null;
 let fillObserver = null;
 let cancelGestures = null;
-
-/** Return the Monday of the week containing `date`. */
-function weekStart(date) {
-  return shiftLabel(date, -((date.getDay() + 6) % 7));
-}
 
 /**
  * Render the week view into container.

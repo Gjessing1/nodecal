@@ -1,4 +1,4 @@
-import { icon } from './icons.js';
+import { icon, sparkleIcon } from './icons.js';
 import { esc } from '../app/utils.js';
 
 /**
@@ -8,17 +8,15 @@ import { esc } from '../app/utils.js';
  * context and the content is clipped below it rather than against the status
  * bar. Close shows only on the desktop dialog (editorDesktop.css); the phone
  * sheet has Cancel and the back gesture.
- * @param {{ heading: string, duplicate?: boolean, ask?: boolean }} opts
+ * @param {{ heading: string, duplicate?: boolean, assistant?: boolean }} opts
  * @returns {string} HTML
  */
-export function editorHeaderHtml({ heading, duplicate = false, ask = false }) {
+export function editorHeaderHtml({ heading, duplicate = false, assistant = false }) {
   const duplicateBtn = duplicate
     ? `<button type="button" class="editor-header-action" id="f-duplicate" aria-label="Duplicate event" title="Duplicate event">${icon('content_copy')}</button>`
     : '';
-  // Text, not an icon: the bundled Material Symbols subset has no fitting glyph. Here rather than
-  // in the action bar, which a fourth button pushes past a phone's width.
-  const askBtn = ask
-    ? `<button type="button" class="btn btn-ghost text-sm" id="f-ask">Ask Claude</button>`
+  const assistantBtn = assistant
+    ? `<button type="button" class="editor-header-action" id="f-assistant" aria-label="Open in Assistant" title="Open in Assistant">${sparkleIcon()}</button>`
     : '';
   return `
     <div class="editor-header">
@@ -26,7 +24,7 @@ export function editorHeaderHtml({ heading, duplicate = false, ask = false }) {
       <div class="editor-header-row">
         <h2 class="editor-heading">${esc(heading)}</h2>
         <div class="editor-header-actions">
-          ${askBtn}
+          ${assistantBtn}
           ${duplicateBtn}
           <button type="button" class="editor-header-action editor-header-close" id="f-close-dialog" aria-label="Close" title="Close">${icon('close')}</button>
         </div>

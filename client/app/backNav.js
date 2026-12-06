@@ -5,6 +5,7 @@
  */
 
 import { settingsBack } from '../components/settingsPanel.js';
+import { hideAssistant } from '../components/termatePanel.js';
 
 /** Overlays built on demand and removed from the DOM when dismissed. */
 const POPOVER_IDS = [
@@ -48,6 +49,7 @@ export function goBack() {
   // The login overlay is a gate, not a layer — back must never dismiss it.
   const login = document.getElementById('login-overlay');
   if (login && !login.classList.contains('hidden')) return false;
+  if (hideAssistant()) return true;
 
   for (const id of POPOVER_IDS) {
     const popover = document.getElementById(id);

@@ -1,19 +1,23 @@
 import { state } from '../app/state.js';
 import { isNativeAndroid } from '../app/nativeAndroid.js';
-import { icon } from './icons.js';
+import { icon, sparkleIcon } from './icons.js';
 
-// "Ask Claude": Termate (Claude Code in a browser terminal, on its own origin) in a side panel.
+// The Assistant: Termate (Claude Code in a browser terminal, on its own origin) in a side panel.
 // Nodecal only frames it and speaks Termate's postMessage API; terminal bytes and Termate's login
 // never pass through Nodecal. The frame stays alive when the panel closes, so the session does too.
 
 const PROTOCOL = 1;
 const PROFILE = 'claude';
 const SESSION_KEY = 'nodecal-termate-session';
+const MAX_CONTEXT_TITLE = 200;
+const MAX_CONTEXT_BODY = 256 * 1024;
 
 /** @type {HTMLElement | null} */
 let panel = null;
 /** @type {HTMLIFrameElement | null} */
 let frame = null;
+/** @type {HTMLElement | null} */
+let returnFocus = null;
 let termateOrigin = '';
 let ready = false;
 let attached = false;
@@ -25,7 +29,7 @@ let pending = null;
 /**
  * Hidden in the Android app: its WebView's cookie rules inside a frame are untested.
  */
-export function termateEnabled() {
+export function assistantEnabled() {
   return Boolean(state.config.termateUrl) && !isNativeAndroid();
 }
 
@@ -45,8 +49,20 @@ function openSession(fresh) {
 
 function flush() {
   if (!pending) return;
-  post({ type: 'context', context: pending });
+  // Match the embed protocol's limits even for a month of events or an imported long title.
+  const context = {
+    kind: pending.kind,
+    title: truncate(pending.title, MAX_CONTEXT_TITLE),
+    body: truncate(pending.body, MAX_CONTEXT_BODY),
+  };
+  post({ type: 'context', context });
   pending = null;
+}
+
+/** @param {string} text @param {number} max */
+function truncate(text, max) {
+  if (text.length <= max) return text;
+  return text.slice(0, max - 1).replace(/[\uD800-\uDBFF]$/u, '') + '…';
 }
 
 /** @param {MessageEvent} event */
@@ -80,44 +96,64 @@ function mount() {
 
   panel = document.createElement('aside');
   panel.className = 'termate-panel hidden';
-  panel.setAttribute('aria-label', 'Claude');
+  panel.setAttribute('aria-label', 'Assistant');
   panel.innerHTML = `
     <div class="termate-head">
-      <span class="termate-title">Claude</span>
+      <span class="termate-title">${sparkleIcon('symbol-small')}Assistant</span>
       <button type="button" class="btn btn-ghost text-sm" id="termate-new">New session</button>
-      <button type="button" class="sheet-close" id="termate-close" aria-label="Close Claude">${icon('close')}</button>
+      <button type="button" class="sheet-close" id="termate-close" aria-label="Close Assistant">${icon('close')}</button>
     </div>`;
   frame = document.createElement('iframe');
   frame.className = 'termate-frame';
-  frame.title = 'Claude Code terminal';
+  frame.title = 'Assistant (Claude Code terminal)';
   // Claude Code's /copy reaches the clipboard through the terminal (OSC 52).
   frame.allow = 'clipboard-read; clipboard-write';
   frame.src = `${url}/embed`;
   panel.appendChild(frame);
 
-  panel.querySelector('#termate-close')?.addEventListener('click', hidePanel);
+  panel.querySelector('#termate-close')?.addEventListener('click', hideAssistant);
   panel.querySelector('#termate-new')?.addEventListener('click', function newSession() {
+    if (!ready || opening) return;
     localStorage.removeItem(SESSION_KEY);
-    if (ready) openSession(true);
+    openSession(true);
+  });
+  panel.addEventListener('keydown', function onPanelKey(event) {
+    // The editor underneath may still have its keyboard trap.
+    event.stopPropagation();
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      hideAssistant();
+    }
   });
   window.addEventListener('message', receive);
   (document.getElementById('app') || document.body).appendChild(panel);
 }
 
-function hidePanel() {
-  panel?.classList.add('hidden');
+export function hideAssistant() {
+  if (!panel || panel.classList.contains('hidden')) return false;
+  panel.classList.add('hidden');
+  const target = returnFocus?.isConnected ? returnFocus : document.getElementById('assistant-btn');
+  target?.focus({ preventScroll: true });
+  returnFocus = null;
+  return true;
 }
 
 /**
  * Open the panel and hand Termate the context. It shows up in the terminal as a banner; the
  * user decides whether to insert it into the prompt.
  * @param {import('../app/termateContext.js').TermateContext} context
+ * @param {EventTarget | null} [opener]
  */
-export function askClaude(context) {
+export function openAssistant(context, opener) {
+  if (!assistantEnabled()) return;
   mount();
+  returnFocus = opener instanceof HTMLElement ? opener : null;
   panel?.classList.remove('hidden');
   pending = context;
   if (ready && attached) flush();
   else if (ready) openSession(false);
-  frame?.focus();
+  const closeButton = /** @type {HTMLButtonElement | null} */ (
+    panel?.querySelector('#termate-close')
+  );
+  closeButton?.focus({ preventScroll: true });
 }

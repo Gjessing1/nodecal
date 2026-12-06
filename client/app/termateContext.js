@@ -1,8 +1,6 @@
 import { formatTime, getTimezone } from './utils.js';
 
-// What Nodecal hands Termate when the user asks Claude about an event or a day: plain text an
-// agent can read. Termate stores it as a file marked as data, not instructions, so an invite's
-// description can't steer the session on its own.
+// Termate stores calendar context as an untrusted text file for the user to attach to a prompt.
 
 const MAX_DAY_DESCRIPTION = 400;
 
@@ -36,7 +34,7 @@ function longDate(date, timeZone) {
 
 /**
  * All-day events are UTC midnights with an exclusive end, so both days are read as UTC dates.
- * @param {any} event
+ * @param {{ start: string, end: string }} event
  */
 function allDayRange(event) {
   const first = new Date(event.start.slice(0, 10) + 'T00:00:00Z');
@@ -47,7 +45,7 @@ function allDayRange(event) {
 }
 
 /**
- * @param {any} event
+ * @param {{ start: string, end: string }} event
  * @param {TimeOpts} opts
  */
 function timedRange(event, opts) {
@@ -62,7 +60,7 @@ function timedRange(event, opts) {
 }
 
 /**
- * @param {any} event
+ * @param {{ start: string, end: string, allDay?: boolean }} event
  * @param {TimeOpts} opts
  */
 function eventWhen(event, opts) {
@@ -71,14 +69,17 @@ function eventWhen(event, opts) {
 }
 
 /**
- * @param {any} event
+ * @param {Omit<import('./state.js').CalEvent, 'id' | 'calendarId' | 'rrule'> & { rrule?: string | null }} event
  * @param {string} calendarName
  * @param {TimeOpts} opts
+ * @param {{ draft?: boolean }} [options]
  * @returns {TermateContext}
  */
-export function eventContext(event, calendarName, opts) {
+export function eventContext(event, calendarName, opts, { draft = false } = {}) {
   const title = (event.title || '').trim() || 'Untitled event';
-  const lines = [`Calendar event: ${title}`, `When: ${eventWhen(event, opts)}`];
+  const lines = [`Calendar event: ${title}`];
+  if (draft) lines.push('This event is being created and has not been saved yet.');
+  lines.push(`When: ${eventWhen(event, opts)}`);
   if (calendarName) lines.push(`Calendar: ${calendarName}`);
   if (event.location) lines.push(`Location: ${event.location}`);
   if (event.url) lines.push(`URL: ${event.url}`);
@@ -91,15 +92,23 @@ export function eventContext(event, calendarName, opts) {
 }
 
 /**
- * @param {any} event
+ * @param {import('./state.js').CalEvent} event
  * @param {(id: string) => string} calendarName
  * @param {TimeOpts} opts
+ * @param {{ start: Date, end: Date }} [window] - clip overnight events to the listed day
  */
-function dayEventLine(event, calendarName, opts) {
+export function dayEventLine(event, calendarName, opts, window) {
   let when = 'All day';
   if (!event.allDay) {
-    const from = formatTime(new Date(event.start), opts.timeFormat, opts.timezone);
-    const to = formatTime(new Date(event.end), opts.timeFormat, opts.timezone);
+    const start = new Date(event.start);
+    const end = new Date(event.end);
+    const from = formatTime(
+      window && start < window.start ? window.start : start,
+      opts.timeFormat,
+      opts.timezone,
+    );
+    const to =
+      window && end >= window.end ? 'midnight' : formatTime(end, opts.timeFormat, opts.timezone);
     when = `${from}–${to}`;
   }
   let line = `- ${when} ${(event.title || '').trim() || 'Untitled event'}`;
@@ -117,7 +126,7 @@ function dayEventLine(event, calendarName, opts) {
 
 /**
  * @param {string} dayLabel - e.g. 'Monday 7 December 2026'
- * @param {any[]} events - already filtered to the day and sorted
+ * @param {import('./state.js').CalEvent[]} events - already filtered to the day and sorted
  * @param {any[]} tasks - open tasks due that day
  * @param {(id: string) => string} calendarName
  * @param {TimeOpts} opts

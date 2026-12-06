@@ -90,3 +90,15 @@ test('an empty day says so', async () => {
   assert.match(context.body, /No events\./);
   assert.doesNotMatch(context.body, /Tasks due/);
 });
+
+test('a new event can be shared before it has a title or has been saved', async () => {
+  const { eventContext } = await import(MODULE_URL);
+  const context = eventContext(
+    { title: '', start: '2026-12-07T08:00:00Z', end: '2026-12-07T08:30:00Z' },
+    'Work',
+    OSLO,
+    { draft: true },
+  );
+  assert.equal(context.title, 'Untitled event');
+  assert.match(context.body, /being created and has not been saved yet/);
+});

@@ -1,8 +1,8 @@
-import { icon } from '../components/icons.js';
+import { icon, sparkleIcon } from '../components/icons.js';
 import { state, calendarById } from '../app/state.js';
 import { buildWeather } from '../components/weatherIcon.js';
 import { dayEvents, dayTasks, buildEventRow, buildTaskRow } from './dayItems.js';
-import { askClaude, termateEnabled } from '../components/termatePanel.js';
+import { assistantEnabled, openAssistant } from '../components/termatePanel.js';
 import { dayContext, timeOpts } from '../app/termateContext.js';
 
 /**
@@ -65,12 +65,15 @@ export function showDayPopup(day, dayStr, cb) {
   heading.appendChild(headingLeft);
   // In the heading, not the action row: a fourth footer button squeezes the row until its labels
   // wrap on a phone.
-  if (termateEnabled()) {
+  if (assistantEnabled()) {
     const actions = document.createElement('div');
     actions.className = 'flex shrink-0 items-center gap-xs';
     const askBtn = document.createElement('button');
-    askBtn.className = 'btn btn-ghost text-sm';
-    askBtn.textContent = 'Ask Claude';
+    askBtn.type = 'button';
+    askBtn.className = 'sheet-close';
+    askBtn.setAttribute('aria-label', 'Open in Assistant');
+    askBtn.title = 'Open in Assistant';
+    askBtn.innerHTML = sparkleIcon();
     askBtn.addEventListener('click', () => {
       overlay.remove();
       const label = day.toLocaleDateString('en-GB', {
@@ -80,7 +83,7 @@ export function showDayPopup(day, dayStr, cb) {
         year: 'numeric',
       });
       const calendarName = (id) => calendarById(id)?.name || '';
-      askClaude(dayContext(label, dayEvs, tasks, calendarName, timeOpts(state.config)));
+      openAssistant(dayContext(label, dayEvs, tasks, calendarName, timeOpts(state.config)));
     });
     actions.append(askBtn, closeBtn);
     heading.appendChild(actions);

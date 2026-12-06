@@ -97,6 +97,7 @@ function buildDayColumn(colIdx, isToday, openPopup) {
 function buildSpanBar(span, onEventClick) {
   const ev = span.event;
   const bar = document.createElement('div');
+  bar.dataset.id = ev.id;
   bar.className =
     'allday-chip allday-span ripple-target relative' +
     (span.continuesBefore ? ' continues-before' : '') +

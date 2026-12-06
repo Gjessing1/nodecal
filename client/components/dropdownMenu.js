@@ -11,6 +11,7 @@ const PANEL_CLASSES =
  * @typedef {object} MenuItem
  * @property {string} label
  * @property {string} [symbol] - Material Symbol shown before the label
+ * @property {string} [iconHtml] - trusted icon markup
  * @property {'radio'|'checkbox'|'action'} [kind='action']
  * @property {boolean} [checked]
  * @property {() => void} onSelect
@@ -28,9 +29,9 @@ const PANEL_CLASSES =
  * in one visit, and flip their own check mark in place.
  * @param {HTMLElement} anchor
  * @param {MenuSection[]} sections
- * @param {{ label: string }} opts
+ * @param {{ label: string, point?: { x: number, y: number } }} opts
  */
-export function showDropdownMenu(anchor, sections, { label }) {
+export function showDropdownMenu(anchor, sections, { label, point }) {
   document.getElementById(DROPDOWN_MENU_ID)?.remove();
 
   const overlay = document.createElement('div');
@@ -76,14 +77,19 @@ export function showDropdownMenu(anchor, sections, { label }) {
   });
   overlay.appendChild(panel);
   document.getElementById('app')?.appendChild(overlay);
-  place(panel, anchor);
-
-  anchor.setAttribute('aria-expanded', 'true');
-  new MutationObserver(function syncExpanded(_records, observer) {
-    if (overlay.isConnected) return;
-    anchor.setAttribute('aria-expanded', 'false');
-    observer.disconnect();
-  }).observe(overlay.parentElement || document.body, { childList: true });
+  if (point) {
+    const margin = 8;
+    panel.style.left = `${Math.max(margin, Math.min(point.x, window.innerWidth - panel.offsetWidth - margin))}px`;
+    panel.style.top = `${Math.max(margin, Math.min(point.y, window.innerHeight - panel.offsetHeight - margin))}px`;
+  } else {
+    place(panel, anchor);
+    anchor.setAttribute('aria-expanded', 'true');
+    new MutationObserver(function syncExpanded(_records, observer) {
+      if (overlay.isConnected) return;
+      anchor.setAttribute('aria-expanded', 'false');
+      observer.disconnect();
+    }).observe(overlay.parentElement || document.body, { childList: true });
+  }
 
   const initialFocus = checkedItem || firstItem || undefined;
   trapFocus(panel, { watchEl: overlay, label, initialFocus, onEscape: close });
@@ -104,10 +110,10 @@ function buildItem(item, close) {
   button.setAttribute('role', role);
   if (kind !== 'action') button.setAttribute('aria-checked', String(!!item.checked));
 
-  if (item.symbol) {
+  if (item.iconHtml || item.symbol) {
     const lead = document.createElement('span');
     lead.className = 'flex shrink-0 text-icon-muted';
-    lead.innerHTML = icon(item.symbol, 'symbol-small');
+    lead.innerHTML = item.iconHtml || icon(item.symbol, 'symbol-small');
     button.appendChild(lead);
   }
   const name = document.createElement('span');

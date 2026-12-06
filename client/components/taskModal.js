@@ -15,6 +15,9 @@ import { descriptionFieldHtml, mountDescriptionField } from './descriptionField.
 import { editorFooterHtml } from './editorFooter.js';
 import { trapFocus } from './focusTrap.js';
 import { confirmEditorDismiss, rememberEditorState } from './editorDiscard.js';
+import { editorHeaderHtml, watchEditorScroll } from './editorSheet.js';
+import { assistantEnabled, openAssistant } from './termatePanel.js';
+import { taskContext } from '../app/assistantTaskContext.js';
 
 const MODE_BTN_CLASSES = 'flex-1 border-r border-border p-sm text-sm last:border-r-0';
 
@@ -29,6 +32,8 @@ function modeBtnClasses(active) {
 
 /** @type {(() => void)|null} */
 let releaseTrap = null;
+/** @type {(() => void)|null} */
+let stopScrollWatch = null;
 let backdropWired = false;
 
 /**
@@ -58,6 +63,8 @@ function showSheet(overlay, sheet, label) {
   overlay.classList.remove('hidden');
   if (releaseTrap) releaseTrap();
   releaseTrap = trapFocus(sheet, { watchEl: overlay, label, onEscape: requestClose });
+  stopScrollWatch?.();
+  stopScrollWatch = watchEditorScroll(sheet);
   rememberEditorState(sheet);
 }
 
@@ -87,9 +94,10 @@ export function openTaskModal(task, { onSave, onDelete }) {
   const hidden = state.config.hiddenCategories || [];
   const existingCats = getAllCategories(state.tasks).filter((c) => !hidden.includes(c));
   const taskCats = visibleCategories(task.categories || [], hidden);
+  const heading = task.id || task.uid ? 'Edit task' : 'New task';
 
   sheet.innerHTML = `
-    <div class="modal-handle"></div>
+    ${editorHeaderHtml({ heading, assistant: !!task.id && assistantEnabled() })}
 
     <div class="modal-field">
       <label>Title</label>
@@ -282,9 +290,29 @@ export function openTaskModal(task, { onSave, onDelete }) {
       /** @type {HTMLSelectElement} */ (e.target).value === 'custom' ? '' : 'none';
   });
 
+  function readTaskForm() {
+    return {
+      title: field(sheet, '#tm-title').value.trim(),
+      due: field(sheet, '#tm-due').value || null,
+      description: field(sheet, '#tm-desc').value.trim(),
+      priority: priorityToSave(task, field(sheet, '#tm-priority').value),
+      status: field(sheet, '#tm-status').value,
+      categories: catCtrl.getCategories(),
+    };
+  }
+
+  sheet.querySelector('#f-close-dialog').addEventListener('click', requestClose);
+  sheet.querySelector('#f-assistant')?.addEventListener('click', function askAboutTask(event) {
+    const list = state.taskSources.find((source) => source.url === task.source);
+    const data = {
+      ...readTaskForm(),
+      important: task.important || task.categories?.includes('important'),
+    };
+    openAssistant(taskContext(data, list?.name || ''), event.currentTarget);
+  });
   sheet.querySelector('#tm-save').addEventListener('click', () => {
-    const title = field(sheet, '#tm-title').value.trim();
-    if (!title) {
+    const data = readTaskForm();
+    if (!data.title) {
       alert('Title is required');
       return;
     }
@@ -302,25 +330,18 @@ export function openTaskModal(task, { onSave, onDelete }) {
       rrule = fixedCont ? fixedCont.dataset.rrule || null : null;
     }
 
-    const status = field(sheet, '#tm-status').value;
     let completed = null;
-    if (status === 'COMPLETED') {
+    if (data.status === 'COMPLETED') {
       // Re-saving a finished task must not move its completion to today.
       completed =
         task.status === 'COMPLETED' && task.completed ? task.completed : new Date().toISOString();
     }
-    const finalCats = withUnshownCategories(task.categories, catCtrl.getCategories(), hidden);
-
     onSave({
-      title,
-      due: field(sheet, '#tm-due').value || null,
+      ...data,
       location: field(sheet, '#tm-location-url-wrap #tm-location')?.value.trim() || '',
       url: field(sheet, '#tm-location-url-wrap #tm-url')?.value.trim() || '',
-      description: field(sheet, '#tm-desc').value.trim(),
-      categories: finalCats,
-      status,
+      categories: withUnshownCategories(task.categories, data.categories, hidden),
       completed,
-      priority: priorityToSave(task, field(sheet, '#tm-priority').value),
       // Carry the source the modal was opened with so new tasks land in the
       // profile's task source (passed in by the caller) instead of the
       // server's sources[0] fallback. Harmless for edits — the PUT path keys
@@ -350,7 +371,7 @@ export function openTaskModal(task, { onSave, onDelete }) {
     });
   }
   sheet.querySelector('#tm-cancel').addEventListener('click', closeTaskModal);
-  showSheet(overlay, sheet, task.uid ? 'Edit task' : 'New task');
+  showSheet(overlay, sheet, heading);
 }
 
 /** Open a cached task without exposing any mutation controls. */
@@ -418,4 +439,6 @@ export function closeTaskModal() {
   document.getElementById('modal-overlay').classList.add('hidden');
   if (releaseTrap) releaseTrap();
   releaseTrap = null;
+  stopScrollWatch?.();
+  stopScrollWatch = null;
 }

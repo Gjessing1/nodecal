@@ -24,7 +24,7 @@ import { mountCalendarPicker } from './calendarPicker.js';
 import { editorHeaderHtml, watchEditorScroll } from './editorSheet.js';
 import { confirmEditorDismiss, rememberEditorState } from './editorDiscard.js';
 import { icon } from './icons.js';
-import { askClaude, termateEnabled } from './termatePanel.js';
+import { assistantEnabled, openAssistant } from './termatePanel.js';
 import { eventContext, timeOpts } from '../app/termateContext.js';
 
 let overlay, sheet, onSaveCb, onDeleteCb, onDuplicateCb, onEventsChangedCb;
@@ -242,7 +242,7 @@ function renderForm(event, defaultDate, opts = {}) {
   const canDelete = !isNew && !!onDeleteCb;
 
   sheet.innerHTML = `
-    ${editorHeaderHtml({ heading: isNew ? 'New event' : 'Edit event', duplicate: !isNew && !!onDuplicateCb, ask: !isNew && termateEnabled() })}
+    ${editorHeaderHtml({ heading: isNew ? 'New event' : 'Edit event', duplicate: !isNew && !!onDuplicateCb, assistant: assistantEnabled() })}
     <div class="editor-title">
       <input type="text" id="f-title" class="editor-title-input" aria-label="Title" value="${esc(event?.title || title)}" placeholder="${isNew ? 'Title, e.g. Meeting tomorrow 14:00' : 'Title'}" autocomplete="off">
       ${isNew ? '<div class="nlp-feedback hidden" id="nlp-fb"></div>' : ''}
@@ -445,21 +445,19 @@ function renderForm(event, defaultDate, opts = {}) {
     closeModal();
     onDuplicateCb?.(event);
   });
-  // Asks about the saved event, so unsaved edits get the usual discard check first.
-  sheet.querySelector('#f-ask')?.addEventListener('click', async function askAboutEvent() {
-    if (!(await confirmEditorDismiss())) return;
-    closeModal();
-    const calendarName = calendarById(event.calendarId)?.name || '';
-    askClaude(eventContext(event, calendarName, timeOpts(state.config)));
+  sheet.querySelector('#f-assistant')?.addEventListener('click', function askAboutEvent(click) {
+    const data = readEventForm(event);
+    if (!data) return;
+    const calendarName = calendarById(data.calendarId)?.name || '';
+    openAssistant(
+      eventContext(data, calendarName, timeOpts(state.config), { draft: isNew }),
+      click.currentTarget,
+    );
   });
 }
 
-async function handleSave(event) {
+function readEventForm(event) {
   const rawTitle = sheet.querySelector('#f-title').value.trim();
-  if (!rawTitle) {
-    sheet.querySelector('#f-title').focus();
-    return;
-  }
   // If the user hasn't changed the input since NLP parsed it, use the stripped title
   const title =
     sheet.dataset.nlpRaw && rawTitle === sheet.dataset.nlpRaw && sheet.dataset.nlpTitle
@@ -493,7 +491,7 @@ async function handleSave(event) {
 
   const categories =
     sheet.querySelector('#f-categories-section')?._getCategories?.() || event?.categories || [];
-  const data = {
+  return {
     title,
     start: startDt.toISOString(),
     end: endDt.toISOString(),
@@ -506,6 +504,16 @@ async function handleSave(event) {
     alarmMinutes,
     categories,
   };
+}
+
+async function handleSave(event) {
+  const titleInput = sheet.querySelector('#f-title');
+  if (!titleInput.value.trim()) {
+    titleInput.focus();
+    return;
+  }
+  const data = readEventForm(event);
+  if (!data) return;
   if (event?.recurring) {
     // An occurrence that already has an override is only ever edited as itself —
     // "this and following" would cap the series at a moved start rather than at
@@ -514,10 +522,12 @@ async function handleSave(event) {
     let scope = 'single';
     if (!event.recurrenceId) scope = await showScopeDialog({ action: 'save' });
     if (!scope) return;
-    data.recurringScope = scope;
-    data.uid = event.uid;
-    data.occurrenceDate = event.occurrenceDate;
-    data.recurrenceId = event.recurrenceId || null;
+    Object.assign(data, {
+      recurringScope: scope,
+      uid: event.uid,
+      occurrenceDate: event.occurrenceDate,
+      recurrenceId: event.recurrenceId || null,
+    });
   }
 
   closeModal();

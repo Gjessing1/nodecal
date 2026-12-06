@@ -56,6 +56,7 @@ import { boardMoveUndo } from './boardMoveUndo.js';
 import { localDateStr, toDateInputValue, localToUTC } from './utils.js';
 import { icon } from '../components/icons.js';
 import { initRipples } from '../components/ripples.js';
+import { initAssistantActions, updateAssistantButton } from './assistantActions.js';
 
 const viewContainer = document.getElementById('view-container');
 const syncBtn = /** @type {HTMLButtonElement} */ (document.getElementById('sync-btn'));
@@ -362,6 +363,7 @@ async function loadAll() {
   ]);
   const settings = await settingsRes.json();
   setConfig(settings);
+  updateAssistantButton();
   // Apply the active profile preset (calendar visibility, accent, defaults) onto
   // live state before the first render.
   applyProfile(activeProfileId());
@@ -1387,6 +1389,7 @@ async function init() {
   });
 
   initHeaderMenu();
+  initAssistantActions(viewContainer);
   initQuickAddShortcut();
   initKeyboardDismiss();
   calBtn.addEventListener('click', openDrawer);

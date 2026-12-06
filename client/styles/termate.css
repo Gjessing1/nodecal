@@ -1,4 +1,4 @@
-/* ── Ask Claude panel (termatePanel.js) ─────────────────── */
+/* ── Assistant panel (termatePanel.js) ─────────────────── */
 /* Full screen on a phone; from the rail breakpoint a panel on the right that leaves the calendar
    visible beside it. Above popups and the editor overlay, below confirmation dialogs. */
 .termate-panel {
@@ -28,7 +28,10 @@
 }
 
 .termate-title {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: var(--spacing-xs);
   font-size: var(--text-md);
   font-weight: 600;
 }
