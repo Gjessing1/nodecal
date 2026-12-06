@@ -34,16 +34,19 @@ function viewRange(today) {
   return [day, day];
 }
 
-/** @param {HTMLElement} container */
-export function initAssistantActions(container) {
+/** @param {HTMLElement} container @param {() => void} closeMenu */
+export function initAssistantActions(container, closeMenu) {
   const button = document.getElementById('assistant-btn');
-  button.innerHTML = sparkleIcon();
+  button.insertAdjacentHTML('afterbegin', sparkleIcon('text-text-muted'));
+  document.getElementById('search-assistant').innerHTML = sparkleIcon();
+  const more = document.getElementById('more-btn');
   button.addEventListener('click', function openViewAssistant() {
+    closeMenu();
     const opts = timeOpts(state.config);
     const now = new Date();
     const today = toDateInputValue(now, opts.timezone);
     if (state.activeView === 'tasks') {
-      openAssistant(taskListContext(state.tasks, state.hiddenCalendars, today), button);
+      openAssistant(taskListContext(state.tasks, state.hiddenCalendars, today), more);
       return;
     }
     const [first, last] = viewRange(today);
@@ -53,8 +56,10 @@ export function initAssistantActions(container) {
       calendarName,
       hours: profileWeekHours(),
       hiddenCalendars: state.hiddenCalendars,
+      view: state.activeView,
+      upcomingTasks: state.activeView === 'agenda' ? state.tasks : undefined,
     });
-    openAssistant(context, button);
+    openAssistant(context, more);
   });
 
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -80,7 +85,7 @@ export function initAssistantActions(container) {
                   calendarName(event.calendarId),
                   timeOpts(state.config),
                 );
-                openAssistant(context, anchor.tabIndex >= 0 ? anchor : button);
+                openAssistant(context, anchor.tabIndex >= 0 ? anchor : more);
               },
             },
           ],
@@ -92,5 +97,7 @@ export function initAssistantActions(container) {
 }
 
 export function updateAssistantButton() {
-  document.getElementById('assistant-btn').classList.toggle('hidden', !assistantEnabled());
+  for (const id of ['assistant-btn', 'search-assistant']) {
+    document.getElementById(id).classList.toggle('hidden', !assistantEnabled());
+  }
 }

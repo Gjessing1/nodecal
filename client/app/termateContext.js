@@ -5,7 +5,7 @@ import { formatTime, getTimezone } from './utils.js';
 const MAX_DAY_DESCRIPTION = 400;
 
 /**
- * @typedef {{ kind: string, title: string, body: string }} TermateContext
+ * @typedef {{ kind: string, title: string, body: string, label?: string }} TermateContext
  * @typedef {{ timezone: string, timeFormat: '24h'|'12h' }} TimeOpts
  */
 

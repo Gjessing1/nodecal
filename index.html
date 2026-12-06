@@ -93,13 +93,6 @@
           </span>
         </button>
         <button
-          type="button"
-          class="header-btn hidden size-touch shrink-0 items-center justify-center rounded-full text-icon-muted not-[.hidden]:flex hover:bg-surface-high active:bg-surface-high"
-          id="assistant-btn"
-          title="Assistant"
-          aria-label="Assistant"
-        ></button>
-        <button
           class="header-btn flex size-touch shrink-0 items-center justify-center rounded-full text-icon-muted hover:bg-surface-high active:bg-surface-high"
           id="search-btn"
           title="Search"
@@ -127,6 +120,9 @@
           class="absolute top-[calc(var(--header-height)+var(--app-safe-area-top))] right-[calc(var(--spacing-xs)+var(--app-safe-area-right))] flex w-menu flex-col overflow-hidden rounded-md bg-surface-high py-xs shadow-popup"
           role="menu"
         >
+          <button class="menu-item hidden" id="assistant-btn" type="button" role="menuitem">
+            Assistant
+          </button>
           <button class="menu-item sync-btn" id="sync-btn" role="menuitem">
             <span class="material-symbol shrink-0 text-text-muted" aria-hidden="true">refresh</span>
             Refresh
@@ -255,10 +251,18 @@
             <input
               type="search"
               id="search-input"
-              class="flex-1 border-0 bg-transparent py-sm text-lg text-text outline-none"
+              class="min-w-0 flex-1 border-0 bg-transparent py-sm text-lg text-text outline-none"
               placeholder="Search events and tasks…"
               autocomplete="off"
             />
+            <button
+              class="sheet-close hidden"
+              id="search-assistant"
+              type="button"
+              title="Assistant"
+              aria-label="Open search results in Assistant"
+              disabled
+            ></button>
             <button class="sheet-close" id="search-close" aria-label="Close search">
               <span class="material-symbol" aria-hidden="true">close</span>
             </button>

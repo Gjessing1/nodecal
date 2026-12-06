@@ -83,7 +83,7 @@ test('free slots use the local day boundary across a daylight-saving change', as
   assert.match(context.body, /Free \(30 min or longer\): 23:15–midnight/);
 });
 
-test('open task context groups visible tasks by due date and sorts by priority within a date', async () => {
+test('task context lists deadlines and completion status for visible task sources', async () => {
   const { taskListContext } = await import('../client/app/assistantTaskContext.js');
   const context = taskListContext(
     [
@@ -100,10 +100,40 @@ test('open task context groups visible tasks by due date and sorts by priority w
     '2026-12-07',
   );
   assert.match(context.body, /Overdue\n- \[ \] Behind/);
-  assert.match(context.body, /Today\n- \[ \] High · Due 2026-12-07 · Priority: High\n- \[ \] Low/);
+  assert.match(
+    context.body,
+    /Today\n- \[ \] High · Due 2026-12-07 · Priority: High · Status: NEEDS-ACTION\n- \[ \] Low/,
+  );
   assert.match(context.body, /Upcoming\n- \[ \] Later/);
   assert.match(context.body, /No due date\n- \[ \] No deadline · Priority: None/);
-  assert.doesNotMatch(context.body, /Private|Finished|Abandoned/);
+  assert.match(context.body, /Completed\n- \[x\] Finished.*Status: COMPLETED/);
+  assert.match(context.body, /Cancelled\n- \[ \] Abandoned.*Status: CANCELLED/);
+  assert.doesNotMatch(context.body, /Private/);
+});
+
+test('Agenda shares only upcoming open deadlines within the shared calendar range', async () => {
+  const { calendarRangeContext } = await import('../client/app/assistantRangeContext.js');
+  const context = calendarRangeContext('2026-12-06', '2026-12-07', [], {
+    timezone: 'UTC',
+    timeFormat: '24h',
+    now: new Date('2026-12-06T08:00:00Z'),
+    hiddenCalendars: new Set(['hidden']),
+    calendarName: () => '',
+    hours: { start: 8, end: 17 },
+    view: 'agenda',
+    upcomingTasks: [
+      { id: '1', title: 'Prepare report', due: '2026-12-07', status: 'IN-PROCESS' },
+      { id: '2', title: 'Previous task', due: '2026-12-05' },
+      { id: '3', title: 'Private task', due: '2026-12-07', source: 'hidden' },
+      { id: '4', title: 'Finished task', due: '2026-12-07', status: 'COMPLETED' },
+    ],
+  });
+  assert.equal(context.label, 'Upcoming events and tasks');
+  assert.match(
+    context.body,
+    /Monday, 7 December 2026\nNo events.\nTasks due:\n- \[ \] Prepare report/,
+  );
+  assert.doesNotMatch(context.body, /Previous task|Private task|Finished task/);
 });
 
 test('individual task context includes the form details and list name', async () => {

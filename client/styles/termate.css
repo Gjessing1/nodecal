@@ -3,7 +3,8 @@
    visible beside it. Above popups and the editor overlay, below confirmation dialogs. */
 .termate-panel {
   position: fixed;
-  inset: 0;
+  inset: var(--assistant-top, 0px) 0 auto;
+  height: var(--assistant-height, 100dvh);
   z-index: var(--z-side-panel);
   display: flex;
   flex-direction: column;
@@ -21,28 +22,46 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-2xs);
   height: var(--header-height);
   padding: 0 var(--spacing-sm) 0 var(--spacing-md);
   border-bottom: 1px solid var(--color-border);
 }
 
+.termate-heading {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
 .termate-title {
   display: flex;
-  flex: 1;
   align-items: center;
   gap: var(--spacing-xs);
   font-size: var(--text-md);
   font-weight: 600;
 }
 
+.termate-session {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+}
+
+#search-assistant:disabled,
+.termate-head button:disabled {
+  opacity: 0.5;
+}
+
 .termate-frame {
-  flex: 1;
+  display: block;
+  flex: 1 1 0;
   min-height: 0;
   width: 100%;
   border: 0;
-  /* Termate's own background, so the frame doesn't flash white while it loads. */
-  background: #14161b;
+  background: var(--color-bg);
 }
 
 @media (min-width: 600px) and (min-height: 500px) {

@@ -57,6 +57,7 @@ import { localDateStr, toDateInputValue, localToUTC } from './utils.js';
 import { icon } from '../components/icons.js';
 import { initRipples } from '../components/ripples.js';
 import { initAssistantActions, updateAssistantButton } from './assistantActions.js';
+import { openAssistant } from '../components/termatePanel.js';
 
 const viewContainer = document.getElementById('view-container');
 const syncBtn = /** @type {HTMLButtonElement} */ (document.getElementById('sync-btn'));
@@ -71,6 +72,11 @@ const calQuickAdd = document.getElementById('cal-quickadd');
 const searchOverlay = document.getElementById('search-overlay');
 const searchInput = /** @type {HTMLInputElement} */ (document.getElementById('search-input'));
 const searchResults = document.getElementById('search-results');
+const searchAssistant = /** @type {HTMLButtonElement} */ (
+  document.getElementById('search-assistant')
+);
+/** @type {import('./termateContext.js').TermateContext | null} */
+let searchContext = null;
 
 const VIEW_META = {
   agenda: { icon: 'format_list_bulleted', label: 'Agenda' },
@@ -1105,6 +1111,8 @@ async function handleTaskSnooze(task) {
 function runSearch(query) {
   const q = query.trim().toLowerCase();
   searchResults.innerHTML = '';
+  searchContext = null;
+  searchAssistant.disabled = q.length < 2;
   if (q.length < 2) return;
 
   /** @type {Array<{type: 'event', item: import('./state.js').CalEvent} | {type: 'task', item: import('./state.js').Task}>} */
@@ -1130,6 +1138,12 @@ function runSearch(query) {
     empty.className = 'p-md text-sm text-text-muted';
     empty.textContent = 'No results for "' + query + '"';
     searchResults.appendChild(empty);
+    searchContext = {
+      kind: 'search',
+      label: 'Search results',
+      title: query.trim(),
+      body: 'No results.',
+    };
     return;
   }
 
@@ -1140,7 +1154,12 @@ function runSearch(query) {
     return aDate.localeCompare(bDate);
   });
 
-  for (const { type, item } of matches.slice(0, 50)) {
+  const shown = matches.slice(0, 50);
+  const contextLines = [
+    `${shown.length} displayed ${shown.length === 1 ? 'result' : 'results'}.`,
+    '',
+  ];
+  for (const { type, item } of shown) {
     const row = document.createElement('div');
     row.className =
       'flex cursor-pointer items-start gap-sm border-b border-border px-md py-sm hover:bg-surface active:bg-surface';
@@ -1174,6 +1193,9 @@ function runSearch(query) {
       sub.textContent = item.due ? 'Due: ' + item.due : 'No due date';
       if (item.description) sub.textContent += ' · ' + item.description.slice(0, 60);
     }
+    contextLines.push(
+      `- ${type === 'event' ? 'Event' : 'Task'}: ${item.title} · ${sub.textContent}`,
+    );
 
     info.appendChild(title);
     info.appendChild(sub);
@@ -1191,6 +1213,12 @@ function runSearch(query) {
 
     searchResults.appendChild(row);
   }
+  searchContext = {
+    kind: 'search',
+    label: 'Search results',
+    title: query.trim(),
+    body: contextLines.join('\n'),
+  };
 }
 
 async function handleTaskDelete(task) {
@@ -1389,7 +1417,7 @@ async function init() {
   });
 
   initHeaderMenu();
-  initAssistantActions(viewContainer);
+  initAssistantActions(viewContainer, closeHeaderMenu);
   initQuickAddShortcut();
   initKeyboardDismiss();
   calBtn.addEventListener('click', openDrawer);
@@ -1407,7 +1435,7 @@ async function init() {
   document.getElementById('search-btn').addEventListener('click', () => {
     searchOverlay.classList.remove('hidden');
     searchInput.value = '';
-    searchResults.innerHTML = '';
+    runSearch('');
     searchInput.focus();
   });
   document
@@ -1417,6 +1445,9 @@ async function init() {
     if (e.target === searchOverlay) searchOverlay.classList.add('hidden');
   });
   searchInput.addEventListener('input', () => runSearch(searchInput.value));
+  searchAssistant.addEventListener('click', function openSearchAssistant() {
+    if (searchContext) openAssistant(searchContext, searchAssistant);
+  });
 
   // Render the nav immediately with default config so it's never blank during load.
   // buildNav() is called again after loadAll() sets the real settings.

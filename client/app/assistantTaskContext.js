@@ -8,6 +8,18 @@ function priorityLabel(priority) {
   return PRIORITY_LEVELS.find((item) => item.key === level).label;
 }
 
+/** @param {Task} task */
+export function isOpenTask(task) {
+  return task.status !== 'COMPLETED' && task.status !== 'CANCELLED';
+}
+
+/** @param {Task} task */
+export function dueTaskLine(task) {
+  const due = task.due ? ` · Due ${task.due}` : '';
+  const check = task.status === 'COMPLETED' ? 'x' : ' ';
+  return `- [${check}] ${task.title.trim() || 'Untitled task'}${due} · Priority: ${priorityLabel(task.priority)} · Status: ${task.status || 'NEEDS-ACTION'}`;
+}
+
 /**
  * @param {Pick<Task, 'title'|'due'|'status'|'description'|'priority'|'categories'|'important'>} task
  * @param {string} listName
@@ -35,23 +47,26 @@ export function taskContext(task, listName) {
  * @returns {import('./termateContext.js').TermateContext}
  */
 export function taskListContext(tasks, hiddenCalendars, today) {
-  const title = 'Open tasks';
+  const title = 'Deadlines and completion status';
   const lines = [`${title} as of ${today}`];
-  const groups = { Overdue: [], Today: [], Upcoming: [], 'No due date': [] };
-  const open = tasks.filter((task) => {
-    return (
-      task.status !== 'COMPLETED' &&
-      task.status !== 'CANCELLED' &&
-      taskSourceVisible(task, hiddenCalendars)
-    );
-  });
-  open.sort(
+  const groups = {
+    Overdue: [],
+    Today: [],
+    Upcoming: [],
+    'No due date': [],
+    Completed: [],
+    Cancelled: [],
+  };
+  const visible = tasks.filter((task) => taskSourceVisible(task, hiddenCalendars));
+  visible.sort(
     (a, b) =>
       (a.due || '').localeCompare(b.due || '') ||
       priorityRank(a.priority) - priorityRank(b.priority),
   );
-  for (const task of open) {
-    if (!task.due) groups['No due date'].push(task);
+  for (const task of visible) {
+    if (task.status === 'COMPLETED') groups.Completed.push(task);
+    else if (task.status === 'CANCELLED') groups.Cancelled.push(task);
+    else if (!task.due) groups['No due date'].push(task);
     else if (task.due < today) groups.Overdue.push(task);
     else if (task.due === today) groups.Today.push(task);
     else groups.Upcoming.push(task);
@@ -60,13 +75,8 @@ export function taskListContext(tasks, hiddenCalendars, today) {
   for (const [heading, entries] of Object.entries(groups)) {
     if (!entries.length) continue;
     lines.push('', heading);
-    for (const task of entries) {
-      const due = task.due ? ` · Due ${task.due}` : '';
-      lines.push(
-        `- [ ] ${task.title.trim() || 'Untitled task'}${due} · Priority: ${priorityLabel(task.priority)}`,
-      );
-    }
+    for (const task of entries) lines.push(dueTaskLine(task));
   }
-  if (!open.length) lines.push('', 'No open tasks.');
-  return { kind: 'tasks', title, body: lines.join('\n') };
+  if (!visible.length) lines.push('', 'No tasks in visible lists.');
+  return { kind: 'tasks', title: 'Deadlines and status', body: lines.join('\n') };
 }
