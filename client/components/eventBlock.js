@@ -2,8 +2,7 @@ import { state } from '../app/state.js';
 import { markModifiedBlock } from '../views/occurrenceMark.js';
 import { getTotalHeight, timeToTop } from './timeGrid.js';
 import { splitCancelledTitle } from '../app/eventUtils.js';
-
-const CONFLICT_LABEL = 'Conflicts with another event';
+import { overlappingEvents, overlapSentence } from '../app/eventOverlaps.js';
 
 /**
  * Build a positioned event block for a time-grid column.
@@ -81,7 +80,7 @@ export function buildEventBlock(
     block.appendChild(title);
   }
 
-  if (layout.conflict) markConflict(block, ev.title);
+  if (layout.conflict) markConflict(block, ev);
 
   if (canResize && !continuesBefore && !continuesAfter) {
     const handle = document.createElement('span');
@@ -114,14 +113,18 @@ function buildTimeLabel(ev, start, continuesBefore, tz) {
   return label;
 }
 
-/** @param {HTMLElement} block @param {string} title */
-function markConflict(block, title) {
-  block.title = `${title} · ${CONFLICT_LABEL}`;
-  const label = block.getAttribute('aria-label') || title;
-  block.setAttribute('aria-label', `${label}. ${CONFLICT_LABEL}`);
+/**
+ * A quiet amber dot; which events it overlaps lives in the tooltip and the
+ * accessible name, not on the card, so a busy week does not shout.
+ * @param {HTMLElement} block @param {any} ev
+ */
+function markConflict(block, ev) {
+  const sentence = overlapSentence(overlappingEvents(ev)) || 'Overlaps another event';
+  block.title = `${ev.title} · ${sentence}`;
+  const label = block.getAttribute('aria-label') || ev.title;
+  block.setAttribute('aria-label', `${label}. ${sentence}`);
   const mark = document.createElement('span');
   mark.className = 'event-conflict-mark';
   mark.setAttribute('aria-hidden', 'true');
-  mark.textContent = '!';
   block.appendChild(mark);
 }

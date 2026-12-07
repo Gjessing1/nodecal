@@ -8,6 +8,7 @@ import { esc } from '../app/utils.js';
 import { mountPropertyRow } from './propertyRow.js';
 import { icon } from './icons.js';
 import { linkSummary } from './linkSummary.js';
+import { overlappingEvents, overlapSentence } from '../app/eventOverlaps.js';
 
 /**
  * Build a date-picker display button and append it to wrapEl.
@@ -242,5 +243,20 @@ export function detachedOccurrenceNoteHtml(event) {
   return `
     <p class="field-hint occurrence-modified-note">
       This occurrence was edited separately from its series. Changes here apply to it alone.
+    </p>`;
+}
+
+/**
+ * Name the events a saved timed event shares time with, so the conflict the
+ * grid marks with a dot is explained once the event is opened.
+ * @param {any} event
+ * @returns {string}
+ */
+export function overlapNoteHtml(event) {
+  const sentence = overlapSentence(overlappingEvents(event));
+  if (!sentence) return '';
+  return `
+    <p class="field-hint event-overlap-note">
+      <span class="event-overlap-dot" aria-hidden="true"></span>${esc(sentence)}
     </p>`;
 }

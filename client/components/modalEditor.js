@@ -8,6 +8,7 @@ import {
   mountLocationUrlSection,
   wireCategoryUI,
   detachedOccurrenceNoteHtml,
+  overlapNoteHtml,
 } from './modalHelpers.js';
 import { mountPropertyRow, mountPickerRow, selectedLabel } from './propertyRow.js';
 import { showChoiceSheet } from './choiceSheet.js';
@@ -155,7 +156,8 @@ function renderReadOnly(event) {
       <div class="modal-title">${esc(event.title || '(No title)')}</div>
       <div class="readonly-badge">${state.isOffline ? 'Offline copy · Read-only' : 'Read-only'} · ${esc(cal?.name || 'Calendar')}</div>
     </div>
-    <div class="readonly-row"><span class="readonly-when">${esc(formatEventWhen(event))}</span></div>`);
+    <div class="readonly-row"><span class="readonly-when">${esc(formatEventWhen(event))}</span></div>
+    ${overlapNoteHtml(event)}`);
   if (event.location) {
     rows.push(
       `<div class="readonly-row"><span class="readonly-label">Location</span> ${esc(event.location)}</div>`,
@@ -249,6 +251,7 @@ function renderForm(event, defaultDate, opts = {}) {
     </div>
     ${eventDateFieldsHtml(dateInit)}
     ${detachedOccurrenceNoteHtml(event)}
+    ${overlapNoteHtml(event)}
     <div class="prop-rows">
       <button type="button" class="prop-row" id="f-calendar-trigger" aria-haspopup="dialog" aria-labelledby="f-calendar-label f-calendar-name">
         <span class="prop-row-lead" aria-hidden="true"><span class="calendar-dot" id="f-calendar-color"></span></span>

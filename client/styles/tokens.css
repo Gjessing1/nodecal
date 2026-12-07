@@ -70,6 +70,8 @@
   /* The editor's action bar sits on a slightly deeper surface than the form. */
   --color-editor-bar: color-mix(in srgb, var(--color-text) 3%, var(--color-surface-container));
   --color-star: #f59e0b;
+  /* Conflict dot on overlapping events: amber, a notice rather than an alarm. */
+  --color-warning: #d9930d;
   --color-weekend-bg: #f4f5f7;
   --color-info-bg: #eff6ff;
   --color-info-text: #1e40af;
@@ -90,6 +92,7 @@
   --spacing-filter-chip: 32px;
   --spacing-pill-y: 3px;
   --spacing-event-dot-offset: 5px;
+  --spacing-conflict-dot: 6px;
   --spacing-field-y: 6px;
   --spacing-touch: 48px;
   --spacing-icon: 20px;
@@ -380,6 +383,7 @@
     --color-today-wash: color-mix(in srgb, var(--color-accent) 8%, transparent);
     --color-board-card: var(--color-surface-high);
     --color-danger: #f87171;
+    --color-warning: #e0a84a;
     --color-weekend-bg: #18181b;
     --color-info-bg: #172554;
     --color-info-text: #bfdbfe;
@@ -411,6 +415,7 @@
   --color-today-wash: color-mix(in srgb, var(--color-accent) 8%, transparent);
   --color-board-card: var(--color-surface-high);
   --color-danger: #f87171;
+  --color-warning: #e0a84a;
   --color-weekend-bg: #18181b;
   --color-info-bg: #172554;
   --color-info-text: #bfdbfe;

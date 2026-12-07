@@ -126,23 +126,17 @@
   display: flex;
   flex-direction: column;
 }
-.event-block.has-conflict {
-  box-shadow: inset var(--spacing-2xs) 0 var(--color-danger);
-}
+/* Overlap is a small amber dot in the corner — no badge, no coloured edge. The
+   ring is the card's own surface, so the dot stays apart from an amber calendar. */
 .event-conflict-mark {
   position: absolute;
-  top: var(--spacing-2xs);
-  right: var(--spacing-2xs);
-  display: grid;
-  place-items: center;
-  width: var(--spacing-md);
-  height: var(--spacing-md);
-  border-radius: var(--radius-lg);
-  background: var(--color-danger);
-  color: var(--color-bg);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  line-height: 1;
+  top: var(--spacing-xs);
+  right: var(--spacing-xs);
+  width: var(--spacing-conflict-dot);
+  height: var(--spacing-conflict-dot);
+  border-radius: var(--radius-full);
+  background: var(--color-warning);
+  box-shadow: 0 0 0 var(--spacing-hairline) var(--week-event-surface, var(--color-bg));
   pointer-events: none;
 }
 .event-block.occurrence-modified .event-conflict-mark {

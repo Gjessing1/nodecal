@@ -486,6 +486,19 @@
 .occurrence-modified-note {
   margin-bottom: var(--spacing-editor-section);
 }
+.event-overlap-note {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-editor-section);
+}
+.event-overlap-dot {
+  flex: none;
+  width: var(--spacing-conflict-dot);
+  height: var(--spacing-conflict-dot);
+  border-radius: var(--radius-full);
+  background: var(--color-warning);
+}
 
 /* ── Recurring scope dialog (scopeDialog.js) ────────────── */
 /* A centred dialog stacked above the editor, on phone and desktop alike. */

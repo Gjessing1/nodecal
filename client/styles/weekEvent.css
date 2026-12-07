@@ -20,15 +20,9 @@
   z-index: 3;
 }
 
-.week-event.has-conflict {
-  box-shadow: none;
-}
-
 .week-event .event-conflict-mark {
-  inset-inline-end: var(--spacing-hairline);
-  width: var(--spacing-control);
-  height: var(--spacing-control);
-  font-size: var(--text-3xs);
+  top: var(--spacing-2xs);
+  inset-inline-end: var(--spacing-2xs);
 }
 
 .week-event.occurrence-modified::after {
@@ -72,11 +66,11 @@
   }
 
   .week-event.has-conflict .week-event-labels {
-    inset-inline-end: var(--spacing-chip-x);
+    inset-inline-end: var(--spacing-sm);
   }
 
   .week-event.occurrence-modified.has-conflict .week-event-labels {
-    inset-inline-end: var(--spacing-icon);
+    inset-inline-end: var(--spacing-md);
   }
 }
 
@@ -85,11 +79,10 @@
     inset-inline: var(--spacing-hairline);
   }
 
+  /* A card this narrow is already split into lanes beside its neighbour; the
+     overlap shows without a dot taking room from the title. */
   .week-event.has-conflict .event-conflict-mark {
-    inset: auto 0 0;
-    width: auto;
-    height: var(--spacing-hairline);
-    font-size: 0;
+    display: none;
   }
 }
 
