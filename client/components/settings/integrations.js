@@ -1,4 +1,4 @@
-import { field, groupLabel, help, textInput } from './fields.js';
+import { field, groupLabel, help, select, textInput } from './fields.js';
 import {
   LIST_FIELDS_CLASSES,
   LIST_ROW_CLASSES,
@@ -7,17 +7,30 @@ import {
   removeButton,
 } from './listRows.js';
 
+const SCOPE_OPTIONS = [
+  { value: 'agenda', label: 'Agenda (read-only)' },
+  { value: 'calendar', label: 'Calendar and tasks (read and write)' },
+];
+
+/** @param {string} scope */
+function scopeLabel(scope) {
+  return scope === 'calendar' ? 'calendar and tasks, read and write' : 'agenda, read-only';
+}
+
 /**
- * Integrations: bearer tokens for native clients such as the Glance widget,
- * which read `/api/glance/agenda` without the SSO login. Tokens are created and
- * revoked here right away; they are not part of the settings draft that Save writes.
+ * Integrations: bearer tokens for clients that cannot follow the SSO login.
+ * An agenda token lets the Glance widget read `/api/glance/agenda`; a calendar
+ * token lets a Termate assistant session read and change events and tasks.
+ * Tokens are created and revoked here right away; they are not part of the
+ * settings draft that Save writes.
  * @param {HTMLElement} pane
  */
 export function renderIntegrationsSection(pane) {
   pane.appendChild(
     help(
-      'A token lets an app outside the browser read your upcoming agenda (read-only). ' +
-        'It is shown once, when it is created.',
+      'Tokens let apps outside the browser reach Nodecal. An agenda token only reads the ' +
+        'upcoming agenda (Glance). A calendar token can also create, edit and delete events ' +
+        'and tasks (Termate assistant sessions). A token is shown once, when it is created.',
     ),
   );
 
@@ -29,13 +42,17 @@ export function renderIntegrationsSection(pane) {
   const labelInput = textInput(label, { placeholder: 'Label (e.g. Glance phone)' }, (v) => {
     label = v;
   });
+  let scope = 'agenda';
+  const scopeSelect = select(scope, SCOPE_OPTIONS, (v) => {
+    scope = v;
+  });
   const create = inlineButton('Create token', 'primary', async (el) => {
     el.disabled = true;
     try {
       const res = await fetch('/api/integrations/tokens', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ label }),
+        body: JSON.stringify({ label, scope }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       showCreated(created, await res.json());
@@ -49,7 +66,7 @@ export function renderIntegrationsSection(pane) {
 
   const createRow = document.createElement('div');
   createRow.className = STATUS_ROW_CLASSES;
-  createRow.append(labelInput, create);
+  createRow.append(labelInput, scopeSelect, create);
   pane.appendChild(field('New token', createRow));
   pane.appendChild(created);
 
@@ -109,7 +126,7 @@ async function loadTokens(list) {
 
 /**
  * @param {HTMLElement} list
- * @param {{ id: string, label: string, createdAt: string, lastUsedAt: string|null }} token
+ * @param {{ id: string, label: string, scope: string, createdAt: string, lastUsedAt: string|null }} token
  */
 function tokenRow(list, token) {
   const row = document.createElement('div');
@@ -120,7 +137,10 @@ function tokenRow(list, token) {
   const name = document.createElement('strong');
   name.textContent = token.label;
   const used = token.lastUsedAt ? `last used ${formatWhen(token.lastUsedAt)}` : 'never used';
-  text.append(name, help(`Created ${formatWhen(token.createdAt)} · ${used}`));
+  text.append(
+    name,
+    help(`${scopeLabel(token.scope)} · created ${formatWhen(token.createdAt)} · ${used}`),
+  );
 
   const revoke = removeButton('Revoke', async (el) => {
     if (!confirm(`Revoke “${token.label}”? Apps using it stop updating.`)) return;

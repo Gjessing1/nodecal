@@ -86,6 +86,8 @@ function isAuthenticated(req) {
 
 function authMiddleware(req, res, next) {
   if (!authActive()) return next();
+  // Already authenticated by a calendar token (middleware/bearer.js).
+  if (res.locals.integrationToken) return next();
   const exempt = ['/login', '/logout', '/api/login', '/api/logout'];
   if (exempt.includes(req.path)) return next();
   if (!isAuthenticated(req)) return res.status(401).json({ error: 'Unauthorized' });

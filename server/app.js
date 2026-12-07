@@ -36,6 +36,9 @@ registerAppReleaseRoutes(app, config.app.androidAppDir);
 // The Glance widget authenticates with its own bearer token (routes/glance.js),
 // so it is answered before the session gate rather than redirected by it.
 app.use('/api', require('./routes/glance'));
+// Assistant sessions (Termate) use a calendar token on the events and tasks
+// API; any request with an Authorization header must pass it.
+app.use('/api', require('./middleware/bearer').bearerGate);
 
 // Auth middleware runs after static files so the login form always loads
 app.use(authMiddleware);

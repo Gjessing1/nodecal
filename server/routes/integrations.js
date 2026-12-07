@@ -2,7 +2,8 @@ const { Router } = require('express');
 const { listTokens, createToken, revokeToken } = require('../integrations/tokens');
 
 // Managing integration tokens sits behind the normal session gate; only using
-// one (routes/glance.js) does not.
+// one (routes/glance.js, middleware/bearer.js) does not. A bearer token can
+// never reach these routes, so a token cannot mint another.
 const router = Router();
 
 router.get('/integrations/tokens', (req, res) => {
@@ -10,7 +11,7 @@ router.get('/integrations/tokens', (req, res) => {
 });
 
 router.post('/integrations/tokens', (req, res) => {
-  res.status(201).json(createToken(req.body?.label));
+  res.status(201).json(createToken(req.body?.label, req.body?.scope));
 });
 
 router.delete('/integrations/tokens/:id', (req, res) => {
