@@ -12,6 +12,10 @@ let rowCount = 0;
  * The value is read back through `summarize` (or `chips`) each time the row
  * refreshes, so the editor's fields stay the single source of truth.
  *
+ * An `action` adds a one-tap icon link beside the chevron (open the link, find
+ * the place on a map), so the value can be used without expanding the row. It
+ * sits over the row rather than inside it: a link cannot nest in a button.
+ *
  * @param {HTMLElement} rowHost - empty element that receives the row button
  * @param {HTMLElement} body - the fields, already in the DOM after rowHost
  * @param {{
@@ -22,7 +26,9 @@ let rowCount = 0;
  *   emptyText?: string,
  *   expanded?: boolean,
  *   onToggle?: (expanded: boolean) => void,
- * }} opts - chips: show these values as compact chips instead of the summary
+ *   action?: () => RowAction,
+ * }} opts - chips: show these values as compact chips instead of the summary;
+ *   action: read on each refresh; hidden while its `href` is ''
  * @returns {{ refresh: () => void }}
  */
 export function mountPropertyRow(rowHost, body, opts) {
@@ -40,11 +46,13 @@ export function mountPropertyRow(rowHost, body, opts) {
       <span class="prop-row-label"></span>
       <span class="prop-row-value"></span>
     </span>
+    ${opts.action ? '<span class="prop-row-action-space"></span>' : ''}
     ${icon('expand_more', 'prop-row-chevron')}`;
   const labelEl = /** @type {HTMLElement} */ (btn.querySelector('.prop-row-label'));
   const valueEl = /** @type {HTMLElement} */ (btn.querySelector('.prop-row-value'));
   labelEl.textContent = opts.label;
   rowHost.replaceChildren(btn);
+  const action = opts.action ? mountRowAction(rowHost, btn, opts.action) : null;
 
   let expanded = !!opts.expanded;
 
@@ -68,6 +76,7 @@ export function mountPropertyRow(rowHost, body, opts) {
     btn.setAttribute('aria-label', value ? `${opts.label}: ${value}` : opts.label);
     btn.setAttribute('aria-expanded', String(expanded));
     body.hidden = !expanded;
+    action?.refresh();
   }
 
   btn.addEventListener('click', function toggleBody() {
@@ -81,6 +90,39 @@ export function mountPropertyRow(rowHost, body, opts) {
     if (scroller) scroller.scrollTop += btn.getBoundingClientRect().top - before;
   });
   refresh();
+  return { refresh };
+}
+
+/** @typedef {{ href: string, icon: string, label: string }} RowAction */
+
+/**
+ * The icon link laid over a row's reserved space, left of its chevron.
+ * @param {HTMLElement} rowHost
+ * @param {HTMLButtonElement} btn
+ * @param {() => RowAction} readAction
+ */
+function mountRowAction(rowHost, btn, readAction) {
+  rowHost.classList.add('prop-row-host');
+  const space = /** @type {HTMLElement} */ (btn.querySelector('.prop-row-action-space'));
+  const link = document.createElement('a');
+  link.className = 'prop-row-action';
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  rowHost.appendChild(link);
+
+  function refresh() {
+    const { href, icon: name, label } = readAction();
+    link.hidden = !href;
+    space.hidden = !href;
+    if (!href) {
+      link.removeAttribute('href');
+      return;
+    }
+    link.href = href;
+    link.title = label;
+    link.setAttribute('aria-label', label);
+    link.innerHTML = icon(name);
+  }
   return { refresh };
 }
 

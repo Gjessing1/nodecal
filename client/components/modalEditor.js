@@ -1,6 +1,7 @@
 import { state, calendarById } from '../app/state.js';
 import { mountBatchShift } from './batchShift.js';
 import { toDateInputValue, toTimeInputValue, esc } from '../app/utils.js';
+import { linkHref, locationTarget } from '../app/externalLinks.js';
 import { buildRecurrenceEditor } from './recurrenceUI.js';
 import { eventDateFieldsHtml, mountEventDateFields } from './eventDateFields.js';
 import { allDayLastDay, nlpEventEnd } from './eventTimes.js';
@@ -160,13 +161,15 @@ function renderReadOnly(event) {
     ${overlapNoteHtml(event)}`);
   if (event.location) {
     rows.push(
-      `<div class="readonly-row"><span class="readonly-label">Location</span> ${esc(event.location)}</div>`,
+      `<div class="readonly-row"><span class="readonly-label">Location</span> <a href="${esc(locationTarget(event.location).href)}" target="_blank" rel="noopener noreferrer">${esc(event.location)}</a></div>`,
     );
   }
   if (event.url) {
-    rows.push(
-      `<div class="readonly-row"><span class="readonly-label">URL</span> <a href="${esc(event.url)}" target="_blank" rel="noopener">${esc(event.url)}</a></div>`,
-    );
+    const href = linkHref(event.url);
+    const value = href
+      ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(event.url)}</a>`
+      : esc(event.url);
+    rows.push(`<div class="readonly-row"><span class="readonly-label">URL</span> ${value}</div>`);
   }
   if (event.description) {
     rows.push(`<div class="readonly-row readonly-desc">${esc(event.description)}</div>`);
@@ -299,7 +302,6 @@ function renderForm(event, defaultDate, opts = {}) {
     urlId: 'f-url',
     initLoc: event?.location || '',
     initUrl: event?.url || '',
-    showUrlLink: true,
   });
 
   // ── Reminder ──────────────────────────────────────────────────────────────

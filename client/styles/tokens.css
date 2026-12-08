@@ -133,6 +133,8 @@
   --spacing-editor-x: 16px;
   /* Editor property row: a name over a value, the same height open or shut. */
   --spacing-prop-row: 56px;
+  /* The open-in-maps / open-link target beside a property row's chevron. */
+  --spacing-prop-action: 40px;
   --spacing-calendar-dot: 14px;
   /* Desktop description: preview and editing field stop growing here and
      scroll inside themselves (the phone keeps one scroller, editor.css). */

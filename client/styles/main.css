@@ -295,11 +295,6 @@
   color: var(--color-text-muted);
   opacity: 0.8;
 }
-.url-open-link {
-  flex: none;
-  color: var(--color-accent);
-  text-decoration: none;
-}
 .icon-btn {
   padding: 6px 10px;
   font-size: 18px;

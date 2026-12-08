@@ -388,6 +388,37 @@
 .prop-row[aria-expanded='true'] .prop-row-chevron {
   transform: rotate(180deg);
 }
+/* A row with a one-tap action: the link sits over a space the row keeps free
+   left of its chevron, since a link cannot nest inside the row's button. */
+.prop-row-host {
+  position: relative;
+}
+.prop-row-action-space {
+  width: var(--spacing-prop-action);
+  flex-shrink: 0;
+}
+.prop-row-action-space[hidden] {
+  display: none;
+}
+.prop-row-action {
+  position: absolute;
+  top: 50%;
+  right: var(--text-symbol);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-prop-action);
+  height: var(--spacing-prop-action);
+  border-radius: var(--radius-full);
+  color: var(--color-accent);
+  transform: translateY(-50%);
+}
+.prop-row-action:hover {
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+.prop-row-action[hidden] {
+  display: none;
+}
 .prop-row-body {
   /* Expanded fields take the full content width, not the icon's indent. */
   padding: var(--spacing-xs) 0 var(--spacing-editor-section);

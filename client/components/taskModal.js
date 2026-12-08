@@ -7,6 +7,7 @@ import {
   statusOptions,
 } from './taskStatusFields.js';
 import { esc } from '../app/utils.js';
+import { linkHref, locationTarget } from '../app/externalLinks.js';
 import { buildRecurrenceEditor } from './recurrenceUI.js';
 import { buildDatePickerButton, mountLocationUrlSection, wireCategoryUI } from './modalHelpers.js';
 import { mountPropertyRow, selectedLabel } from './propertyRow.js';
@@ -407,7 +408,7 @@ export function openReadOnlyTaskModal(task) {
   }
   if (task.location) {
     rows.push(
-      `<div class="readonly-row"><span class="readonly-label">Location</span> ${esc(task.location)}</div>`,
+      `<div class="readonly-row"><span class="readonly-label">Location</span> <a href="${esc(locationTarget(task.location).href)}" target="_blank" rel="noopener noreferrer">${esc(task.location)}</a></div>`,
     );
   }
   if (task.rrule || task.xRecurringType) {
@@ -423,9 +424,11 @@ export function openReadOnlyTaskModal(task) {
   if (task.description)
     rows.push(`<div class="readonly-row readonly-desc">${esc(task.description)}</div>`);
   if (task.url) {
-    rows.push(
-      `<div class="readonly-row"><span class="readonly-label">URL</span> <a href="${esc(task.url)}" target="_blank" rel="noopener">${esc(task.url)}</a></div>`,
-    );
+    const href = linkHref(task.url);
+    const value = href
+      ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(task.url)}</a>`
+      : esc(task.url);
+    rows.push(`<div class="readonly-row"><span class="readonly-label">URL</span> ${value}</div>`);
   }
   rows.push(
     '<div class="modal-actions"><button class="btn btn-ghost" id="tm-close">Close</button></div>',
