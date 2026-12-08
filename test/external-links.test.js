@@ -24,3 +24,15 @@ test('locationTarget searches an address in maps and opens a pasted meeting link
   });
   assert.deepEqual(locationTarget('  '), { href: '', onMap: false });
 });
+
+test('locationTarget gives the Android app a geo: URI for the default maps app', async () => {
+  const { locationTarget } = await import('../client/app/externalLinks.js');
+  assert.deepEqual(locationTarget('Karl Johans gate 1, Oslo', { native: true }), {
+    href: 'geo:0,0?q=Karl%20Johans%20gate%201%2C%20Oslo',
+    onMap: true,
+  });
+  assert.deepEqual(locationTarget('https://zoom.us/j/123', { native: true }), {
+    href: 'https://zoom.us/j/123',
+    onMap: false,
+  });
+});

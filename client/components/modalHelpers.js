@@ -9,6 +9,7 @@ import { mountPropertyRow } from './propertyRow.js';
 import { icon } from './icons.js';
 import { linkSummary } from './linkSummary.js';
 import { linkHref, locationTarget } from '../app/externalLinks.js';
+import { isNativeAndroid } from '../app/nativeAndroid.js';
 import { overlappingEvents, overlapSentence } from '../app/eventOverlaps.js';
 
 /**
@@ -93,7 +94,7 @@ export function mountLocationUrlSection(wrap, opts) {
     emptyText: 'Not set',
     summarize: () => locInput.value,
     action: function locationAction() {
-      const { href, onMap } = locationTarget(locInput.value);
+      const { href, onMap } = locationTarget(locInput.value, { native: isNativeAndroid() });
       if (onMap) return { href, icon: 'map', label: 'Open in maps' };
       return { href, icon: 'open_in_new', label: 'Open link' };
     },

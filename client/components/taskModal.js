@@ -8,6 +8,7 @@ import {
 } from './taskStatusFields.js';
 import { esc } from '../app/utils.js';
 import { linkHref, locationTarget } from '../app/externalLinks.js';
+import { isNativeAndroid } from '../app/nativeAndroid.js';
 import { buildRecurrenceEditor } from './recurrenceUI.js';
 import { buildDatePickerButton, mountLocationUrlSection, wireCategoryUI } from './modalHelpers.js';
 import { mountPropertyRow, selectedLabel } from './propertyRow.js';
@@ -408,7 +409,7 @@ export function openReadOnlyTaskModal(task) {
   }
   if (task.location) {
     rows.push(
-      `<div class="readonly-row"><span class="readonly-label">Location</span> <a href="${esc(locationTarget(task.location).href)}" target="_blank" rel="noopener noreferrer">${esc(task.location)}</a></div>`,
+      `<div class="readonly-row"><span class="readonly-label">Location</span> <a href="${esc(locationTarget(task.location, { native: isNativeAndroid() }).href)}" target="_blank" rel="noopener noreferrer">${esc(task.location)}</a></div>`,
     );
   }
   if (task.rrule || task.xRecurringType) {

@@ -2,6 +2,7 @@ import { state, calendarById } from '../app/state.js';
 import { mountBatchShift } from './batchShift.js';
 import { toDateInputValue, toTimeInputValue, esc } from '../app/utils.js';
 import { linkHref, locationTarget } from '../app/externalLinks.js';
+import { isNativeAndroid } from '../app/nativeAndroid.js';
 import { buildRecurrenceEditor } from './recurrenceUI.js';
 import { eventDateFieldsHtml, mountEventDateFields } from './eventDateFields.js';
 import { allDayLastDay, nlpEventEnd } from './eventTimes.js';
@@ -161,7 +162,7 @@ function renderReadOnly(event) {
     ${overlapNoteHtml(event)}`);
   if (event.location) {
     rows.push(
-      `<div class="readonly-row"><span class="readonly-label">Location</span> <a href="${esc(locationTarget(event.location).href)}" target="_blank" rel="noopener noreferrer">${esc(event.location)}</a></div>`,
+      `<div class="readonly-row"><span class="readonly-label">Location</span> <a href="${esc(locationTarget(event.location, { native: isNativeAndroid() }).href)}" target="_blank" rel="noopener noreferrer">${esc(event.location)}</a></div>`,
     );
   }
   if (event.url) {
