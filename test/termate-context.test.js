@@ -102,3 +102,45 @@ test('a new event can be shared before it has a title or has been saved', async 
   assert.equal(context.title, 'Untitled event');
   assert.match(context.body, /being created and has not been saved yet/);
 });
+
+test('a saved event carries the ids the session needs to change it over the API', async () => {
+  const { eventContext } = await import(MODULE_URL);
+  const single = eventContext(
+    {
+      id: 'evt-1',
+      calendarId: 'https://dav.example/cal/work/',
+      title: 'Dentist',
+      start: '2026-12-07T08:00:00Z',
+      end: '2026-12-07T09:00:00Z',
+    },
+    'Work',
+    OSLO,
+  );
+  assert.match(
+    single.body,
+    /\n\nNodecal API reference:\n- Event id: evt-1\n- Calendar id: https:\/\/dav\.example\/cal\/work\/$/,
+  );
+
+  const occurrence = eventContext(
+    {
+      id: 'evt-2_20261207',
+      uid: 'series@example',
+      recurring: true,
+      occurrenceDate: '2026-12-07',
+      title: 'Stand-up',
+      start: '2026-12-07T08:00:00Z',
+      end: '2026-12-07T08:30:00Z',
+    },
+    'Work',
+    OSLO,
+  );
+  assert.match(occurrence.body, /uid series@example, occurrenceDate 2026-12-07\. Ask whether/);
+
+  const draft = eventContext(
+    { title: 'New', start: '2026-12-07T08:00:00Z', end: '2026-12-07T08:30:00Z' },
+    'Work',
+    OSLO,
+    { draft: true },
+  );
+  assert.doesNotMatch(draft.body, /Nodecal API reference/);
+});

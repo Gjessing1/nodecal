@@ -158,3 +158,11 @@ test('individual task context includes the form details and list name', async ()
     /List: Work\nCategories: planning\n\nNotes:\nDecide which slots to offer\./,
   );
 });
+
+test('a saved task carries its id for the API, a new one does not', async () => {
+  const { taskContext } = await import('../client/app/assistantTaskContext.js');
+  const saved = taskContext({ id: 'task-9', title: 'Pay rent', status: 'NEEDS-ACTION' }, 'Home');
+  assert.match(saved.body, /\n\nNodecal API reference:\n- Task id: task-9$/);
+  const fresh = taskContext({ title: 'Pay rent', status: 'NEEDS-ACTION' }, 'Home');
+  assert.doesNotMatch(fresh.body, /Nodecal API reference/);
+});

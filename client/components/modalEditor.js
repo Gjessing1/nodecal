@@ -455,8 +455,17 @@ function renderForm(event, defaultDate, opts = {}) {
     const data = readEventForm(event);
     if (!data) return;
     const calendarName = calendarById(data.calendarId)?.name || '';
+    // The form holds the edits; the ids come from the saved event so the session can find it.
+    const ref = isNew
+      ? {}
+      : {
+          id: event.id,
+          uid: event.uid,
+          recurring: event.recurring,
+          occurrenceDate: event.occurrenceDate,
+        };
     openAssistant(
-      eventContext(data, calendarName, timeOpts(state.config), { draft: isNew }),
+      eventContext({ ...data, ...ref }, calendarName, timeOpts(state.config), { draft: isNew }),
       click.currentTarget,
     );
   });

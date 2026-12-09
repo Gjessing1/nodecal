@@ -21,7 +21,7 @@ export function dueTaskLine(task) {
 }
 
 /**
- * @param {Pick<Task, 'title'|'due'|'status'|'description'|'priority'|'categories'|'important'>} task
+ * @param {Pick<Task, 'title'|'due'|'status'|'description'|'priority'|'categories'|'important'> & { id?: string }} task
  * @param {string} listName
  * @returns {import('./termateContext.js').TermateContext}
  */
@@ -37,6 +37,8 @@ export function taskContext(task, listName) {
   if (listName) lines.push(`List: ${listName}`);
   if (task.categories?.length) lines.push(`Categories: ${task.categories.join(', ')}`);
   if (task.description) lines.push('', 'Notes:', task.description);
+  // Lets the session's `nodecal` skill change this task directly; a new task has no id yet.
+  if (task.id) lines.push('', 'Nodecal API reference:', `- Task id: ${task.id}`);
   return { kind: 'task', title, body: lines.join('\n') };
 }
 

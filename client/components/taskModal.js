@@ -308,6 +308,7 @@ export function openTaskModal(task, { onSave, onDelete }) {
     const list = state.taskSources.find((source) => source.url === task.source);
     const data = {
       ...readTaskForm(),
+      id: task.id,
       important: task.important || task.categories?.includes('important'),
     };
     openAssistant(taskContext(data, list?.name || ''), event.currentTarget);

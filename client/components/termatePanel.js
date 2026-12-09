@@ -7,6 +7,8 @@ import { icon, sparkleIcon } from './icons.js';
 const PROTOCOL = 2;
 const SESSION_KEY = 'nodecal-termate-session';
 const ENGINES = { claude: 'Claude Code', codex: 'Codex', shell: 'Shell' };
+// How long Termate may take to say it's ready before the panel checks the SSO session.
+const STALL_MS = 8000;
 
 /** @type {HTMLElement | null} */
 let panel = null;
@@ -19,6 +21,8 @@ let ready = false;
 let attached = false;
 let opening = false;
 let lastTheme = '';
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let stallTimer;
 /** @type {import('../app/termateContext.js').TermateContext | null} */
 let context = null;
 
@@ -64,6 +68,8 @@ function receive(event) {
   if (!data || data.termate !== PROTOCOL) return;
   const summary = panel?.querySelector('.termate-session');
   if (data.type === 'ready') {
+    clearTimeout(stallTimer);
+    panel?.querySelector('.termate-signin')?.classList.add('hidden');
     ready = true;
     attached = false;
     opening = false;
@@ -101,6 +107,29 @@ function receive(event) {
   }
 }
 
+/**
+ * Whether Nodecal's own request bounces to the SSO login. The SSO cookie covers Termate too, so
+ * an expired session sends the frame to the login provider, which refuses to be framed: the
+ * panel then stays blank. Only a top-level navigation can sign in again.
+ */
+async function ssoExpired() {
+  try {
+    const res = await fetch('/api/auth/status', { redirect: 'manual', cache: 'no-store' });
+    return res.type === 'opaqueredirect' || res.status === 401 || res.status === 403;
+  } catch {
+    // Offline, or the bounce was rejected under CORS; the app's own recovery handles both.
+    return false;
+  }
+}
+
+function watchForStall() {
+  clearTimeout(stallTimer);
+  stallTimer = setTimeout(async function checkSignIn() {
+    if (ready || !(await ssoExpired())) return;
+    panel?.querySelector('.termate-signin')?.classList.remove('hidden');
+  }, STALL_MS);
+}
+
 function mount() {
   if (panel) return;
   const url = String(state.config.termateUrl).replace(/\/+$/, '');
@@ -117,6 +146,10 @@ function mount() {
       <button type="button" class="sheet-close" data-session-action="new-session" title="New session" aria-label="New session" disabled>${icon('add')}</button>
       <button type="button" class="sheet-close" data-session-action="sessions" title="Sessions" aria-label="Sessions" disabled>${icon('format_list_bulleted')}</button>
       <button type="button" class="sheet-close" id="termate-close" aria-label="Close Assistant">${icon('close')}</button>
+    </div>
+    <div class="termate-signin hidden" role="alert">
+      <span>Your sign-in has expired. Sign in again to use the Assistant.</span>
+      <button type="button" class="btn btn-primary" id="termate-signin">Sign in</button>
     </div>`;
   frame = document.createElement('iframe');
   frame.className = 'termate-frame';
@@ -124,8 +157,13 @@ function mount() {
   frame.allow = 'clipboard-read; clipboard-write';
   frame.src = `${url}/embed`;
   panel.appendChild(frame);
+  watchForStall();
 
   panel.querySelector('#termate-close')?.addEventListener('click', hideAssistant);
+  panel.querySelector('#termate-signin')?.addEventListener('click', function signInAgain() {
+    // A top-level load goes through the SSO login and back here (see authReload.js).
+    window.location.reload();
+  });
   for (const button of panel.querySelectorAll('button[data-session-action]')) {
     button.addEventListener('click', function openPicker() {
       if (ready) post({ type: button.getAttribute('data-session-action') });

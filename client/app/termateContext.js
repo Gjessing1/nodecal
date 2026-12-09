@@ -69,7 +69,7 @@ function eventWhen(event, opts) {
 }
 
 /**
- * @param {Omit<import('./state.js').CalEvent, 'id' | 'calendarId' | 'rrule'> & { rrule?: string | null }} event
+ * @param {Omit<import('./state.js').CalEvent, 'id' | 'calendarId' | 'rrule'> & { id?: string, calendarId?: string, rrule?: string | null }} event
  * @param {string} calendarName
  * @param {TimeOpts} opts
  * @param {{ draft?: boolean }} [options]
@@ -88,7 +88,27 @@ export function eventContext(event, calendarName, opts, { draft = false } = {}) 
     lines.push(`Categories: ${event.categories.join(', ')}`);
   }
   if (event.description) lines.push('', 'Description:', event.description);
+  lines.push(...eventApiLines(event));
   return { kind: 'event', title, body: lines.join('\n') };
+}
+
+/**
+ * The ids a session's `nodecal` skill needs to change exactly this event over the API,
+ * so it doesn't have to find it again by title and time (and pick the wrong occurrence).
+ * A draft has no id yet: the session would create it instead.
+ * @param {{ id?: string, uid?: string, calendarId?: string, recurring?: boolean, occurrenceDate?: string }} event
+ * @returns {string[]}
+ */
+function eventApiLines(event) {
+  if (!event.id) return [];
+  const lines = ['', 'Nodecal API reference:', `- Event id: ${event.id}`];
+  if (event.calendarId) lines.push(`- Calendar id: ${event.calendarId}`);
+  if (event.recurring && event.uid && event.occurrenceDate) {
+    lines.push(
+      `- One occurrence of a recurring series: uid ${event.uid}, occurrenceDate ${event.occurrenceDate}. Ask whether a change is for this occurrence, this and following, or the whole series.`,
+    );
+  }
+  return lines;
 }
 
 /**
