@@ -121,7 +121,9 @@
   cursor: pointer;
   overflow: hidden;
   opacity: 0.9;
-  touch-action: none;
+  /* A swipe that starts on an event still scrolls the timeline; timeGridDnd
+     holds the scroll only after a long press has lifted the event. */
+  touch-action: pan-y;
   user-select: none;
   display: flex;
   flex-direction: column;
@@ -181,6 +183,8 @@
   height: 10px;
   cursor: ns-resize;
   border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  /* Dragging the handle resizes at once on touch, so it must never pan. */
+  touch-action: none;
 }
 .resize-handle::after {
   content: '';

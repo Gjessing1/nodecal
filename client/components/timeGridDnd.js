@@ -9,6 +9,11 @@ function snap(minutes) {
  * Initialize drag-to-move and resize for event blocks in a time grid.
  * Works for desktop (immediate on movement > 5px) and mobile (400ms long press).
  *
+ * Event blocks are `touch-action: pan-y`, so a finger that moves before the
+ * long press fires is scrolling the timeline and is left to the browser. Once
+ * the press has lifted (or selected) the event, a non-passive touchmove
+ * listener cancels the pan instead — touch-action cannot change mid-gesture.
+ *
  * @param {HTMLElement} gridEl  - .day-grid or .week-grid
  * @param {object} opts
  * @param {(clientX: number, gridRect: DOMRect) => Date} opts.getDayFromX
@@ -19,6 +24,21 @@ function snap(minutes) {
 export function initTimeGridDnd(gridEl, opts) {
   let cancelDrag = null;
   let clearClickSuppression = null;
+  let touchPressed = false;
+  let touchHolding = false;
+
+  gridEl.addEventListener(
+    'touchmove',
+    function holdScrollWhileDragging(e) {
+      if (touchHolding && e.cancelable) e.preventDefault();
+    },
+    { passive: false },
+  );
+  // Android opens a context menu on the same long press that lifts an event.
+  gridEl.addEventListener('contextmenu', function suppressLongPressMenu(e) {
+    if (touchPressed) e.preventDefault();
+  });
+
   gridEl.addEventListener('pointerdown', (e) => {
     if (!e.isPrimary || e.button !== 0) return;
     clearClickSuppression?.();
@@ -31,7 +51,11 @@ export function initTimeGridDnd(gridEl, opts) {
     // move the whole event onto this one, so leave it to the click handler.
     if (block.dataset.continuation) return;
 
-    e.preventDefault();
+    const isMouse = e.pointerType === 'mouse';
+    // A mouse press would start a text selection; a touch press keeps its
+    // default so the timeline can still be scrolled from an event.
+    if (isMouse) e.preventDefault();
+    touchPressed = !isMouse;
     const blockRect = block.getBoundingClientRect();
     const grabOffsetY = isResize ? 0 : e.clientY - blockRect.top;
 
@@ -40,6 +64,7 @@ export function initTimeGridDnd(gridEl, opts) {
     let ghost = null;
 
     const timer = setTimeout(function holdEvent() {
+      touchHolding = !isMouse;
       if (opts.onSelect && !isResize) {
         held = true;
         opts.onSelect(block);
@@ -103,6 +128,8 @@ export function initTimeGridDnd(gridEl, opts) {
     function cleanup() {
       clearTimeout(timer);
       cancelDrag = null;
+      touchPressed = false;
+      touchHolding = false;
       block.removeEventListener('pointermove', handleMove);
       block.removeEventListener('pointerup', handleUp);
       block.removeEventListener('pointercancel', cleanup);

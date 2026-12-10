@@ -84,8 +84,7 @@
   background: var(--color-week-hour-line);
 }
 
-.week-grid-scroll,
-.week-event[data-read-only] {
+.week-grid-scroll {
   touch-action: pan-y;
 }
 
